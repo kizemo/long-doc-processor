@@ -128,3 +128,22 @@ regression_test.py 端到端:1/1 cases PASS
 - test_purify_v4_4_hierarchical.py(27)
 - test_transcribe_via_crv.py(27)
 ```
+
+---
+
+# 2026-12-12 · 技能版本一致性核查（当前任务）
+
+> 详见 `handoff-2026-12-12.md` / `prompt-2026-12-12-next.md`
+
+## 本轮（已完成 · 只读核查）
+- [x] 确认安装版技能在 2026-12-08/09 被优化至 **v4.27**（10 改 + 5 新增，+412/−12）
+- [x] 确认该修改**对 cc-haha 已生效**（共用 `E:\Users\Duanyi\.claude\skills`）
+- [x] 排除 cc-haha/Claude Code 写入（本地会话记录零痕迹）；指向 MiniMax Code（远端会话正文，本地不可举证）
+- [x] 交接文档 + 接力 prompt 写好
+
+## 下一步（本会话未做，待下一轮）
+- [ ] **回灌 v4.26/v4.27 到源仓库**（`E:\Users\Duanyi\.claude\skills\long-doc-processor` → `F:\soft\00selfmade\long-doc-processor`），保留源仓库独有的 6 个 orchestrator 脚本
+- [ ] 源仓库 commit（`main`）
+- [ ] 安装版 skills 仓库 commit（只 add `long-doc-processor/**`）
+- [ ] 验证：`verify_all.py` / `verify_html.py` / `regression_test.py` + 3 个新脚本自测
+- [ ] README 版本号对齐（现仍写 v4.22，实际 v4.27）

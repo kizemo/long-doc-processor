@@ -1,9 +1,9 @@
 # long-doc-processor
 
-> **v4.22** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
+> **v4.27** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
 
 [![GitHub](https://img.shields.io/badge/GitHub-kizemo%2Flong--doc--processor-blue?logo=github)](https://github.com/kizemo/long-doc-processor)
-[![Version](https://img.shields.io/badge/version-v4.22-green)]()
+[![Version](https://img.shields.io/badge/version-v4.27-green)]()
 [![Tests](https://img.shields.io/badge/tests-531%20passed-brightgreen)]()
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)]()
@@ -107,7 +107,7 @@ python scripts/verify_html.py final.html
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                  long-doc-processor v4.22                      │
+│                  long-doc-processor v4.27                      │
 ├──────────────────────────────────────────────────────────────┤
 │                                                                │
 │  Input  →  Preflight  →  Run Pipeline  →  Verify  →  Output   │
@@ -164,13 +164,14 @@ python scripts/verify_html.py final.html
 
 ```
 long-doc-processor/
-├── SKILL.md                            # v4.22 主文档(必读,~2K 行,含 30 规约详细)
+├── SKILL.md                            # v4.27 主文档(必读,~2K 行,含 32 规约详细)
 ├── README.md                           # 本文件
 ├── .gitignore                          # 排除 .pytest_cache / 子项目等
 ├── .github/workflows/ci.yml            # 3 OS 跨平台 CI(E4 沉淀)
 │
 ├── optimization-plan-v2-2026-10-13.md # A+B 详细任务(v4.21 优化方案)
 ├── references/SIMPLIFY_REVIEW_v4.21.md # E5 simplify review 总览
+├── references/refine-stage.md            # v4.26 精炼阶段提示词 + 六重守恒口径
 │
 ├── handoff-2026-10-13-phase-a.md       # 阶段 A 输入 handoff
 ├── handoff-2026-10-14-a-done.md        # 阶段 A 完成 handoff
@@ -179,7 +180,7 @@ long-doc-processor/
 ├── handoff-2026-10-17-d-done.md        # 阶段 D 完成 handoff
 ├── handoff-2026-10-18-e-done.md        # v4.21 全部完成总览
 │
-├── scripts/                            # 41 个 .py(可执行核心)
+├── scripts/                            # 53 个 .py(可执行核心)
 │   ├── _llm_vision.py                 # LLM 调用底层(safe_llm_call)
 │   ├── chunking.py                    # H2/H3 切分公共入口(E3 统一)
 │   ├── utils.py                       # 15+ 工具(log/format/IO/argparse)
@@ -200,8 +201,12 @@ long-doc-processor/
 │   ├── asr_quality_check.py           # ASR 质量
 │   ├── asr_faster_whisper.py          # 备用 ASR(fallback)
 │   │
-│   ├── verify_all.py                  # 21 规约校验(v4.21 B1 扩)
-│   ├── verify_html.py                 # HTML 规约校验
+│   ├── verify_all.py                  # 17 条规约校验(v4.25 NO-COURSE-LEXICON 入列)
+│   ├── verify_html.py                 # HTML 规约校验(24 项)
+│   ├── refine_stage.py                # v4.26 LLM 精炼阶段(六重守恒校验)
+│   ├── check_long_paragraphs.py        # v4.27 长段落检查(散文/列表/表格三分口径)
+│   ├── check_html_anchors.py           # v4.27 HTML 目录锚点静态检查
+│   ├── edge_interactive_check.mjs      # v4.27 Edge+CDP 目录锚点真实点击验收
 │   ├── verify_docx.py                 # DOCX 规约校验
 │   ├── check_no_markdown_corruption.py # 44 污染词检测(B2)
 │   │
@@ -386,16 +391,16 @@ python scripts/run_pipeline.py input.mp4 --stem 讲义标题
 
 ---
 
-## 📊 当前状态(2026-10-18,v4.22 final)
+## 📊 当前状态(2026-12-12,v4.27)
 
 | 项 | 数值 |
 |---|---|
-| **版本** | v4.22(commit `5d68101`) |
-| scripts | 41 个 (.py) |
-| references | 21 个 (.md + .yaml) |
-| tests | 24 个 test_*.py,**531 tests PASSED** |
-| SKILL.md | v4.22,~600+ 行(30 规约 + 4 阶段 + 5 阶段优化) |
-| 规约覆盖 | verify_all **21**/30 + verify_html 6/6 |
+| **版本** | v4.27(安装版 v4.25→v4.27 回灌,见版本历史) |
+| scripts | 53 个 (.py) |
+| references | 26 个 (.md + .yaml) |
+| tests | 46 个 test_*.py,**531 tests PASSED** |
+| SKILL.md | v4.27,~2K 行(32 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段) |
+| 规约覆盖 | verify_all **17** 条 + verify_html **24** 项 |
 | 跨项目 handoff | 14 份已扫描,**13 条踩坑模式**已沉淀 |
 | CI | ✅ 3 OS matrix (ubuntu/macos/windows, Python 3.12) |
 | GitHub | https://github.com/kizemo/long-doc-processor |
@@ -474,7 +479,7 @@ git push origin main
 
 | 文档 | 用途 |
 |---|---|
-| [SKILL.md](SKILL.md) | **v4.22 主文档**(必读,~600+ 行,含 30 规约详细) |
+| [SKILL.md](SKILL.md) | **v4.27 主文档**(必读,~2K 行,含 32 规约详细) |
 | [references/规约清单.md](references/规约清单.md) | 30 条规约**单一真相源** |
 | [references/av-end-to-end-checklist.md](references/av-end-to-end-checklist.md) | 13 步端到端流程 |
 | [references/asr_corrections.yaml](references/asr_corrections.yaml) | 41 条 ASR 错词 |
@@ -520,6 +525,9 @@ MIT
 
 | 版本 | commit | 日期 | 关键变更 |
 |---|---|---|---|
+| **v4.27** | 本次回灌 | 2026-12-12 | 验收补强:长段落三分口径 + HTML 锚点静态/Edge CDP 交互检查 + 人工通读工序 |
+| **v4.26** | 本次回灌 | 2026-12-12 | LLM 精炼阶段(refine_stage.py,六重守恒校验,H4/表格受保护)+ 有序列表编号连续性修复 |
+| **v4.25** | afc0101 | 2026-10-28 | H4 局部密度门禁 10 + 输出目录三选一 + frontmatter 修复 |
 | **v4.22** | 5d68101 | 2026-10-18 | 全面体检:7 修复(F1-F7) |
 | v4.21 E | 6a80b6a | 2026-10-17 | utils 8 工具 + argparse + heading + CI + simplify |
 | v4.21 D | 48b3297 | 2026-10-17 | run_pipeline + preflight + 4 步 + orchestrator + 幂等性 + 时间预算 |
@@ -530,4 +538,4 @@ MIT
 
 ---
 
-<!-- Generated: 2026-10-18, source: v4.22 全面体检 (commit 5d68101) + 5 阶段 24 子任务 handoffs -->
+<!-- Generated: 2026-12-12, source: 安装版 v4.27 回灌(handoff-2026-12-12.md §7) + v4.22 全面体检 + 5 阶段 handoffs -->

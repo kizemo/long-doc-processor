@@ -35,6 +35,7 @@ LLM-driven 规约(由 phase-1.7 / strip_*.py 实现,verify 暂跳过):
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -200,6 +201,53 @@ def verify_h3_lecturer_bio(md_path: Path) -> RuleResult:
         passed=len(found) == 0,
         message=f"{len(found)} 个讲师资历类标题" if found else 'PASS',
         details=found,
+    )
+
+
+# v4.25 长文体例黑名单（NO-COURSE-LEXICON）--------------------------
+# 成品必须以「一篇长文」的形式交付：不得残留课堂/讲座框架词。
+COURSE_LEXICON_HARD = [
+    '课程', '讲师', '讲课', '课堂', '授课', '同学们', '学员',
+    '分享者', '本次课', '本节课', '本次分享', '开场白', '教学策略',
+]
+COURSE_LEXICON_SOFT = ['答疑', '开场', '本次', '教学', '课时']
+
+
+def verify_no_course_lexicon(md_path: Path) -> RuleResult:
+    """NO-COURSE-LEXICON (v4.25)：成品全文零课堂框架词，以长文体例交付。
+
+    豁免：代码块内容；环境变量 LDP_ALLOW_COURSE_LEXICON=1 可整体跳过
+    （文档主题本身就是"课程"时）。
+    """
+    if os.environ.get('LDP_ALLOW_COURSE_LEXICON') == '1':
+        return RuleResult(name='NO_COURSE_LEXICON', passed=True,
+                          message='SKIP(环境变量豁免)')
+    content = read_file_safely(md_path)
+    hard: list[str] = []
+    soft: list[str] = []
+    in_fence = False
+    for i, line in enumerate(content.splitlines(), 1):
+        s = line.strip()
+        if s.startswith('```') or s.startswith('~~~'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for kw in COURSE_LEXICON_HARD:
+            if kw in line:
+                hard.append(f"L{i} 含 {kw!r}: {s[:70]}")
+                break
+        else:
+            for kw in COURSE_LEXICON_SOFT:
+                if kw in line:
+                    soft.append(f"L{i} 含 {kw!r}: {s[:70]}")
+                    break
+    return RuleResult(
+        name='NO_COURSE_LEXICON',
+        passed=len(hard) == 0,
+        message=(f"{len(hard)} 处课堂框架词" if hard else 'PASS')
+                + (f" / 软提示 {len(soft)} 处" if soft else ''),
+        details=hard + soft,
     )
 
 
@@ -540,6 +588,8 @@ RULES: list[tuple[str, Callable]] = [
     ('NO_HALF_WIDTH_PUNCT', verify_no_half_width_punct),
     # 2026-10-24 新增
     ('LLM_STEPS_EXECUTED', verify_llm_steps_executed),
+    # v4.25 新增:长文体例(零课堂框架词)
+    ('NO_COURSE_LEXICON', verify_no_course_lexicon),
 ]
 
 

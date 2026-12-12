@@ -8,7 +8,9 @@ Usage:
 - 内嵌 CSS，无外部依赖；
 - 图片相对路径以 img/xxx 形式写入；
 - 标题层级映射为 h1/h2/h3/h4；
-- 自动生成简易目录（来自 H1/H2）。
+- 自动生成简易目录（来自 H1/H2）；
+- 目录锚点跳转平滑（scroll-behavior: smooth）且标题留白
+  （scroll-margin-top），避免标题被吸顶栏遮住（v4.27 新增）。
 """
 from __future__ import annotations
 
@@ -33,6 +35,8 @@ th { background: #f0f4f8; }
 img { max-width: 100%; height: auto; }
 .toc { background: #f7f9fc; border: 1px solid #d0d8e0; padding: 1em 1.5em; margin-bottom: 2em; }
 .toc ul { list-style: none; padding-left: 1em; }
+html { scroll-behavior: smooth; }
+h1, h2, h3, h4 { scroll-margin-top: 1rem; }
 """
 
 
@@ -166,6 +170,21 @@ def render(md: str, title: str) -> str:
             i += 1
             continue
         if line.strip() == "":
+            # 空行不必然结束列表：若下一个非空行仍是**同类**列表项，列表继续
+            # （CommonMark 允许列表项之间有空行；旧实现在这里无条件 flush，
+            #  会把 "1./空行/2." 拆成两个 <ol>，渲染出来每项都从 1 重新编号）
+            j = i + 1
+            while j < len(lines) and lines[j].strip() == "":
+                j += 1
+            nxt = lines[j] if j < len(lines) else ""
+            nxt_kind = None
+            if re.match(r"^(\d+)\.\s+(.*)$", nxt):
+                nxt_kind = "ol"
+            elif re.match(r"^[-*]\s+(.*)$", nxt):
+                nxt_kind = "ul"
+            if in_list is not None and nxt_kind == in_list:
+                i = j  # 跳过空行，列表继续
+                continue
             flush_list()
             i += 1
             continue

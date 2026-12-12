@@ -50,3 +50,17 @@
 
 - description 必须以 `Load when...` 开头；不写"This skill does..."。
 - description 改动必须由 routing eval 支持，不能凭印象修改。
+
+## 长段落统计口径与人工通读（v4.27 新增）
+
+- **别用「空行切块、整体算长度」统计长段落**：一个 6 条的列表组会被算成 400 字的「长段落」，产出假阳性清单（2026-12-09 实际踩过：报「还有 11 个长段落」，按正确口径真实只有 1 处）。正确口径是**散文段 / 列表项 / 表格行 三分分别统计** —— 用 `scripts/check_long_paragraphs.py`。
+- **机器守恒 ≠ 人读得通**：LLM 精炼的六重守恒只保证「东西没丢」，压缩过度会产生「守恒但读着别扭」的句子（指代悬空 / 成分残缺 / 并列项残缺 / 因果链断裂 / 半句）。这类问题机器判不了，**必须人工通读**（口径见 `references/refine-stage.md` §8）。
+- **别把行业口语当缺陷**：通读报告要分「真缺陷（读者会卡住/误解）」与「可选润色（措辞偏好）」两层，混在一起报告就不可信。
+
+## 浏览器交互验收（v4.27 新增）
+
+- **Edge headless 对含中文的 `file://` URL / 输出路径会静默失败**：`Page load failed: net::ERR_FILE_NOT_FOUND`，且**不产出任何文件、退出码仍是 0**。修法：先把 HTML 复制到**纯 ASCII 的系统临时目录**再渲染，产物拷回项目 `tmp/`。
+- **平滑滚动不能用固定 sleep 断言**：页面开了 `scroll-behavior: smooth` 后，点了锚点动画还没走完，固定 sleep 会**假失败**。修法：轮询 `window.scrollY` 直到稳定。
+- **复位滚动会吞掉后续点击**：开了 `scroll-behavior: smooth` 后，测试用的 `scrollTo(0,0)` 本身也是平滑动画；动画未结束时 click 锚点会被吞掉（表现：点了没反应、`scrollY` 停在 0）。修法：复位用 `window.scrollTo({top:0, behavior:'instant'})` 显式覆盖 CSS，再点。
+- **只查静态断链 ≠ 锚点能用**：静态检查只证明「锚点 id 存在」，证明不了「点得动、跳得准」。必须做真实浏览器点击验收（`scripts/edge_interactive_check.mjs`，Edge + CDP）。
+- **本机 Python 没有 websocket 库**：交互式浏览器验收脚本用 **Node** 写（Node ≥22 自带全局 `WebSocket`，无需 npm 依赖）。

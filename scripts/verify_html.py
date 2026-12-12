@@ -4,13 +4,15 @@
 Usage:
     python verify_html.py <output.html>
 
-按 qa-gates.md 第 17-22 项验收：
+按 qa-gates.md 第 17-24 项验收：
 17. HTML 文件可解析
 18. <title> 与首个 H1 一致
 19. 所有 <img> 引用的文件存在
 20. 所有 <img> 含 alt 属性
 21. img/ 子目录与 HTML 在同一父目录
 22. 顶层 H1 有且仅有一个
+23. 有序列表编号连续（相邻 <ol> 块即判红）
+24. 目录锚点跳转样式（scroll-behavior: smooth + scroll-margin-top）
 """
 from __future__ import annotations
 
@@ -132,6 +134,34 @@ def main(argv: list[str]) -> int:
         print(f"PASS[22]: exactly one H1: {parser.first_h1}")
     else:
         issues.append(f"22: expected exactly 1 H1, found {parser.h1_count}")
+
+    # 23: 有序列表编号连续 —— 相邻的 <ol> 块说明编号被拆断（每块都从 1 重新开始）
+    #     根因：Markdown 列表项之间有空行时，渲染器曾无条件切断列表。
+    restart = []
+    for m in re.finditer(r"<ol>(.*?)</ol>", text, re.S):
+        after = text[m.end():]
+        nxt = re.search(r"\S", after)
+        if nxt and after[nxt.start():].startswith("<ol>"):
+            restart.append(m.start())
+    if restart:
+        issues.append("23: ordered list numbering restarts: %d adjacent <ol> block(s) "
+                      "(first at offset %d)" % (len(restart), restart[0]))
+    else:
+        print("PASS[23]: ordered list numbering continuous")
+
+    # 24: 目录锚点跳转样式 —— 缺 scroll-behavior / scroll-margin-top 会导致
+    #     锚点瞬移（观感突兀），且标题被吸顶栏遮住。
+    style_blocks = re.findall(r"<style[^>]*>(.*?)</style>", text, re.S | re.I)
+    css = "\n".join(style_blocks)
+    missing_css = []
+    if "scroll-behavior" not in css or "smooth" not in css:
+        missing_css.append("scroll-behavior: smooth")
+    if "scroll-margin-top" not in css:
+        missing_css.append("scroll-margin-top")
+    if missing_css:
+        issues.append("24: anchor jump style missing: %s" % ", ".join(missing_css))
+    else:
+        print("PASS[24]: anchor jump style present (scroll-behavior + scroll-margin-top)")
 
     if issues:
         for issue in issues:

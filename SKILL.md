@@ -1,14 +1,65 @@
 ---
 name: long-doc-processor
-description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检. 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
+description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
-  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp)
-  version: 4.23.0
+  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
+  version: 4.27.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.24
+# long-doc-processor v4.27
+
+> **v4.27 重大变更**（2026-12-09「长段落口径检查 + 目录锚点交互验收 + 人工通读工序」沉淀）：
+> 上一版把 LLM 精炼流水线沉淀下来了，但**验收侧还有三块缺口**：长段落统计口径会出假阳性、
+> 目录锚点只做了静态断链检查、以及**机器守恒替代不了人读一遍**。本轮补齐。
+>
+> 1. **新增 `scripts/check_long_paragraphs.py`**：长段落**三分口径**统计 —— 散文段 / 列表项 / 表格行**分别**计数。
+>    修掉「按空行切块、整体算长度」的假阳性（一个 6 条的列表组被算成 400 字的「长段落」，
+>    曾误报「还有 11 个长段落」，真实只有 1 处）。只有**散文段**超长判红。
+> 2. **新增 `scripts/check_html_anchors.py`**：HTML 目录锚点 / 标题层级 / 表格图片数的**静态**检查，
+>    有断链即判红。
+> 3. **新增 `scripts/edge_interactive_check.mjs`**：**交互式**目录锚点验收 —— 用 **Edge + CDP** 真实
+>    `click` 每个目录锚点，逐条确认「目标存在 / hash 正确 / 页面确实滚动 / 目标进入视口」。
+>    静态断链检查**不能替代**它（静态只证明 id 存在，证明不了点得动）。
+> 4. **修复 `scripts/markdown_to_html.py`**：补 `scroll-behavior: smooth` + 标题 `scroll-margin-top`
+>    （原先锚点跳转是瞬移，且标题会被吸顶栏遮住）；配套 `scripts/verify_html.py` **第 24 项**判红。
+> 5. **新增规约 50 `REFINE-HUMAN-READABILITY`** / **51 `LONG-PARA-CALIBER`** / **52 `ANCHOR-INTERACTIVE-CHECK`**；
+>    `references/refine-stage.md` 新增 §8「人工通读工序」；`references/gotchas.md` 新增 2 节共 8 条坑。
+> 6. **核心不变量新增 2 条**：① **机器守恒 ≠ 人读得通**（LLM 精炼后必须人工通读一遍）；
+>    ② 长段落统计口径必须三分（散文段 / 列表项 / 表格行）。
+> 7. `qa-gates.md` Phase 3 由 8 项 → **9 项**（新增第 24 项），并新增「Phase 3 目录锚点交互式验收 · 4 项」与
+>    「Phase 2.7 人工通读 · 4 项」两节。
+>
+> **v4.26 重大变更**（2026-12-09「LLM 精炼」需求沉淀：用户反馈「口语化仍重、不够精炼、罗嗦」，
+> 并在浏览器验收时暴露「有序列表编号从 1 重新开始」的渲染缺陷）：
+>
+> 1. **新增 `scripts/refine_stage.py`**（Phase 2.7 LLM 精炼阶段，两个模式）：
+>    `--mode chunk` 按 H2/H3 切块做全量改写（去口语 / 提炼核心点 / 拆长段 / 列表化 / 结论先行）；
+>    `--mode long` 只压缩仍超长的散文段落。
+>    H4 标题与表格是**受保护片段**（表格抽出成 `[[TABLE_n]]` 占位符送出、原样贴回）；
+>    **六重守恒校验**：① 数值 token ② 关键术语 ③ H4 集合与顺序 ④ 表格占位符
+>    ⑤ 课堂框架词/口语填充词零命中 ⑥（long 模式）每段 ≤ limit 字且不长于原文；
+>    任一不过 → 带问题重试一次 → **仍不过回退原文**（绝不静默丢信息）。
+> 2. **新增 `references/refine-stage.md`**：提示词全文、守恒口径、失败回退、长段落统计口径、6 条踩坑。
+> 3. **新增规约 48 `REFINE-CONSERVATION`**（精炼阶段守恒）+ **规约 49 `OL-NUMBERING-CONTINUOUS`**。
+> 4. **修复 `scripts/markdown_to_html.py` 的有序列表编号缺陷**：原实现在**任何空行处**切断列表，
+>    于是 Markdown 的 `1.` / 空行 / `2.` 被渲染成两个 `<ol>`，浏览器里**每项都从 1 重新编号**。
+>    新实现：空行处向前看，若下一个非空行仍是**同类**列表项则列表继续（CommonMark 语义）。
+>    配套 `scripts/verify_html.py` **第 23 项**（相邻 `<ol>` 块 ⇒ 判红）。
+> 5. **规约清单 / qa-gates / SKILL.md** 同步登记；`qa-gates.md` 新增 Phase 2.7（6 项）。
+> **v4.25 重大变更**（2026-12-09「长文体例」需求沉淀：成品不得提及「课程 / 讲师」，以**一篇长文**的形式交付）：
+>
+> 1. **新增规约 `NO-COURSE-LEXICON`**（规约 47）：成品全文（含 H1 / 标题 / 正文）零课堂框架词
+>    —— `课程 / 讲师 / 讲课 / 课堂 / 授课 / 同学们 / 学员 / 分享者 / 本次课 / 本节课 / 本次分享 / 开场白 / 教学策略`；
+>    软提示词（`答疑 / 开场 / 本次 / 教学 / 课时`）只提示不判 FAIL，需人工确认。
+>    门禁实现在 `scripts/verify_all.py`（v4.25 新增第 17 条规则），豁免：代码块 / `LDP_ALLOW_COURSE_LEXICON=1`。
+> 2. **新增 `references/content-rules.md` §9「长文体例」**、**`references/purification-prompt.md` §12**、
+>    **`references/phase-1.7-semantic-pass.md` 规约 7**、**`references/qa-gates.md` Phase 2.6**：
+>    标题即论点、不写自我介绍段、口语转书面、第一人称与普通动词保留。
+> 3. **落地方式 = 定点改写**：定位框架词所在行 → 逐条改写标题/句子 → 残留扫描。
+>    ❌ 禁止 `sed -i 's/课程/ /g'`（误伤「推广课程 / 课程表」等专有名词并破坏语义）；
+>    ❌ 禁止为了去框架词整节删段（丢信息，违反守恒）——改的是表述层，数值 / 术语 / 案例必须 100% 守恒。
 
 > **v4.24 重大变更**（2026-10-28 阿呆万相台无界 2 天课程笔记暴露「H3 扁平化」结构性缺陷）：
 >
@@ -471,6 +522,11 @@ Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ Phase 3 渲染 
 - **图片若存在则处理**：抽取 → OCR → 冲突时以 OCR 为准 → 必要时生成新配图；视频关键帧按 `image-pipeline.md` 视频节再生；
 - **讲者铺垫 = 0**：所有"讲师认为/说/指出/..."直接改写为观点陈述，不得保留主语（LLM 驱动，详见 `scripts/strip_lecturer_preamble.py`）。
 - **讲师自我介绍/资历 = 0（v4.9 新增）**：H2/H3/H4 标题禁止出现 `讲师资历 / 讲师简介 / 讲师介绍 / 自我介绍 / 讲师背景` 等黑名单模式；讲师开场/收场的个人介绍段必须删除整段，不得保留（verify 强制 `H3-LECTURER-BIO`）。
+- **LLM 精炼 = 表达质量靠模型、守恒靠脚本（v4.26 新增）**：口语化 / 罗嗦 / 长段落必须交给大模型改写（`scripts/refine_stage.py`）；脚本只负责「不能丢什么」（数值 / 术语 / H4 / 表格 / 禁用词 / 长度，六重校验），任一不过 → 重试一次 → 仍不过**回退原文**。长段落口径：散文段单独数、列表按项、表格行不计入。
+- **机器守恒 ≠ 人读得通（v4.27 新增）**：六重守恒只保证「东西没丢」，**不保证「句子读起来更好」**。压缩过度会产生「守恒但读着别扭」的句子（指代悬空 / 成分残缺 / 并列项残缺 / 因果链断裂 / 半句）——机器**判不了**，必须**人工通读**一遍（口径见 `references/refine-stage.md` §8）。通读报告要分「真缺陷」与「可选润色」两层。
+- **长段落统计必须三分口径（v4.27 新增）**：散文段 / 列表项 / 表格行**分别**计数，报告把三个数字分开列。混算会把一个 6 条的列表组当成 400 字的「长段落」，产出假阳性清单。用 `scripts/check_long_paragraphs.py`。
+- **目录锚点静态检查 ≠ 交互验收（v4.27 新增）**：静态断链只证明「id 存在」，证明不了「点得动、跳得准」。交付带目录的 HTML 时必须跑 `scripts/edge_interactive_check.mjs`（Edge + CDP 真实点击）。
+- **长文体例 = 零课堂框架词（v4.25 新增）**：成品不得出现 `课程 / 讲师 / 讲课 / 课堂 / 授课 / 同学们 / 学员 / 分享者` 等课堂框架词，**标题同样适用**（`课程缘起` / `数据监控答疑` 一律改陈述式短语）；改写只动表述层，数值 / 术语 / 案例 100% 守恒（verify 强制 `NO-COURSE-LEXICON`）。
 
 ## 必做清单（v4.9.1 合并后强制 4 步）
 
@@ -601,7 +657,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 
 > **本节用途**:让用户在加载 skill 时,**5 秒内**看清 SKILL.md 描述的脚本哪些是真有、哪些只是 changelog 提及。当脚本未实现时,本节给出**当前 LLM 兜底方案**。
 
-### ✅ 已实现脚本(22 个,可直接调用)
+### ✅ 已实现脚本(26 个,可直接调用)
 
 | 脚本 | 来源 | 验证方式 |
 |---|---|---|
@@ -627,6 +683,10 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/_stage1_score.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 1) | `tests/test_crop_insert.py` |
 | `scripts/_stage2_decide.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 2) | `tests/test_crop_insert.py` |
 | `scripts/_llm_vision.py` | v4.x 增量(2026-09-29) | 跨脚本共用 |
+| `scripts/refine_stage.py` | v4.26 新增(2026-12-09,Phase 2.7 LLM 精炼) | 自跑 + 项目实测 |
+| `scripts/check_long_paragraphs.py` | v4.27 新增(2026-12-09,长段落三分口径检查) | 自跑 + 项目实测 + 坏样本判红 |
+| `scripts/check_html_anchors.py` | v4.27 新增(2026-12-09,HTML 锚点静态检查) | 自跑 + 项目实测 + 坏样本判红 |
+| `scripts/edge_interactive_check.mjs` | v4.27 新增(2026-12-09,Edge CDP 真实点击验收) | 自跑 + 项目实测(9/9 通过) |
 
 ### ⚠️ SKILL 描述但**未实现**的脚本(18 个,LLM 兜底)
 
@@ -739,3 +799,27 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **不要靠 `NO_SINGLE_SUBHEADING` 兜「一个 H3 只挂一个 H4」**（v4.24 新增）：该规则本意是消除冗余层级，但当它是唯一出路时，会把「H3 下只放 1 个 H4」全部判死，逼模型把 H4 提升成 H3。正确做法：允许 H3 带 1..N 个 H4，只在**整篇 H4 极少**或**该 H4 与 H3 完全同义**时才判冗余。
 - **场次标签不是标题内容**（v4.24 新增）：ASR 分场转录会在每个 H3 前留 `第二天上午：` 前缀（本项目 431/434 命中）。这是采集痕迹而非信息，必须剥离。但**不要**改成 `> 覆盖：第一天上午` 块引用注记 —— 会直接撞 `NO-DOC-META-BLOCKQUOTE`。溯源写到 `_handoff.md` / `_purge_stats.md` 即可。
 - **禁止在标点规范化时破坏 markdown 结构**（v4.21 新增）：`#` 标题 / `-` 列表项 / `|` 表格 / `[](url)` 链接 / `![]()` 图片 / `` ` `` inline code / ` ``` ` fenced code 都必须保留为半角。修复半角反引号替代的常见错误是用 sed/awk 全文替换，会破坏上述结构。必须用行级状态机 + 正则保护。详见 `references/cn-punctuation.md` §三层防护。
+
+## v4.25 新增 Gotchas（3 条）
+
+- **禁止用 sed 批量替换「课程 / 讲师」**（v4.25 新增）：这两个词在正文里常是专有名词的一部分（`推广课程` / `课程表` / `讲师证`），批量替换会把文档改坏，且无法判断引号上下文。正确做法：定位框架词所在行 → 逐条定点改写标题 / 句子 → 残留扫描（见 `references/content-rules.md` §9.3）。
+- **禁止为了「去框架词」删内容**（v4.25 新增）：`课程 / 讲师` 是表述层问题，不是内容问题。把整节删掉会直接丢信息，撞信息量守恒。改写后必须照跑守恒体检（数值 token / 关键术语逐项比对）。
+- **标题里的框架词最容易漏**（v4.25 新增）：正文改干净了，标题还留着 `1.1 课程缘起…` / `## 7. …答疑`，成品依然是「课堂记录」而不是「长文」。标题、frontmatter `title:`、H1 都在 `NO-COURSE_LEXICON` 扫描范围内。
+
+## v4.26 新增 Gotchas（4 条）
+
+- **「口语化重、罗嗦、长段落不分层」不要用脚本硬改**（v4.26 新增）：删词、替换同义词只会越改越碎。正确做法是把正文交给大模型改写（`scripts/refine_stage.py`），脚本只守「不能丢什么」。改写守恒口径见 `references/refine-stage.md` §3。
+- **长段落统计必须区分段落 / 列表项 / 表格行**（v4.26 新增）：用「空行切块」整体算长度时，一个 6 条的列表组会被算成一个 400 字的"超长段落"，得到**假的长段落清单**（实测「还有 11 个长段」实为 1 个）。表格行天然长，**不参与**该统计。
+- **Markdown 列表项之间留空行会打断编号**（v4.26 新增）：渲染器曾无条件在空行处切断列表 ⇒ `1.`/空行/`2.` 变成两个 `<ol>` ⇒ 浏览器里每项都从 1 重新编号。`markdown_to_html.py` 已修（空行处向前看同类列表项），`verify_html.py` 第 23 项做机器门禁。
+- **模型会丢掉段首的 `**加粗主旨**`**（v4.26 新增）：这是**格式守恒**问题，不是文字判断 —— 用脚本机械补回（`restore_bold()`），补的时候先收敛 `****X****` 重复加粗，且不要给已经在加粗范围内的词再加一层。
+
+## v4.27 新增 Gotchas（8 条）
+
+- **机器守恒 ≠ 人读得通**（v4.27 新增）：六重守恒只保证「东西没丢」，压缩过度会产生「守恒但读着别扭」的句子（指代悬空 / 成分残缺 / 并列项残缺 / 因果链断裂 / 半句）。这类问题**机器判不了**，LLM 精炼后必须**人工通读**一遍（清单见 `references/refine-stage.md` §8）。
+- **通读报告要分两层**（v4.27 新增）：「真缺陷（普通读者会卡住/误解）」与「可选润色（措辞偏好、行业口语）」必须分开列。把行业口语也报成缺陷，报告就没人信了。
+- **别用「空行切块、整体算长度」统计长段落**（v4.27 新增）：这是 v4.26 坑的**复发点**，已工具化 —— `scripts/check_long_paragraphs.py` 按散文段/列表项/表格行**三分**统计，报告三个数字分开列。
+- **Edge headless 对中文路径静默失败**（v4.27 新增）：含中文的 `file://` URL 或输出路径 ⇒ `ERR_FILE_NOT_FOUND`，且**不产出文件、退出码仍是 0**。先把 HTML 复制到**纯 ASCII 临时目录**再渲染。
+- **平滑滚动不能用固定 sleep 断言**（v4.27 新增）：页面开了 `scroll-behavior: smooth` 后，点了锚点动画还没走完，固定 sleep 会**假失败**。要轮询 `window.scrollY` 直到稳定、并确认目标真的到位。
+- **复位滚动会吞掉后续点击**（v4.27 新增）：开了 `scroll-behavior: smooth` 后，测试用的 `scrollTo(0,0)` 本身也是平滑动画；动画未结束就 click 锚点会被吞掉（表现：点了没反应、`scrollY` 停在 0）。复位用 `window.scrollTo({top:0, behavior:'instant'})` 显式覆盖 CSS。
+- **只查静态断链 ≠ 锚点能用**（v4.27 新增）：静态检查只证明「锚点 id 存在」，证明不了「点得动、跳得准」。交付带目录的 HTML 时跑 `scripts/edge_interactive_check.mjs`（Edge + CDP 真实点击）。
+- **本机 Python 没有 websocket 库**（v4.27 新增）：交互式浏览器验收脚本用 **Node** 写（Node ≥22 自带全局 `WebSocket`，无需 npm 依赖）。

@@ -90,7 +90,40 @@
 > `--apply-plan` 校验并应用（`--check-only` 只校验不写盘）。
 > 完整流程、四步操作与陷阱表见 `references/phase-2.5-restructure.md`。
 
-## Phase 3 · 7 项（HTML 输出）
+## Phase 2.6 长文体例（v4.25 新增）· 3 项
+
+1. **零课堂框架词**：成品全文（含 H1 / 标题 / 正文）无 `课程 / 讲师 / 讲课 / 课堂 / 授课 / 同学们 / 学员 / 分享者 / 本次课 / 本节课 / 本次分享 / 开场白 / 教学策略`
+   —— `scripts/verify_all.py` 的 `NO_COURSE_LEXICON` 必须 PASS；
+2. **标题即论点**：H2/H3 不用 `开场 / 答疑 / 课程缘起 / 教学策略` 等讲座结构词，软提示词（`答疑 / 开场 / 本次`）逐条人工确认；
+3. **改写不丢信息**：改写后守恒体检通过（数值 / 术语 / 案例 100% 守恒），没有整节被删。
+
+> 落地方式：定点改写（禁止 `sed` 批量替换）；豁免：`LDP_ALLOW_COURSE_LEXICON=1`。
+
+## Phase 2.7 LLM 精炼（v4.26 新增）· 6 项
+
+1. **数值零丢失**：精炼前后数值 token 集合逐项比对，缺失 = 0；
+2. **术语零丢失**：关键术语表命中项全部仍在；
+3. **H4 与表格零改动**：H4 标题集合与顺序逐字一致；表格逐字一致（占位符全部回贴）；
+4. **禁用词零命中**：课堂框架词 + 口语填充词在成品中 0 命中；
+5. **长段落清零**：散文段 > 120 字 = 0（**列表按项计、表格行不计入** —— 口径见 `references/refine-stage.md` §1）；
+6. **失败即回退**：任一块校验不过 → 重试一次 → 仍不过保留原文；报告里 fallback / error 数必须为 0。
+
+> 工具：`scripts/refine_stage.py --mode chunk|long`；报告落 `refine_report.md` / `refine2_report.md`。
+> 完整提示词、六重守恒口径与 6 条踩坑见 `references/refine-stage.md`。
+
+## Phase 2.7 LLM 精炼 · 人工通读（v4.27 新增）· 4 项
+
+> **机器守恒 ≠ 人读得通。** 上面的 6 项只保证「东西没丢」，不保证「每句话读起来更好」。压缩过度会出现「守恒但读着别扭」的句子。这一关**必须人判**，机器无法替代。
+
+7. **指代悬空** = 0 —— 「这个 / 它 / 该指标」没有明确对象（上一句无可指代之物）；
+8. **成分残缺** = 0 —— 「包括 / 比如 / 如下」后面没有内容；句子在逗号/顿号处被截断（半句）；
+9. **并列项残缺** = 0 —— 并列项缺一、或某项只剩半句；「因为…」与「所以…」对不上；
+10. **可读性判定分层** —— 真缺陷（普通读者会卡住/误解）与「可选润色」（措辞偏好）**分开列**，只对真缺陷判红。
+
+> 报告落 `tmp/semantic_review_<日期>.md`；清单与口径见 `references/refine-stage.md` §「人工通读工序」。
+> 机器可做**筛选**（正则筛指代悬空 / 成分残缺 / 半句），但「语义是否通顺」必须人判。
+
+## Phase 3 · 9 项（HTML 输出）
 
 17. HTML 文件可解析（无语法错误）；
 17b. **无 YAML frontmatter 残留**（`markdown_to_html.py` 已自动剥离输入 markdown 头部的 `---` 元数据块；`verify_html.py` 17b 项确认无 `<p>---</p>` 或 `<p>title:/source:/date:/author:` 等伪段落）；
@@ -98,7 +131,22 @@
 19. 所有 `<img>` 引用的文件存在；
 20. 所有 `<img>` 含 `alt` 属性；
 21. `img/` 子目录与 HTML 在同一父目录；
-22. 顶层 H1 有且仅有一个。
+22. 顶层 H1 有且仅有一个；
+23. **有序列表编号连续**：HTML 中不出现相邻 `<ol>` 块（否则浏览器里每项都从 1 重新编号）—— `scripts/verify_html.py` 第 23 项判红。
+24. **目录锚点跳转样式**：`<style>` 里必须同时含 `scroll-behavior: smooth` 与 `scroll-margin-top`（缺 `scroll-margin-top` ⇒ 标题被吸顶栏遮住；缺 `scroll-behavior` ⇒ 锚点瞬移）—— `scripts/verify_html.py` 第 24 项判红。
+
+## Phase 3 · 目录锚点交互式验收（v4.27 新增）· 4 项
+
+> 规约 `ANCHOR-INTERACTIVE-CHECK`：静态断链检查**不能替代**真实点击验收。
+
+25. **静态断链 = 0** —— `scripts/check_html_anchors.py --html <html>`（有断链 ⇒ 退出码 1）；
+26. **真实点击后 hash 正确** —— Edge + CDP 实点每个目录锚点，`location.hash` 与锚点 id 逐条一致；
+27. **真实点击后滚到位** —— 页面确实滚动，且目标标题进入视口（不是「点完没反应」）；
+28. **无横向溢出** —— `documentElement.scrollWidth ≤ innerWidth`。
+
+> 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
+> 断言要**等滚动稳定/目标到位**，不要固定 sleep。
+
 
 ## OCR 改写 · 3 项
 
