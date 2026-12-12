@@ -68,6 +68,14 @@ class DocParser(HTMLParser):
 
 
 def main(argv: list[str]) -> int:
+    # 中文 Windows 控制台默认 GBK，直接打印 ✓/✗ 会抛 UnicodeEncodeError。
+    # 这里只放宽编码错误（不改成 UTF-8，避免中文在旧控制台变乱码），并改用 ASCII 标记。
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(errors="replace")
+        except Exception:  # noqa: BLE001 - 老版本/被重定向的流不支持 reconfigure
+            pass
+
     ap = argparse.ArgumentParser(description="HTML 目录锚点 / 标题结构 / 表格图片完整性检查")
     ap.add_argument("--html", required=True, help="待检查的 HTML 文件")
     ap.add_argument("--expect-tables", type=int, default=None, help="期望的 <table> 数量")
@@ -121,13 +129,13 @@ def main(argv: list[str]) -> int:
           % (hcount[1], hcount[2], hcount[3], hcount[4]))
     print("表格数：%d   图片数：%d" % (p.tables, p.imgs))
     print("目录锚点：%d 个（去重 %d）" % (len(p.hrefs), len(set(p.hrefs))))
-    print("锚点断链：%s" % (broken if broken else "无 ✓"))
+    print("锚点断链：%s" % (broken if broken else "无 [OK]"))
     print("有 id 的元素：%d" % len(ids))
     print("CJK 字符：%d（占 %.1f%%）" % (cjk, report["cjk_ratio"]))
     if problems:
         for pr in problems:
-            print("  ✗ %s" % pr)
-    print("结论：%s" % ("PASS ✓" if not problems else "FAIL ✗"))
+            print("  [X] %s" % pr)
+    print("结论：%s" % ("PASS [OK]" if not problems else "FAIL [X]"))
 
     if args.out:
         outp = Path(args.out)

@@ -98,7 +98,7 @@ class CDP {
     return cdp;
   }
 
-  send(method, params = {}) {
+  send(method, params = {}, timeoutMs = 30000) {
     const id = ++this.id;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
@@ -108,7 +108,7 @@ class CDP {
           this.pending.delete(id);
           reject(new Error(`${method} 超时`));
         }
-      }, 30000);
+      }, timeoutMs);
     });
   }
 
@@ -165,6 +165,10 @@ const PAGE_SCRIPT = `(async () => {
       if (!target) return false;
       const top = target.getBoundingClientRect().top;
       if (top >= -4 && top <= 64) return true;   // scroll-margin-top: 1rem ≈ 16px
+      // 文档末尾的锚点：页面已经滚到底也到不了「顶部位置」，
+      // 此时只要目标已进入视口就算到位（否则末尾锚点会被误判为假红）。
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= maxScroll - 2 && top >= -4 && top < window.innerHeight) return true;
     }
     return false;
   };
@@ -180,9 +184,21 @@ const PAGE_SCRIPT = `(async () => {
     rec.resetOk = await resetTop();
     const before = window.scrollY;
 
+    // 坑 4：目标【本就在视口内】时（例如短文档、整页都放得下），
+    // 点击后 scrollY 合法地保持 0，脚本却会判「未滚动 / 目标未滚动到位」=> 假红。
+    // 所以点击前先记录目标是否已在视口内；已在视口内则「不滚动」视为合格。
+    if (target) {
+      const r0 = target.getBoundingClientRect();
+      rec.alreadyVisible = r0.top >= 0 && r0.bottom <= window.innerHeight;
+    } else {
+      rec.alreadyVisible = false;
+    }
+
     try { a.click(); } catch (e) { rec.clickError = String(e); }
     const settled = await scrollSettled();      // 等滚动停下来
-    const arrived = await waitTargetArrived(target);  // 并确认目标真的到位
+    // 目标本就在视口内时，页面可能压根不可滚动（短文档），此时「滚动到位」无意义，
+    // 跳过等待（到达与否由 targetVisible 兜底），避免每锚点白等 4s。
+    const arrived = rec.alreadyVisible ? true : await waitTargetArrived(target);
 
     rec.settled = settled;
     rec.arrived = arrived;
@@ -262,7 +278,9 @@ async function main() {
       expression: PAGE_SCRIPT,
       awaitPromise: true,
       returnByValue: true,
-    });
+      // 锚点越多，页面内脚本跑得越久（每个锚点都要等滚动稳定 + 到位），
+      // 30s 默认超时对长文档不够 —— 这里给到 10 分钟。
+    }, 600000);
     if (res.exceptionDetails) {
       console.error('[edge] 页面脚本异常：' + JSON.stringify(res.exceptionDetails).slice(0, 600));
     } else {
@@ -299,15 +317,17 @@ async function main() {
   let bad = 0;
   for (const a of report.anchors) {
     const problems = [];
+    // 目标本来就在视口内 => 不要求发生滚动（见 PAGE_SCRIPT 里的「坑 4」）
+    const needsScroll = !a.alreadyVisible;
     if (!a.exists) problems.push('目标元素不存在');
     if (!a.hashMatched) problems.push(`hash 不匹配(${a.hashAfter})`);
-    if (!a.scrolled) problems.push('未滚动');
+    if (needsScroll && !a.scrolled) problems.push('未滚动');
     if (!a.targetVisible) problems.push('目标不在视口内');
-    if (!a.arrived) problems.push('目标未滚动到位');
+    if (needsScroll && !a.arrived) problems.push('目标未滚动到位');
     if (!a.settled) problems.push('滚动未在 3s 内稳定');
     if (problems.length) bad++;
     console.log(`${problems.length ? '✗' : '✓'} ${a.text}`);
-    console.log(`    scrollY=${a.scrollY} targetTop=${a.targetTop} visible=${a.targetVisible} ${problems.join(' / ')}`);
+    console.log(`    scrollY=${a.scrollY} targetTop=${a.targetTop} visible=${a.targetVisible} alreadyVisible=${a.alreadyVisible} ${problems.join(' / ')}`);
   }
 
   console.log('');
