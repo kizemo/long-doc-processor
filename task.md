@@ -174,3 +174,14 @@ regression_test.py 端到端:1/1 cases PASS
 - check_html_anchors.py GBK 控制台兼容修复
 - 三处提交：源仓库 b240c9b / 安装版 D: a3ac3e1 / 安装版 E: bb06b52（未 push）
 - 验证：短文档 4/4、长文档 32/32 交互验收通过
+
+## 2026-12-15 里程碑 · v4.28「图文并茂路线」
+
+- **取证**：抓取 4 份微信输入法 AI 录音笔 recap 产物（iframe 接口 /wetype/api/getVoiceRecorderFrame），
+  统计 58 figure / 0 位图 / 27 inline SVG / 100% 带 data-visual-source。
+- **交付**：optimization-plan-v4.28-2026-12-15.md（路线图 A/B/C/D）、
+  references/editorial-grammar.md（编辑语法 + 图形元数据契约）。
+- **修复（P0，阻塞级）**：markdown_to_html.py 原始 HTML/SVG 透传（此前 <svg> 被转义 ⇒ Path G 的 SVG 路线根本渲染不出来）；
+  新增规约 53 NO-ESCAPED-INLINE-SVG + verify_html.py 第 25 项；qa-gates Phase 3 9→10 项。
+- **同步**：源仓库 F: + 安装版 D: / E: 各自 commit；mcode 目录重新部署。
+- **下一步**：P1（图元库 8 族 + render_figures.py + check_visual_diversity.py）→ P2（双产物 _recap.html）。
