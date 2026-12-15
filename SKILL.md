@@ -887,7 +887,7 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **别把「识别到的结构」直接当图元族**（v4.29 新增）：8 族枚举按**表达价值**选，不按表格结构选。通篇表格都识别成「对照」图 ⇒ 触发 `VISUAL-TYPE-DIVERSITY`（单一类型 >60% 判红）。
 - **别在渲染层对每行无条件 escape()**（v4.29 新增 · v4.28 遗留）：inline SVG / figure 块必须**原样透传**（`collect_raw_block()`），否则 `<svg>` 变成可见文本，图等于没画。`scripts/verify_html.py` 第 25 项判红。
 - **单行「伪表格」会让渲染器死循环**（v4.29 新增）：`render_table()` 对只有一行的表格返回 `("", start)`，若调用方不推进 `i` 就是**无限循环**（本轮实测复现）。已修：退化为普通段落并强制前进一行。
-## v4.30 新增 Gotchas（7 条）
+## v4.30 新增 Gotchas（8 条）
 
 - **recap 不是长文的缩写版**（v4.30 新增）：recap 是**重排 + 图元化 + 语义化**后的独立产物，骨架固定为 kicker → hero H1 → lede → chips → PART → module（`references/recap-spec.md` §2）。把长文删几段当 recap ⇒ 读者仍要逐段扫，recap 失去意义。
 - **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R7），与长文门禁互不干涉。
@@ -896,3 +896,4 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **recap 必须单文件自包含 + 零位图**（v4.30 新增）：零 `<img>`、零 `<script>`、零外链资源（R1 / R5）。「图文并茂」靠矢量 / HTML 组件，不靠位图；插一张外链配图会让分享立刻挂图。
 - **recap 的骨架元素不是可选的**（v4.30 新增）：kicker / 唯一 H1 / lede / PART / module 五者齐备（R6）；每个 module 内洞察 ≤1、关键词 ≤3（R7）。旁注（`> [!note]`）不得承载唯一信息量。
 - **`re.split` 的正则别用捕获组**（v4.30 新增 · v4.29 遗留）：`(→|->)` 会把分隔符本身也切出来 ⇒ 流程图里出现只装着「→」的假步骤。必须用非捕获分组 `(?:→|->)`。
+- **渲染/门禁脚本必须带超时，且别用管道吞退出码**（v4.30 增补）：`cmd | tail` 的退出码是 **tail 的**（实测 `false | tail` → 0），进程被外部杀掉时 stdout 缓冲一并丢弃 ⇒ 输出为空、退出码"成功"，挂死被伪装成静默失败（v4.28 P1 实测：渲染死循环 → `EXIT=-1` / `exit=127` / 空输出三种假象）。三条纪律：① 长脚本一律 `timeout 20 python scripts/x.py ...`；② 需要管道时用 `${PIPESTATUS[0]}` 取真实退出码，不要用 `echo "exit=$?"`（会取到管道尾的码）；③ 渲染类改动先跑 `tests/test_render_guard.py`（子进程硬超时 + 伪表格/图元密集两个用例），挂死会变成**测试失败**而不是无声卡住。
