@@ -148,6 +148,26 @@
 > 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
 > 断言要**等滚动稳定/目标到位**，不要固定 sleep。
 
+## Phase 3 · 图元质量（v4.28 P1 新增）· 6 项
+
+> 规约 `VISUAL-*`（`references/规约清单.md` 54–56）。工具：`scripts/check_visual_diversity.py`。
+> 任一项不过 ⇒ 退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
+
+- **V1 · 元数据完整性** —— 每个 `<figure>` 带齐 5 个 `data-visual-*` 属性（且非空），覆盖率 100%；
+- **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%；
+- **V3 · 图注覆盖率** —— 每个 `<figure>` 有 `<figcaption>`，覆盖率 100%；
+- **V4 · 类型多样性** —— 单一 `data-visual-type` 占比 ≤ 60%；
+- **V5 · id 唯一性** —— `data-visual-id` 无重复；
+- **V6 · 零位图** —— recap 路线下图元内不得出现 `<img>`，全文不得出现 Markdown 图片。
+
+```bash
+python scripts/render_figures.py cleaned.md cleaned_fig.md --report tmp/fig_report.md
+python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --recap
+```
+
+> **宁缺毋滥**：匹配不上溯源的候选图元**不出图**（`render_figures.py` 自动丢弃并写进报告），
+> 而不是"差不多就算"。8 族枚举与自动发现判定优先级见 `references/figure-grammar.md` §10。
+
 
 ## OCR 改写 · 3 项
 

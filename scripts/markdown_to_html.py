@@ -39,6 +39,29 @@ img { max-width: 100%; height: auto; }
 .toc ul { list-style: none; padding-left: 1em; }
 html { scroll-behavior: smooth; }
 h1, h2, h3, h4 { scroll-margin-top: 1rem; }
+
+/* --- 图元（v4.28 P1 · references/figure-grammar.md）--- */
+.figbox { margin: 1.6em 0; padding: 1em 1.1em; border: 1px solid #dbe4ef; border-radius: 10px; background: #fbfdff; }
+.figbox .figsvg { width: 100%; height: auto; display: block; }
+.fig-note { margin-top: .7em; font-size: .86em; color: #5a6b7f; border-top: 1px dashed #dbe4ef; padding-top: .5em; }
+.fig-two { display: flex; flex-wrap: wrap; gap: 1em; }
+.fig-two > div { flex: 1 1 240px; border: 1px solid #dbe4ef; border-radius: 8px; padding: .8em .9em; background: #fff; }
+.fig-two h4 { margin: 0 0 .5em; font-size: 1rem; color: #003070; }
+.fig-two .it { font-size: .92em; color: #43556a; padding: .22em 0; border-bottom: 1px dotted #e6edf5; }
+.fig-two .it:last-child { border-bottom: 0; }
+.fig-ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8em; }
+.fig-plaque { border: 1px solid #c9d8ea; border-radius: 10px; padding: .9em .6em; background: linear-gradient(180deg, #f4f8fd, #ffffff); text-align: center; }
+.fig-plaque .v { font-size: 1.55rem; font-weight: 700; color: #003070; line-height: 1.25; }
+.fig-plaque .l { font-size: .82rem; color: #5a6b7f; margin-top: .15em; }
+.fig-plaque .n { font-size: .76rem; color: #7b8a9b; margin-top: .2em; }
+.fig-layers { display: flex; flex-direction: column; gap: .5em; }
+.fig-layer { border: 1px solid #dbe4ef; border-left: 5px solid #1a4480; border-radius: 8px; padding: .65em .9em; background: #fff; }
+.fig-layer .nm { font-weight: 700; color: #003070; }
+.fig-layer .it { font-size: .9em; color: #43556a; margin-top: .15em; }
+.fig-narrative { border-left: 4px solid #b8860b; padding: .6em 1em; background: #fffdf5; border-radius: 0 8px 8px 0; }
+.fig-narrative .qt { font-size: 1.02em; color: #2c3e50; }
+.fig-narrative .at { font-size: .85em; color: #7b8a9b; margin-top: .3em; }
+.fig-narrative .pt { font-size: .9em; color: #43556a; margin-top: .45em; border-top: 1px dashed #e6dcc0; padding-top: .4em; }
 """
 
 
@@ -209,7 +232,14 @@ def render(md: str, title: str) -> str:
         if line.strip().startswith("|"):
             flush_list()
             table_html, i = render_table(lines, i)
-            out.append(table_html)
+            if not table_html:
+                # 只有一行的「伪表格」：render_table 会原样返回 start，
+                # 若不推进 i 就会死循环（v4.28 P1 实测复现）。
+                # 退化为普通段落，并强制前进一行。
+                out.append(f"<p>{render_inline(escape(line))}</p>")
+                i += 1
+            else:
+                out.append(table_html)
             continue
         if line.startswith("> "):
             flush_list()

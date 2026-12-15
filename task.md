@@ -185,3 +185,29 @@ regression_test.py 端到端:1/1 cases PASS
   新增规约 53 NO-ESCAPED-INLINE-SVG + verify_html.py 第 25 项；qa-gates Phase 3 9→10 项。
 - **同步**：源仓库 F: + 安装版 D: / E: 各自 commit；mcode 目录重新部署。
 - **下一步**：P1（图元库 8 族 + render_figures.py + check_visual_diversity.py）→ P2（双产物 _recap.html）。
+
+---
+
+## 2026-12-15 里程碑 · v4.29（P1 · 图元库 + 图生成器落地）
+
+**做了什么**
+- 新建 `references/figure-grammar.md`：8 族图元（时间线/对照/流程/账本铭牌/分层架构/关系机制/叙事块/交互）的
+  JSON 数据契约 + 渲染实现 + 自动发现判定优先级 + 每族「何时不用」与反例。
+- 新建 `scripts/render_figures.py`：从 cleaned.md 的表格 / 有序列表 / 年份段落自动提升为 `<figure class="figbox">`；
+  `data-visual-source` 自动填成源文逐字子串，填不上就丢弃并写进报告；`--spec` 支持显式契约（关系机制 / 叙事块）。
+- 新建 `scripts/check_visual_diversity.py`：图元质量门禁 V1–V6（元数据完整性 / 溯源有效性 / 图注覆盖率 /
+  类型多样性 ≤60% / id 唯一性 / 零位图），任一不过退出码 1。
+- 规约 54 `VISUAL-SOURCE-TRACEABILITY` / 55 `VISUAL-TYPE-DIVERSITY` / 56 `VISUAL-CAPTION-COVERAGE`；
+  `references/qa-gates.md` 新增「Phase 3 · 图元质量」6 项。
+- `scripts/markdown_to_html.py` 补齐图元 CSS（`.figbox` / `.fig-two` / `.fig-ledger` / `.fig-layers` /
+  `.fig-narrative` / `.fig-note`）。
+- **顺带修掉一个潜伏 bug**：单行「伪表格」会让 `markdown_to_html.py` **死循环**
+  （`render_table()` 返回 `("", start)` ⇒ `i` 不前进）。已退化为普通段落并强制前进一行。
+
+**验证**
+- 样例 5 块结构化内容 → 5 个图元（账本铭牌 / 流程 / 时间线 / 对照 / 分层架构），`verify_html.py` 17/17b/18/21/22/23/24/25 全 PASS，
+  `<svg>` 实渲 2 个（时间线 + 流程），零转义。
+- `check_visual_diversity.py` 正样本 PASS；负样本（单一类型 5/5）判红并退出码 1。
+- 回归样例 `sample_cleaned.md`：`verify_all.py` 仅 `NO_HALF_WIDTH_PUNCT` 失败（样例自带半角逗号，历史已知）；其余全 PASS。
+
+**下一阶段候选**：P2 · 双产物（`_final.html` + `_recap.html`，独立产物 + 独立门禁，不套 refine 六重守恒）。
