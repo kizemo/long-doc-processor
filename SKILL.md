@@ -3,12 +3,28 @@ name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
   short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
-  version: 4.27.0
+  version: 4.28.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.27
+# long-doc-processor v4.28
+
+> **v4.28 重大变更**（2026-12-15「微信输入法 AI 录音笔 recap 取证 → 图文并茂路线」沉淀）：
+>
+> 1. **修复 `scripts/markdown_to_html.py` 的原始 HTML/SVG 转义缺陷（阻塞级）**：原实现对每行无条件
+>    `escape()` ⇒ Markdown 里的 `<svg>` 变成可见的 `&lt;svg…` 文本，`references/path-g-typography-fallback.md`
+>    §4.4 宣传的「SVG inline 流程图」**根本渲染不出来**（实测 `grep -c "<svg"` = 0）。
+>    新增 `collect_raw_block()`：allowlist 标签（`svg/figure/figcaption/details/summary/div/section/article/table/…`）
+>    独占成块时原样透传（块内含 `<script` 则不放行）。
+> 2. **新增规约 53 `NO-ESCAPED-INLINE-SVG`** + `scripts/verify_html.py` **第 25 项**判红（代码块内源码不计）；
+>    `references/qa-gates.md` Phase 3 由 9 项 → **10 项**。
+> 3. **新增 `references/editorial-grammar.md`**：编辑语法（kicker / lede / PART / 引述块 / 旁注 / 洞察块）与
+>    图形元数据契约（`data-visual-id/type/title/relation/source`）—— 图**必须**声明依据哪句原话。
+> 4. **新增 `optimization-plan-v4.28-2026-12-15.md`**：基于 4 份微信输入法 recap 实测的路线图
+>    （P0 透传修复 → P1 图元库 8 族 + 图生成器 → P2 双产物 `_recap.html` → P3 交互组件）。
+> 5. 核心不变量新增 1 条：**「有图」不等于「有表达力」** —— 图形必须有类型、关系与**可溯源的依据**；
+>    零位图的矢量路线与既有位图路线（8 张 / 200KB 上限）**并存**，不互相替代。
 
 > **v4.27 重大变更**（2026-12-09「长段落口径检查 + 目录锚点交互验收 + 人工通读工序」沉淀）：
 > 上一版把 LLM 精炼流水线沉淀下来了，但**验收侧还有三块缺口**：长段落统计口径会出假阳性、

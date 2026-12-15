@@ -10,7 +10,9 @@ Usage:
 - 标题层级映射为 h1/h2/h3/h4；
 - 自动生成简易目录（来自 H1/H2）；
 - 目录锚点跳转平滑（scroll-behavior: smooth）且标题留白
-  （scroll-margin-top），避免标题被吸顶栏遮住（v4.27 新增）。
+  （scroll-margin-top），避免标题被吸顶栏遮住（v4.27 新增）；
+- 原始 HTML/SVG 块透传（v4.28 新增）：allowlist 标签独占成块时原样输出，
+  解决「Markdown 里的 <svg> 被 escape 成可见文本」的缺陷（Path G 的 SVG 路线此前根本渲染不出来）。
 """
 from __future__ import annotations
 
@@ -38,6 +40,54 @@ img { max-width: 100%; height: auto; }
 html { scroll-behavior: smooth; }
 h1, h2, h3, h4 { scroll-margin-top: 1rem; }
 """
+
+
+RAW_ALLOWED_TAGS = (
+    "svg", "figure", "figcaption", "details", "summary",
+    "div", "section", "article", "table", "thead", "tbody", "tr", "ul", "ol", "li",
+)
+
+
+def collect_raw_block(lines: list[str], start: int) -> tuple[str, int] | None:
+    """若 lines[start] 起是一个「独占成块」的原始 HTML 块，原样收集。
+
+    返回 (原始 HTML, 结束行索引)；不是原始块则返回 None。
+
+    规则（v4.28）：
+    - 起始行必须以 allowlist 标签开头（<svg> <figure> <div> …）；
+    - 块内不允许出现 <script（防注入）；
+    - 块直到同标签闭合（或标签自闭合）为止，整块原样透传，不做 HTML 转义。
+    """
+    first = lines[start].strip()
+    m = re.match(r"^<([a-zA-Z][a-zA-Z0-9-]*)", first)
+    if not m:
+        return None
+    tag = m.group(1).lower()
+    if tag not in RAW_ALLOWED_TAGS:
+        return None
+    buf: list[str] = []
+    # 单行自闭合块（如 <svg width="10" height="10"/>）
+    if first.endswith("/>") and first.count("<") == first.count(">"):
+        return lines[start], start + 1
+    depth = 0
+    seen_open = False
+    i = start
+    while i < len(lines):
+        line = lines[i]
+        buf.append(line)
+        if "<script" in line.lower():
+            return None  # 含脚本 → 不透传，回退为普通转义段落
+        opens = len(re.findall(r"<%s[\s/>]" % re.escape(tag), line, re.I))
+        closes = len(re.findall(r"</%s\s*>" % re.escape(tag), line, re.I))
+        depth += opens - closes
+        seen_open = seen_open or opens > 0
+        if seen_open and depth <= 0:
+            return "\n".join(buf), i + 1
+        if i > start and not line.strip() and opens == 0 and closes == 0:
+            # 空行且没有闭合迹象 → 放弃，避免吞掉整篇文档
+            return None
+        i += 1
+    return None
 
 
 def slugify(text: str) -> str:
@@ -135,6 +185,15 @@ def render(md: str, title: str) -> str:
             in_code = True
             i += 1
             continue
+        if line.lstrip().startswith("<"):
+            # v4.28: 原始 HTML/SVG 块透传（inline SVG 图表 / figure 组件）
+            raw = collect_raw_block(lines, i)
+            if raw is not None:
+                flush_list()
+                block, nxt_i = raw
+                out.append(block)
+                i = nxt_i
+                continue
         m = re.match(r"^(#{1,4})\s+(.*)$", line)
         if m:
             flush_list()

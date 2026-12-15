@@ -147,3 +147,30 @@ regression_test.py 端到端:1/1 cases PASS
 - [ ] 安装版 skills 仓库 commit（只 add `long-doc-processor/**`）
 - [ ] 验证：`verify_all.py` / `verify_html.py` / `regression_test.py` + 3 个新脚本自测
 - [ ] README 版本号对齐（现仍写 v4.22，实际 v4.27）
+
+
+## 2026-12-12 里程碑：安装版 v4.26/v4.27 回灌 + 双端提交 + README 对齐
+
+- 背景：MiniMax Code(mcode) 于 12-08/12-09 在**安装版** `~/.claude/skills/long-doc-processor` 优化出 v4.26/v4.27，
+  从未回灌源仓库、也未 commit，存在「下次同步被覆盖」风险。本轮完成回灌。
+- 用户资料目录已由 E: 迁到 D:(`CLAUDE_CONFIG_DIR=D:/Users/Duanyi/.claude`；
+  mcode `localRuntimeDataParentDir=D:/Users/Duanyi` -> 数据目录 `D:/Users/Duanyi/.minimax`)。
+  核查结论:`.claude/skills`(79) 与 `.minimax/skills`(71) 迁移前后**逐项一致,零丢失**。
+- 交付:
+  1. 回灌 15 个文件(SKILL.md + references 7 + scripts 7)到源仓库 `F:/soft/00selfmade/long-doc-processor`,
+     源仓库独有 6 个脚本(chunking / phase_orchestrator / run_pipeline / preflight_check /
+     enforce_post_merge_4steps / semantic_block_fix)全部保留;未删任何文件、未整目录覆盖、未做换行符转换。
+  2. 源仓库 commit `a77eca9`。
+  3. 安装版 skills 仓库 commit:只 add `long-doc-processor/**`(D: 与 E: 两份安装版各一次),
+     不带 jsterp-upload / relay-port 在途改动。
+  4. 部署到 mcode 原生技能目录 `D:/Users/Duanyi/.minimax/skills/long-doc-processor`(新增)。
+  5. 跑验证:verify_all / verify_html / regression_test / check_long_paragraphs / check_html_anchors / edge_interactive_check。
+  6. README 版本号对齐 v4.22 -> v4.27。
+- 必读:handoff-2026-12-12.md(§2 基线 / §3 变更明细 / §7 必交付 / §8 避坑)。
+
+## 2026-12-12 收尾里程碑
+- 部署到 mcode 原生技能目录 D:\Users\Duanyi\.minimax\skills\long-doc-processor（用户核心诉求）
+- 修复 edge_interactive_check.mjs 假阳性（视口内锚点 / 末尾锚点 / 长文档超时）
+- check_html_anchors.py GBK 控制台兼容修复
+- 三处提交：源仓库 b240c9b / 安装版 D: a3ac3e1 / 安装版 E: bb06b52（未 push）
+- 验证：短文档 4/4、长文档 32/32 交互验收通过

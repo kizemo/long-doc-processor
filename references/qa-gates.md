@@ -123,7 +123,7 @@
 > 报告落 `tmp/semantic_review_<日期>.md`；清单与口径见 `references/refine-stage.md` §「人工通读工序」。
 > 机器可做**筛选**（正则筛指代悬空 / 成分残缺 / 半句），但「语义是否通顺」必须人判。
 
-## Phase 3 · 9 项（HTML 输出）
+## Phase 3 · 10 项（HTML 输出）
 
 17. HTML 文件可解析（无语法错误）；
 17b. **无 YAML frontmatter 残留**（`markdown_to_html.py` 已自动剥离输入 markdown 头部的 `---` 元数据块；`verify_html.py` 17b 项确认无 `<p>---</p>` 或 `<p>title:/source:/date:/author:` 等伪段落）；
@@ -134,6 +134,7 @@
 22. 顶层 H1 有且仅有一个；
 23. **有序列表编号连续**：HTML 中不出现相邻 `<ol>` 块（否则浏览器里每项都从 1 重新编号）—— `scripts/verify_html.py` 第 23 项判红。
 24. **目录锚点跳转样式**：`<style>` 里必须同时含 `scroll-behavior: smooth` 与 `scroll-margin-top`（缺 `scroll-margin-top` ⇒ 标题被吸顶栏遮住；缺 `scroll-behavior` ⇒ 锚点瞬移）—— `scripts/verify_html.py` 第 24 项判红。
+24b. **inline SVG / 原始 HTML 未被转义**（v4.28 新增）：Markdown 里的 `<svg>` 块必须原样渲染成 SVG，不能变成可见的 `&lt;svg…` 文本 —— `scripts/verify_html.py` 第 25 项判红（代码块内的源码不受此限）。
 
 ## Phase 3 · 目录锚点交互式验收（v4.27 新增）· 4 项
 

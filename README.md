@@ -1,9 +1,9 @@
 # long-doc-processor
 
-> **v4.27** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
+> **v4.28** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
 
 [![GitHub](https://img.shields.io/badge/GitHub-kizemo%2Flong--doc--processor-blue?logo=github)](https://github.com/kizemo/long-doc-processor)
-[![Version](https://img.shields.io/badge/version-v4.27-green)]()
+[![Version](https://img.shields.io/badge/version-v4.28-green)]()
 [![Tests](https://img.shields.io/badge/tests-531%20passed-brightgreen)]()
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)]()
@@ -107,7 +107,7 @@ python scripts/verify_html.py final.html
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                  long-doc-processor v4.27                      │
+│                  long-doc-processor v4.28                      │
 ├──────────────────────────────────────────────────────────────┤
 │                                                                │
 │  Input  →  Preflight  →  Run Pipeline  →  Verify  →  Output   │
@@ -164,7 +164,7 @@ python scripts/verify_html.py final.html
 
 ```
 long-doc-processor/
-├── SKILL.md                            # v4.27 主文档(必读,~2K 行,含 32 规约详细)
+├── SKILL.md                            # v4.28 主文档(必读,~2K 行,含 33 规约详细)
 ├── README.md                           # 本文件
 ├── .gitignore                          # 排除 .pytest_cache / 子项目等
 ├── .github/workflows/ci.yml            # 3 OS 跨平台 CI(E4 沉淀)
@@ -202,7 +202,7 @@ long-doc-processor/
 │   ├── asr_faster_whisper.py          # 备用 ASR(fallback)
 │   │
 │   ├── verify_all.py                  # 17 条规约校验(v4.25 NO-COURSE-LEXICON 入列)
-│   ├── verify_html.py                 # HTML 规约校验(24 项)
+│   ├── verify_html.py                 # HTML 规约校验(25 项,v4.28 新增 inline SVG 未转义)
 │   ├── refine_stage.py                # v4.26 LLM 精炼阶段(六重守恒校验)
 │   ├── check_long_paragraphs.py        # v4.27 长段落检查(散文/列表/表格三分口径)
 │   ├── check_html_anchors.py           # v4.27 HTML 目录锚点静态检查
@@ -256,6 +256,7 @@ long-doc-processor/
 │   ├── maintenance.md                 # 维护
 │   ├── ooxml-numbering.md             # Word 编号
 │   ├── path-g-typography-fallback.md # 排版补救
+│   ├── editorial-grammar.md          # v4.28 编辑语法 + 图形元数据契约
 │   ├── phase-0-input.md               # 输入准备
 │   ├── phase-1-purification.md        # 净化
 │   ├── phase-1.7-semantic-pass.md     # 语义优化
@@ -391,15 +392,15 @@ python scripts/run_pipeline.py input.mp4 --stem 讲义标题
 
 ---
 
-## 📊 当前状态(2026-12-12,v4.27)
+## 📊 当前状态(2026-12-15,v4.28)
 
 | 项 | 数值 |
 |---|---|
-| **版本** | v4.27(安装版 v4.25→v4.27 回灌,见版本历史) |
+| **版本** | v4.28(原始 HTML/SVG 透传 + 图文并茂路线图,见版本历史) |
 | scripts | 53 个 (.py) |
 | references | 26 个 (.md + .yaml) |
 | tests | 46 个 test_*.py,**531 tests PASSED** |
-| SKILL.md | v4.27,~2K 行(32 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段) |
+| SKILL.md | v4.28,~2K 行(33 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段) |
 | 规约覆盖 | verify_all **17** 条 + verify_html **24** 项 |
 | 跨项目 handoff | 14 份已扫描,**13 条踩坑模式**已沉淀 |
 | CI | ✅ 3 OS matrix (ubuntu/macos/windows, Python 3.12) |
@@ -479,7 +480,7 @@ git push origin main
 
 | 文档 | 用途 |
 |---|---|
-| [SKILL.md](SKILL.md) | **v4.27 主文档**(必读,~2K 行,含 32 规约详细) |
+| [SKILL.md](SKILL.md) | **v4.28 主文档**(必读,~2K 行,含 33 规约详细) |
 | [references/规约清单.md](references/规约清单.md) | 30 条规约**单一真相源** |
 | [references/av-end-to-end-checklist.md](references/av-end-to-end-checklist.md) | 13 步端到端流程 |
 | [references/asr_corrections.yaml](references/asr_corrections.yaml) | 41 条 ASR 错词 |
@@ -525,7 +526,8 @@ MIT
 
 | 版本 | commit | 日期 | 关键变更 |
 |---|---|---|---|
-| **v4.27** | 本次回灌 | 2026-12-12 | 验收补强:长段落三分口径 + HTML 锚点静态/Edge CDP 交互检查 + 人工通读工序 |
+| **v4.28** | 图文并茂路线 | 2026-12-15 | 修复渲染器 SVG 转义缺陷(原始 HTML/SVG 透传)+ 规约 53 NO-ESCAPED-INLINE-SVG + verify_html 第 25 项 + 编辑语法文档 + recap 取证路线图(optimization-plan-v4.28-2026-12-15.md) |
+| **v4.27** | 上轮回灌 | 2026-12-12 | 验收补强:长段落三分口径 + HTML 锚点静态/Edge CDP 交互检查 + 人工通读工序;后续补丁(commit b240c9b):edge_interactive_check 假阳性修复(视口内锚点不判未滚动)+ check_html_anchors GBK 控制台兼容 |
 | **v4.26** | 本次回灌 | 2026-12-12 | LLM 精炼阶段(refine_stage.py,六重守恒校验,H4/表格受保护)+ 有序列表编号连续性修复 |
 | **v4.25** | afc0101 | 2026-10-28 | H4 局部密度门禁 10 + 输出目录三选一 + frontmatter 修复 |
 | **v4.22** | 5d68101 | 2026-10-18 | 全面体检:7 修复(F1-F7) |

@@ -163,6 +163,20 @@ def main(argv: list[str]) -> int:
     else:
         print("PASS[24]: anchor jump style present (scroll-behavior + scroll-margin-top)")
 
+    # 25: inline SVG / 原始 HTML 未被转义（v4.28 新增）
+    #     渲染器若对每行做 escape()，Markdown 里的 <svg> 会变成可见文本
+    #     （= Path G 的「SVG inline 流程图」根本渲染不出来）。
+    #     代码块内的转义是正常的（代码本就该显示源码），先剔除再判。
+    body_text = re.sub(r"<pre>.*?</pre>", "", text, flags=re.S | re.I)
+    escaped_svg = len(re.findall(r"&lt;svg", body_text, re.I))
+    real_svg = len(re.findall(r"<svg[\s>]", body_text, re.I))
+    if escaped_svg:
+        issues.append("25: %d inline <svg> block(s) were HTML-escaped "
+                      "(not rendered as SVG) — check markdown_to_html raw-block passthrough"
+                      % escaped_svg)
+    else:
+        print("PASS[25]: no escaped inline SVG (real <svg> count=%d)" % real_svg)
+
     if issues:
         for issue in issues:
             print(f"FAIL: {issue}")
