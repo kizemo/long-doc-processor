@@ -1,9 +1,9 @@
 # long-doc-processor
 
-> **v4.29** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
+> **v4.30** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
 
 [![GitHub](https://img.shields.io/badge/GitHub-kizemo%2Flong--doc--processor-blue?logo=github)](https://github.com/kizemo/long-doc-processor)
-[![Version](https://img.shields.io/badge/version-v4.29-green)]()
+[![Version](https://img.shields.io/badge/version-v4.30-green)]()
 [![Tests](https://img.shields.io/badge/tests-531%20passed-brightgreen)]()
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)]()
@@ -107,7 +107,7 @@ python scripts/verify_html.py final.html
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                  long-doc-processor v4.29                      │
+│                  long-doc-processor v4.30                      │
 ├──────────────────────────────────────────────────────────────┤
 │                                                                │
 │  Input  →  Preflight  →  Run Pipeline  →  Verify  →  Output   │
@@ -131,7 +131,7 @@ python scripts/verify_html.py final.html
 │  ┌──────────────────────────────────────────────────────┐    │
 │  │ Cross-cutting:                                          │    │
 │  │  • asr_corrections.yaml: 41 条 ASR 错词              │    │
-│  │  • 规约清单.md: 56 条规约单一真相源                  │    │
+│  │  • 规约清单.md: 60 条规约单一真相源                  │    │
 │  │  • 跨项目踩坑 13 M-XX(资源研究报告)                  │    │
 │  │  • CI: .github/workflows/ci.yml (3 OS matrix)         │    │
 │  └──────────────────────────────────────────────────────┘    │
@@ -164,7 +164,7 @@ python scripts/verify_html.py final.html
 
 ```
 long-doc-processor/
-├── SKILL.md                            # v4.29 主文档(必读,~2K 行,含 56 规约详细)
+├── SKILL.md                            # v4.30 主文档(必读,~2K 行,含 60 规约详细)
 ├── README.md                           # 本文件
 ├── .gitignore                          # 排除 .pytest_cache / 子项目等
 ├── .github/workflows/ci.yml            # 3 OS 跨平台 CI(E4 沉淀)
@@ -180,7 +180,7 @@ long-doc-processor/
 ├── handoff-2026-10-17-d-done.md        # 阶段 D 完成 handoff
 ├── handoff-2026-10-18-e-done.md        # v4.21 全部完成总览
 │
-├── scripts/                            # 55 个 .py(可执行核心)
+├── scripts/                            # 56 个 .py(可执行核心)
 │   ├── _llm_vision.py                 # LLM 调用底层(safe_llm_call)
 │   ├── chunking.py                    # H2/H3 切分公共入口(E3 统一)
 │   ├── utils.py                       # 15+ 工具(log/format/IO/argparse)
@@ -209,6 +209,7 @@ long-doc-processor/
 │   ├── edge_interactive_check.mjs      # v4.27 Edge+CDP 目录锚点真实点击验收
 │   ├── render_figures.py               # v4.29 图元生成器(表格/列表/年份段 → 8 族图元)
 │   ├── check_visual_diversity.py       # v4.29 图元质量门禁(溯源/图注/类型多样性/零位图)
+│   ├── check_recap.py                  # v4.30 recap 独立门禁(零位图/溯源/锚点/自包含/骨架/密度)
 │   ├── verify_docx.py                 # DOCX 规约校验
 │   ├── check_no_markdown_corruption.py # 44 污染词检测(B2)
 │   │
@@ -245,7 +246,7 @@ long-doc-processor/
 │   ├── validate_skill.py              # skill 校验
 │
 ├── references/                         # 20+ 知识库
-│   ├── 规约清单.md                     # 56 条规约单一真相源
+│   ├── 规约清单.md                     # 60 条规约单一真相源
 │   ├── av-end-to-end-checklist.md     # 13 步端到端流程
 │   ├── asr_corrections.yaml           # 41 条 ASR 错词
 │   ├── content-rules.md               # 5 类实质内容
@@ -260,6 +261,7 @@ long-doc-processor/
 │   ├── path-g-typography-fallback.md # 排版补救
 │   ├── editorial-grammar.md          # v4.28 编辑语法 + 图形元数据契约
 │   ├── figure-grammar.md              # v4.29 图元语法(8 族契约 + 自动发现规则 + 反例)
+│   ├── recap-spec.md                  # v4.30 recap 产物规格(骨架/语义块/双产物关系/独立门禁)
 │   ├── phase-0-input.md               # 输入准备
 │   ├── phase-1-purification.md        # 净化
 │   ├── phase-1.7-semantic-pass.md     # 语义优化
@@ -395,15 +397,15 @@ python scripts/run_pipeline.py input.mp4 --stem 讲义标题
 
 ---
 
-## 📊 当前状态(2026-12-15,v4.29)
+## 📊 当前状态(2026-12-15,v4.30)
 
 | 项 | 数值 |
 |---|---|
-| **版本** | v4.29(图元库 + 图生成器落地,见版本历史) |
+| **版本** | v4.30(双产物：长文 + recap,见版本历史) |
 | scripts | 53 个 (.py) |
 | references | 26 个 (.md + .yaml) |
 | tests | 46 个 test_*.py,**531 tests PASSED** |
-| SKILL.md | v4.29,~2K 行(56 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段 + 图元阶段) |
+| SKILL.md | v4.30,~2K 行(60 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段 + 图元阶段 + recap 阶段) |
 | 规约覆盖 | verify_all **17** 条 + verify_html **24** 项 |
 | 跨项目 handoff | 14 份已扫描,**13 条踩坑模式**已沉淀 |
 | CI | ✅ 3 OS matrix (ubuntu/macos/windows, Python 3.12) |
@@ -483,8 +485,8 @@ git push origin main
 
 | 文档 | 用途 |
 |---|---|
-| [SKILL.md](SKILL.md) | **v4.29 主文档**(必读,~2K 行,含 56 规约详细) |
-| [references/规约清单.md](references/规约清单.md) | 56 条规约**单一真相源** |
+| [SKILL.md](SKILL.md) | **v4.30 主文档**(必读,~2K 行,含 60 规约详细) |
+| [references/规约清单.md](references/规约清单.md) | 60 条规约**单一真相源** |
 | [references/av-end-to-end-checklist.md](references/av-end-to-end-checklist.md) | 13 步端到端流程 |
 | [references/asr_corrections.yaml](references/asr_corrections.yaml) | 41 条 ASR 错词 |
 | [optimization-plan-v2-2026-10-13.md](optimization-plan-v2-2026-10-13.md) | A+B 详细任务 |
@@ -529,6 +531,7 @@ MIT
 
 | 版本 | commit | 日期 | 关键变更 |
 |---|---|---|---|
+| **v4.30** | 双产物 · recap 落地 | 2026-12-15 | recap-spec.md(骨架/语义块/双产物关系) + markdown_to_html --recap(默认关闭,长文输出逐字节不变) + check_recap.py(recap 独立门禁 R1–R7) + 规约 57-60 + 回归夹具 sample_recap.md |
 | **v4.29** | 图元库落地 | 2026-12-15 | figure-grammar(8 族契约) + render_figures.py(自动提升图元,source 逐字匹配不上就不出图) + check_visual_diversity.py(溯源/图注/类型多样性/零位图) + 规约 54-56 + 顺带修 markdown_to_html 单行表格死循环 |
 | **v4.28** | 图文并茂路线 | 2026-12-15 | 修复渲染器 SVG 转义缺陷(原始 HTML/SVG 透传)+ 规约 53 NO-ESCAPED-INLINE-SVG + verify_html 第 25 项 + 编辑语法文档 + recap 取证路线图(optimization-plan-v4.28-2026-12-15.md) |
 | **v4.27** | 上轮回灌 | 2026-12-12 | 验收补强:长段落三分口径 + HTML 锚点静态/Edge CDP 交互检查 + 人工通读工序;后续补丁(commit b240c9b):edge_interactive_check 假阳性修复(视口内锚点不判未滚动)+ check_html_anchors GBK 控制台兼容 |

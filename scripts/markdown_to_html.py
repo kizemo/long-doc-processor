@@ -12,7 +12,10 @@ Usage:
 - 目录锚点跳转平滑（scroll-behavior: smooth）且标题留白
   （scroll-margin-top），避免标题被吸顶栏遮住（v4.27 新增）；
 - 原始 HTML/SVG 块透传（v4.28 新增）：allowlist 标签独占成块时原样输出，
-  解决「Markdown 里的 <svg> 被 escape 成可见文本」的缺陷（Path G 的 SVG 路线此前根本渲染不出来）。
+  解决「Markdown 里的 <svg> 被 escape 成可见文本」的缺陷（Path G 的 SVG 路线此前根本渲染不出来）；
+- recap 模式（v4.30 新增）：`--recap` 打开「智能转写 recap」骨架
+  （kicker / hero / lede / chips / PART / module + 4 种正文语义块），
+  默认关闭 ⇒ 长文 `_final.html` 的现有行为完全不变。
 """
 from __future__ import annotations
 
@@ -62,6 +65,31 @@ h1, h2, h3, h4 { scroll-margin-top: 1rem; }
 .fig-narrative .qt { font-size: 1.02em; color: #2c3e50; }
 .fig-narrative .at { font-size: .85em; color: #7b8a9b; margin-top: .3em; }
 .fig-narrative .pt { font-size: .9em; color: #43556a; margin-top: .45em; border-top: 1px dashed #e6dcc0; padding-top: .4em; }
+"""
+
+
+# ---------------------------------------------------------------------------
+# recap 模式（v4.30 · references/recap-spec.md）
+# ---------------------------------------------------------------------------
+
+RECAP_CSS = """
+body.recap { max-width: 780px; }
+body.recap .hero { border-bottom: 1px solid #e6edf5; padding-bottom: 1.3em; margin-bottom: 1.8em; }
+.kicker { display: inline-block; font-size: .78rem; letter-spacing: .06em; color: #1a4480; background: #eef4fb; border: 1px solid #d5e3f2; border-radius: 999px; padding: .2em .85em; margin-bottom: .75em; }
+.hero-title { font-size: 1.85rem; line-height: 1.28; border-bottom: none; margin: 0 0 .45em; }
+.lede { font-size: 1.05rem; color: #3c4c5e; line-height: 1.78; margin: .1em 0 .8em; }
+.chips { display: flex; flex-wrap: wrap; gap: .45em; margin: .7em 0 0; }
+.chip { font-size: .8rem; color: #1a4480; background: #f4f8fd; border: 1px solid #dbe4ef; border-radius: 6px; padding: .22em .7em; }
+h2.part { display: flex; align-items: baseline; gap: .6em; border-bottom: 1px solid #e6edf5; padding-bottom: .35em; margin-top: 2.3em; }
+.part-no { font-size: .8rem; font-weight: 700; letter-spacing: .05em; color: #fff; background: #1a4480; border-radius: 5px; padding: .16em .55em; white-space: nowrap; }
+.part-sub { font-size: 1.22rem; color: #003070; }
+h3.module { font-size: 1.05rem; color: #1a4480; margin-top: 1.6em; padding-left: .55em; border-left: 4px solid #1a4480; }
+blockquote.q { border-left: 4px solid #1a4480; background: #f7fafd; border-radius: 0 8px 8px 0; padding: .7em 1em; color: #2c3e50; font-size: 1.02rem; }
+blockquote.dim { border-left: 3px solid #cfd8e3; color: #7b8a9b; font-size: .92rem; }
+blockquote.ins { border-left: 4px solid #b8860b; background: #fffdf5; border-radius: 0 8px 8px 0; color: #5a4a1a; font-weight: 600; }
+strong.k { color: #003070; background: linear-gradient(transparent 62%, #ffe9a8 62%); padding: 0 .08em; }
+body.recap .toc { background: #fbfdff; }
+body.recap .figbox { margin: 1.3em 0; }
 """
 
 
@@ -119,7 +147,15 @@ def slugify(text: str) -> str:
     return s or "section"
 
 
-def render_inline(text: str) -> str:
+# --- recap 模式语法（v4.30）-------------------------------------------------
+PART_RE = re.compile(r"^PART\s+([A-Za-z0-9]+)\s*[·.、:：]\s*(.+)$")
+CHIPS_RE = re.compile(r"^<!--\s*chips\s*:\s*(.*?)\s*-->$", re.I)
+CALLOUT_RE = re.compile(r"^\[!(quote|note|insight)\]\s*(.*)$", re.I)
+
+CALLOUT_CLASS = {"quote": "q", "note": "dim", "insight": "ins"}
+
+
+def render_inline(text: str, recap: bool = False) -> str:
     """处理行内元素：加粗、斜体、代码、图片、链接。"""
     # 图片
     text = re.sub(
@@ -134,7 +170,11 @@ def render_inline(text: str) -> str:
         text,
     )
     # 加粗
-    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    if recap:
+        # recap：加粗即关键词高亮（references/editorial-grammar.md §2）
+        text = re.sub(r"\*\*([^*]+)\*\*", r'<strong class="k">\1</strong>', text)
+    else:
+        text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     # 斜体
     text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", text)
     # 行内代码
@@ -142,7 +182,7 @@ def render_inline(text: str) -> str:
     return text
 
 
-def render_table(lines: list[str], start: int) -> tuple[str, int]:
+def render_table(lines: list[str], start: int, recap: bool = False) -> tuple[str, int]:
     """渲染 Markdown 表格块。返回 HTML 与结束行索引。"""
     rows = []
     i = start
@@ -160,18 +200,18 @@ def render_table(lines: list[str], start: int) -> tuple[str, int]:
         header_row = header
     html = ["<table>", "<thead><tr>"]
     for c in header_row:
-        html.append(f"<th>{render_inline(escape(c))}</th>")
+        html.append(f"<th>{render_inline(escape(c), recap)}</th>")
     html.append("</tr></thead><tbody>")
     for row in body:
         html.append("<tr>")
         for c in row:
-            html.append(f"<td>{render_inline(escape(c))}</td>")
+            html.append(f"<td>{render_inline(escape(c), recap)}</td>")
         html.append("</tr>")
     html.append("</tbody></table>")
     return "".join(html), i
 
 
-def render(md: str, title: str) -> str:
+def render(md: str, title: str, recap: bool = False) -> str:
     lines = md.splitlines()
     out: list[str] = []
     toc: list[str] = []
@@ -179,15 +219,39 @@ def render(md: str, title: str) -> str:
     code_buf: list[str] = []
     in_list: str | None = None
     list_buf: list[str] = []
+    # recap 骨架状态（v4.30）
+    hero_buf: list[str] = []
+    hero_html = ""
+    hero_open = recap
+    hero_pos = 0
+    seen_h1 = False
+    pending_lede = False
+
+    def hero_add(html: str) -> None:
+        """recap：归入 hero 区（kicker / 标题 / 导语 / chips）。"""
+        if hero_open:
+            hero_buf.append(html)
+        else:
+            out.append(html)
+
+    def emit(html: str) -> None:
+        """recap：正文内容，先把 hero 区落盘再写正文。"""
+        nonlocal hero_open, hero_pos, hero_html
+        if hero_open:
+            hero_open = False
+            hero_pos = len(out)
+            if hero_buf:
+                hero_html = '<div class="hero">' + "\n".join(hero_buf) + "</div>"
+        out.append(html)
 
     def flush_list() -> None:
         nonlocal in_list, list_buf
         if in_list is not None and list_buf:
             tag = "ul" if in_list == "ul" else "ol"
-            out.append(f"<{tag}>")
-            for item in list_buf:
-                out.append(f"<li>{render_inline(escape(item))}</li>")
-            out.append(f"</{tag}>")
+            items = "\n".join(
+                f"<li>{render_inline(escape(item), recap)}</li>" for item in list_buf
+            )
+            emit(f"<{tag}>\n{items}\n</{tag}>")
         in_list = None
         list_buf = []
 
@@ -196,7 +260,7 @@ def render(md: str, title: str) -> str:
         line = lines[i]
         if in_code:
             if line.strip().startswith("```"):
-                out.append(f"<pre><code>{escape(chr(10).join(code_buf))}</code></pre>")
+                emit(f"<pre><code>{escape(chr(10).join(code_buf))}</code></pre>")
                 code_buf = []
                 in_code = False
             else:
@@ -208,13 +272,26 @@ def render(md: str, title: str) -> str:
             in_code = True
             i += 1
             continue
+        if recap:
+            cm = CHIPS_RE.match(line.strip())
+            if cm:
+                flush_list()
+                chips = [
+                    c.strip()
+                    for c in cm.group(1).split("|")
+                    if c.strip()
+                ]
+                spans = "".join(f'<span class="chip">{escape(c)}</span>' for c in chips)
+                hero_add(f'<div class="chips">{spans}</div>')
+                i += 1
+                continue
         if line.lstrip().startswith("<"):
             # v4.28: 原始 HTML/SVG 块透传（inline SVG 图表 / figure 组件）
             raw = collect_raw_block(lines, i)
             if raw is not None:
                 flush_list()
                 block, nxt_i = raw
-                out.append(block)
+                emit(block)
                 i = nxt_i
                 continue
         m = re.match(r"^(#{1,4})\s+(.*)$", line)
@@ -223,27 +300,78 @@ def render(md: str, title: str) -> str:
             level = len(m.group(1))
             text = m.group(2).strip()
             anchor = slugify(text)
+            if recap and level == 1:
+                # hero 标题
+                hero_add(f'<h1 class="hero-title" id="{anchor}">{render_inline(escape(text), recap)}</h1>')
+                seen_h1 = True
+                pending_lede = True
+                i += 1
+                continue
+            if recap and level == 2:
+                pm = PART_RE.match(text)
+                if pm:
+                    part_no, part_sub = pm.group(1), pm.group(2).strip()
+                    inner = (
+                        f'<span class="part-no">PART {escape(part_no)}</span>'
+                        f'<span class="part-sub">{render_inline(escape(part_sub), recap)}</span>'
+                    )
+                    emit(f'<h2 class="part" id="{anchor}">{inner}</h2>')
+                    toc.append(f'<li><a href="#{anchor}">{escape(part_sub)}</a></li>')
+                    i += 1
+                    continue
+            if recap and level == 3:
+                emit(f'<h3 class="module" id="{anchor}">{render_inline(escape(text), recap)}</h3>')
+                i += 1
+                continue
             tag = f"h{level}"
-            out.append(f'<{tag} id="{anchor}">{render_inline(escape(text))}</{tag}>')
+            emit(f'<{tag} id="{anchor}">{render_inline(escape(text), recap)}</{tag}>')
             if level <= 2:
                 toc.append(f'<li><a href="#{anchor}">{escape(text)}</a></li>')
             i += 1
             continue
         if line.strip().startswith("|"):
             flush_list()
-            table_html, i = render_table(lines, i)
+            table_html, i = render_table(lines, i, recap)
             if not table_html:
                 # 只有一行的「伪表格」：render_table 会原样返回 start，
                 # 若不推进 i 就会死循环（v4.28 P1 实测复现）。
                 # 退化为普通段落，并强制前进一行。
-                out.append(f"<p>{render_inline(escape(line))}</p>")
+                emit(f"<p>{render_inline(escape(line), recap)}</p>")
                 i += 1
             else:
-                out.append(table_html)
+                emit(table_html)
             continue
         if line.startswith("> "):
             flush_list()
-            out.append(f"<blockquote>{render_inline(escape(line[2:].strip()))}</blockquote>")
+            if recap:
+                # 收集连续引用行，按 [!quote] / [!note] / [!insight] 分组渲染
+                group: list[str] = []
+                j = i
+                while j < len(lines) and lines[j].startswith("> "):
+                    group.append(lines[j][2:].strip())
+                    j += 1
+                segs: list[tuple[str | None, list[str]]] = []
+                for gl in group:
+                    gm = CALLOUT_RE.match(gl)
+                    if gm:
+                        mk, body_txt = gm.group(1).lower(), gm.group(2)
+                    else:
+                        mk, body_txt = None, gl
+                    if segs and segs[-1][0] == mk:
+                        segs[-1][1].append(body_txt)
+                    else:
+                        segs.append((mk, [body_txt]))
+                for idx, (mk, texts) in enumerate(segs):
+                    inner = "<br>".join(render_inline(escape(t), recap) for t in texts)
+                    if mk is None and idx == 0 and not out and not hero_buf:
+                        # 文档首行的纯引用 = kicker（场景标签）
+                        hero_add(f'<div class="kicker">{inner}</div>')
+                        continue
+                    cls = f' class="{CALLOUT_CLASS[mk]}"' if mk else ""
+                    emit(f"<blockquote{cls}>{inner}</blockquote>")
+                i = j
+                continue
+            emit(f"<blockquote>{render_inline(escape(line[2:].strip()))}</blockquote>")
             i += 1
             continue
         ol_m = re.match(r"^(\d+)\.\s+(.*)$", line)
@@ -278,23 +406,49 @@ def render(md: str, title: str) -> str:
             i += 1
             continue
         flush_list()
-        out.append(f"<p>{render_inline(escape(line))}</p>")
+        if recap and pending_lede and seen_h1:
+            # H1 之后的第一个段落 = 导语
+            pending_lede = False
+            hero_add(f'<p class="lede">{render_inline(escape(line), recap)}</p>')
+            i += 1
+            continue
+        pending_lede = False
+        emit(f"<p>{render_inline(escape(line), recap)}</p>")
         i += 1
 
     flush_list()
     if in_code and code_buf:
-        out.append(f"<pre><code>{escape(chr(10).join(code_buf))}</code></pre>")
+        emit(f"<pre><code>{escape(chr(10).join(code_buf))}</code></pre>")
 
-    body = "\n".join(out)
     toc_html = ""
     if toc:
         toc_html = '<div class="toc"><strong>目录</strong><ul>' + "\n".join(toc) + "</ul></div>"
+    if recap:
+        # recap：hero 区在最前，目录紧随其后
+        if hero_open and hero_buf:
+            hero_html = '<div class="hero">' + "\n".join(hero_buf) + "</div>"
+            hero_pos = 0
+        parts = list(out)
+        idx = hero_pos + (1 if hero_html else 0)
+        if hero_html:
+            parts.insert(hero_pos, hero_html)
+        if toc_html:
+            parts.insert(idx, toc_html)
+        body = "\n".join(parts)
+        head_css = CSS + RECAP_CSS
+        body_cls = ' class="recap"'
+    else:
+        body = "\n".join(out)
+        head_css = CSS
+        body_cls = ""
+        if toc_html:
+            body = toc_html + body
     return (
         "<!doctype html>\n"
         f"<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
         f"<title>{escape(title)}</title>\n"
-        f"<style>{CSS}</style></head>\n"
-        f"<body>{toc_html}{body}</body></html>"
+        f"<style>{head_css}</style></head>\n"
+        f"<body{body_cls}>{body}</body></html>"
     )
 
 
@@ -321,11 +475,17 @@ def strip_yaml_frontmatter(md: str) -> tuple[str, bool]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print("Usage: python markdown_to_html.py <input.md> <output.html>", file=sys.stderr)
+    # v4.30: 支持可选的 --recap（recap 骨架模式）；默认行为与旧版完全一致
+    args = [a for a in argv[1:] if a != "--recap"]
+    recap = "--recap" in argv[1:]
+    if len(args) != 2:
+        print(
+            "Usage: python markdown_to_html.py <input.md> <output.html> [--recap]",
+            file=sys.stderr,
+        )
         return 2
-    src = Path(argv[1])
-    dst = Path(argv[2])
+    src = Path(args[0])
+    dst = Path(args[1])
     if not src.exists():
         print(f"ERROR: input not found: {src}", file=sys.stderr)
         return 1
@@ -335,10 +495,11 @@ def main(argv: list[str]) -> int:
         print(f"INFO: stripped YAML frontmatter from {src.name}")
     title_match = re.search(r"^#\s+(.+)$", md, re.M)
     title = title_match.group(1).strip() if title_match else dst.stem
-    html = render(md, title)
+    html = render(md, title, recap=recap)
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(html, encoding="utf-8", newline="\n")
-    print(f"OK: wrote {dst} ({len(html)} bytes)")
+    mode = "recap" if recap else "long-form"
+    print(f"OK: wrote {dst} ({len(html)} bytes, mode={mode})")
     return 0
 
 

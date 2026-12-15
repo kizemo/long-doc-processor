@@ -169,6 +169,31 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 > 而不是"差不多就算"。8 族枚举与自动发现判定优先级见 `references/figure-grammar.md` §10。
 
 
+## Phase 4 · recap 产物（v4.30 P2 新增）· 7 项
+
+> recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
+> 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60。
+> 工具：`scripts/check_recap.py <recap.html> --source <cleaned.md> [--report <report.md>]`，任一项不过 ⇒ 退出码 1。
+
+- **R1 · 零位图** —— 全文不得出现 `<img>`（recap 坚持矢量 / HTML 组件）；
+- **R2 · 图元多样性** —— ≥1 个图元，且单一 `data-visual-type` 占比 ≤ 60%；
+- **R3 · 溯源有效性** —— 5 个 `data-visual-*` 属性齐备 + 有 `<figcaption>`，
+  且 `data-visual-source` 是**原始长文**的逐字子串（覆盖率 100%）；
+- **R4 · 目录锚点** —— 目录里每个 href 都有对应 id，且全文 id 不重复；
+- **R5 · 单文件自包含** —— 无外部资源引用（`src`/`href`/`url()` → `//` 或 `http:`），且无 `<script>`；
+- **R6 · 骨架完整** —— kicker ≥1、唯一 H1、lede ≥1、PART ≥1、module ≥1；
+- **R7 · 语义块密度** —— 单个 module 内洞察（`> [!insight]`）≤1、关键词（`**词**`）≤3。
+
+```bash
+python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md
+python scripts/markdown_to_html.py recap_fig.md recap.html --recap
+python scripts/check_recap.py recap.html --source cleaned.md --report tmp/recap_report.md
+```
+
+> 骨架语法、两类产物的关系表与反模式见 `references/recap-spec.md`。
+> **反模式**：只跑长文的 `verify_all.py` 就宣称「recap 也过了」—— 那是两套门禁，长文过不代表 recap 过。
+
+
 ## OCR 改写 · 3 项
 
 23. 冲突项均以 OCR 文本为准；

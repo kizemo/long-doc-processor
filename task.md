@@ -211,3 +211,48 @@ regression_test.py 端到端:1/1 cases PASS
 - 回归样例 `sample_cleaned.md`：`verify_all.py` 仅 `NO_HALF_WIDTH_PUNCT` 失败（样例自带半角逗号，历史已知）；其余全 PASS。
 
 **下一阶段候选**：P2 · 双产物（`_final.html` + `_recap.html`，独立产物 + 独立门禁，不套 refine 六重守恒）。
+
+---
+
+## 2026-12-15 里程碑 · v4.30「双产物 · recap 落地」（P2）
+
+**背景**：v4.29 让长文能自动长出图元（8 族 + 逐字溯源）。本轮做 P2 ——
+同一份 `cleaned.md` 出**两份**产物：`_final.html`（长文，行为不变）+ `_recap.html`（recap）。
+
+**关键决策：两段式**（不是独立 `render_recap.py`）
+- ① LLM 重排结构（`cleaned.md` → `recap.md`）：分 PART、选导语、挑哪些内容进 recap；
+- ② `render_figures.py --replace` → `markdown_to_html.py --recap` → `check_recap.py`。
+- 理由：结构判断留给 LLM，工具只做**确定性渲染**（不猜、不改写、不补数据）。
+
+**新增**
+| 文件 | 作用 |
+|---|---|
+| `references/recap-spec.md` | recap 产物规格：四级骨架 + 4 种正文语义块 + 两类产物的关系表 + 流水线 + 反模式 |
+| `scripts/check_recap.py` | recap **独立门禁** R1–R7（零位图 / 图元多样性 / 溯源 / 目录锚点 / 自包含 / 骨架 / 语义密度） |
+| `tests/regression_cases/sample_recap.md` | recap 夹具（骨架 + 语义块 + 图元源块） |
+| `tests/regression_cases/sample_recap_source.md` | 对应原始长文（溯源基准） |
+
+**修改**
+| 文件 | 改动 |
+|---|---|
+| `scripts/markdown_to_html.py` | 新增 `--recap`（**默认关闭**）：hero/kicker/lede/chips/PART/module + `blockquote.q|dim|ins` + `strong.k`；默认路径输出**逐字节不变** |
+| `references/规约清单.md` | 新增规约 **57–60** |
+| `references/qa-gates.md` | 新增「Phase 4 · recap 产物」7 项（R1–R7） |
+| `SKILL.md` | 4.29.0 → **4.30.0**；v4.30 changelog；1 行脚本表；「v4.30 Gotchas（7 条）」 |
+| `README.md` | 版本 / 规约数（60）/ 脚本数（56）/ 目录树 / 版本历史 |
+| `scripts/render_figures.py` | v4.29 遗留修复：流程族箭头 split 改用**非捕获**分组（`(→\|->)` ⇒ `(?:→\|->)`） |
+
+**验证**
+- 流水线：`render_figures --replace` → 5 图元 / 0 拒绝；`markdown_to_html --recap` → 11747 字节；
+  `check_recap.py` → **R1–R7 全 OK，rc=0**（kicker=1 / H1=1 / lede=1 / PART=3 / module=5）。
+- **长文回归**：`markdown_to_html.py`（不带 `--recap`）输出与改前**逐字节一致**（9841 bytes, diff 无差异）。
+- Edge 无头截图：hero 胶囊 / 标题 / 导语 / chips / PART 徽标 / module / 5 族图元 /
+  引述块 / 旁注 / 洞察块 —— 全部按预期渲染。
+
+**红线（必须继续遵守）**
+- recap 是**提炼**，与 v4.26 六重守恒**语义冲突** ⇒ recap 走独立门禁，**绝不**套 refine 守恒门禁；
+- recap 图元的 `data-visual-source` 必须是**原始长文**的逐字子串 ⇒ 图只能画「原话」；
+- recap 零位图 / 零脚本 / 单文件自包含；
+- `--recap` 默认关闭 ⇒ `_final.html` 现有行为不变。
+
+**下一阶段候选**：P3 · 交互组件（**未授权**，需用户确认后再做）。

@@ -3,12 +3,32 @@ name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
   short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
-  version: 4.29.0
+  version: 4.30.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.29
+# long-doc-processor v4.30
+
+> **v4.30 重大变更**（2026-12-15「双产物 · recap 落地」沉淀）：
+> v4.29 让长文能**长出图元**；本轮让同一份素材能出**第二份产物** —— recap（智能转写式摘要）。
+>
+> 1. **新增 `references/recap-spec.md`**：recap 产物规格 —— 四级骨架（kicker / hero / lede / chips /
+>    PART / module）+ 4 种正文语义块 + 两类产物的关系表 + 流水线 + 反模式。
+> 2. **`scripts/markdown_to_html.py` 新增 `--recap`**（**默认关闭**）：打开后渲染 recap 骨架
+>    （`.kicker` / `.hero-title` / `.lede` / `.chips` / `.part` / `.module` /
+>    `blockquote.q` / `blockquote.dim` / `blockquote.ins` / `strong.k`）。
+>    **不带 `--recap` 时长文 `_final.html` 的输出逐字节不变**（v4.30 已回归验证）。
+> 3. **新增 `scripts/check_recap.py`**：recap **独立门禁** R1–R7（零位图 / 图元多样性 / 溯源有效性 /
+>    目录锚点 / 单文件自包含 / 骨架完整 / 语义块密度），任一不过退出码 1。
+> 4. **新增规约 57 `RECAP-INDEPENDENT-GATE` / 58 `RECAP-SKELETON-COMPLETE` /
+>    59 `RECAP-SELF-CONTAINED` / 60 `RECAP-SOURCE-TRACEABILITY`**；
+>    `references/qa-gates.md` 新增「Phase 4 · recap 产物」7 项。
+> 5. **新增回归夹具** `tests/regression_cases/sample_recap.md` + `sample_recap_source.md`
+>    （recap ↔ 原文对照），供流水线自检。
+>
+> ⚠️ **recap 与 v4.26 六重守恒（数值/术语零丢失）语义冲突** —— recap 是**提炼**。
+> ⇒ recap 必须走**独立门禁**，**绝不能**拿 refine 的守恒门禁去卡 recap；两套门禁互不干涉。
 
 > **v4.29 重大变更**（2026-12-15「图元库 + 图生成器落地」沉淀）：
 > v4.28 把渲染层的透传缺陷修好了、并定下了图元契约；本轮把契约变成**能跑的工具**。
@@ -722,6 +742,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/edge_interactive_check.mjs` | v4.27 新增(2026-12-09,Edge CDP 真实点击验收) | 自跑 + 项目实测(9/9 通过) |
 | `scripts/render_figures.py` | v4.29 新增(2026-12-15,图元生成：表格/列表/年份段落 → 8 族图元, source 逐字匹配不上就不出图) | 自跑 + 样例实测(5/5 图元) |
 | `scripts/check_visual_diversity.py` | v4.29 新增(2026-12-15,图元质量门禁：溯源/图注/类型多样性/零位图) | 自跑 + 坏样本判红 |
+| `scripts/check_recap.py` | v4.30 新增(2026-12-15,recap 独立门禁 R1–R7：零位图/多样性/溯源/锚点/自包含/骨架/密度) | 自跑 + 样例实测(7/7 通过) |
 
 ### ⚠️ SKILL 描述但**未实现**的脚本(18 个,LLM 兜底)
 
@@ -866,3 +887,12 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **别把「识别到的结构」直接当图元族**（v4.29 新增）：8 族枚举按**表达价值**选，不按表格结构选。通篇表格都识别成「对照」图 ⇒ 触发 `VISUAL-TYPE-DIVERSITY`（单一类型 >60% 判红）。
 - **别在渲染层对每行无条件 escape()**（v4.29 新增 · v4.28 遗留）：inline SVG / figure 块必须**原样透传**（`collect_raw_block()`），否则 `<svg>` 变成可见文本，图等于没画。`scripts/verify_html.py` 第 25 项判红。
 - **单行「伪表格」会让渲染器死循环**（v4.29 新增）：`render_table()` 对只有一行的表格返回 `("", start)`，若调用方不推进 `i` 就是**无限循环**（本轮实测复现）。已修：退化为普通段落并强制前进一行。
+## v4.30 新增 Gotchas（7 条）
+
+- **recap 不是长文的缩写版**（v4.30 新增）：recap 是**重排 + 图元化 + 语义化**后的独立产物，骨架固定为 kicker → hero H1 → lede → chips → PART → module（`references/recap-spec.md` §2）。把长文删几段当 recap ⇒ 读者仍要逐段扫，recap 失去意义。
+- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R7），与长文门禁互不干涉。
+- **别改长文的默认渲染行为去适配 recap**（v4.30 新增）：`markdown_to_html.py` 的 `--recap` 是**可选开关**，默认关闭；v4.30 已回归验证「不带 `--recap` 时输出逐字节不变」。改默认路径会污染 `_final.html`。
+- **recap 的图只能画「原话」**（v4.30 新增）：`data-visual-source` 必须是**原始长文**的逐字子串（`check_recap.py` R3）。LLM 重排时顺手「润色」句子 ⇒ 溯源失效，recap 变成二次创作。
+- **recap 必须单文件自包含 + 零位图**（v4.30 新增）：零 `<img>`、零 `<script>`、零外链资源（R1 / R5）。「图文并茂」靠矢量 / HTML 组件，不靠位图；插一张外链配图会让分享立刻挂图。
+- **recap 的骨架元素不是可选的**（v4.30 新增）：kicker / 唯一 H1 / lede / PART / module 五者齐备（R6）；每个 module 内洞察 ≤1、关键词 ≤3（R7）。旁注（`> [!note]`）不得承载唯一信息量。
+- **`re.split` 的正则别用捕获组**（v4.30 新增 · v4.29 遗留）：`(→|->)` 会把分隔符本身也切出来 ⇒ 流程图里出现只装着「→」的假步骤。必须用非捕获分组 `(?:→|->)`。
