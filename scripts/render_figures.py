@@ -69,7 +69,8 @@ _NUM_RE = re.compile(
 # 时间标记：2024年 / 2024 年 / 29岁
 _TIME_RE = re.compile(r"(\d{4}\s*年|\d{1,3}\s*岁)")
 
-_ARROW_RE = re.compile(r"(→|->|=>|⇒|➜|➡)")
+# 注意：必须用**非捕获**分组 —— `re.split` 带捕获组会把分隔符本身也切出来（箭头变成"步骤"）
+_ARROW_RE = re.compile(r"(?:→|->|=>|⇒|➜|➡)")
 
 _STOP_PUNCT = "，。、；：,.;:!?！？)）」》"
 
