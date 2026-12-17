@@ -204,14 +204,36 @@
 
 ---
 
-## 9. 交互（interactive）· P3 预留
+## 9. 交互（interactive）· v4.31 P3 实装（纯 CSS）
 
-试算器 / 切换器 / 对话重放等带状态的组件。**P1 不实现**（脚本注入需白名单 + 审计，见方案 D）。
-契约占位：
+交互族**只做纯 CSS 能真做到的事**：折叠、切换、主题。**零 `<script>`、零内联事件**
+（`check_recap.py` 的 R5 禁 `<script>`、R8 禁 `onclick=` / `javascript:`）。
 
-```json
-"data": {"kind": "calculator", "fields": [{"id": "price", "label": "单价"}]}
+| 子类 | 载体 | 契约 |
+|---|---|---|
+| 折叠（fold） | `details.fig-fold` | 由 recap 骨架的 `<!-- fold -->` 指令生成（见 `recap-spec.md` §2 ⑪）；标题进 `<summary>` |
+| 切换（toggle） | `figure.fig-toggle` | `<input type="checkbox">` + `<label for>` + `.tg-on` / `.tg-off` 两态；`:has()` 显隐 |
+
+**切换图元契约**（原始 HTML 块，走既有透传；仍受 5 个 `data-visual-*` 属性 + `<figcaption>` 约束）：
+
+```html
+<figure class="fig-toggle" data-visual-id="tg-1" data-visual-type="切换"
+        data-visual-title="巡检方式对照" data-visual-relation="传统做法|新做法"
+        data-visual-source="靠人力巡检">
+  <input type="checkbox" id="tg-1-input">
+  <label for="tg-1-input">切换到「新做法」</label>
+  <div class="tg-off"><p>靠人力巡检</p></div>
+  <div class="tg-on"><p>机器人自主巡检</p></div>
+  <figcaption>巡检方式：传统做法 vs 新做法</figcaption>
+</figure>
 ```
+
+**自动发现**：**不支持**（状态型组件必须人挑，走原始 HTML 块）。
+
+**何时不用**：内容本来就短（直接铺开更好）；需要真·计算（试算）或状态机（逐句重放）—— 纯 CSS 做不到，
+本轮**明确划线**，若要上须走「放宽 R5 + 脚本白名单审计」的独立提案。
+
+**反例**：用 `onclick="..."` 手搓折叠 —— R8 判红，且违背「单文件自包含」语义。
 
 ---
 

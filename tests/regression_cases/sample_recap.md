@@ -38,6 +38,7 @@
 他是2016年从零开始做传感器，2018年拿到第一笔订单，2020年推出首款产品，2022年完成B轮融资，2025年实现规模化交付。
 
 ### 巡检方式的两栏对照
+<!-- fold -->
 
 | 传统做法 | 新做法 |
 |---|---|
@@ -47,6 +48,14 @@
 | 每月报表 | 实时看板 |
 
 > [!note] 传统做法的四项，在机器人方案里被逐条替换。
+
+<figure class="fig-toggle" data-visual-id="tg-survey" data-visual-type="切换" data-visual-title="巡检方式对照" data-visual-relation="传统做法|新做法" data-visual-source="靠人力巡检">
+<input type="checkbox" id="tg-survey-input">
+<label for="tg-survey-input">切换到「新做法」</label>
+<div class="tg-off"><p>靠人力巡检、事后抢修、分散记录、每月报表。</p></div>
+<div class="tg-on"><p>机器人自主巡检、预测性维护、统一平台、实时看板。</p></div>
+<figcaption>巡检方式：传统做法 vs 新做法</figcaption>
+</figure>
 
 ### 系统的三层结构
 

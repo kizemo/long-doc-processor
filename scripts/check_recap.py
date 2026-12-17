@@ -19,7 +19,9 @@ R3. 溯源有效性   —— 每个图元带齐 5 个 data-visual-* 属性 + 图
 R4. 目录锚点     —— 目录里每个 href 都有对应 id，且全文 id 不重复；
 R5. 单文件自包含 —— 不得引用任何外部资源，不得含 <script>；
 R6. 骨架完整     —— kicker / 唯一 H1 / lede / PART / module 五者齐备；
-R7. 语义块密度   —— 每个 module 内洞察 ≤1 条、关键词 ≤3 处。
+R7. 语义块密度   —— 每个 module 内洞察 ≤1 条、关键词 ≤3 处；
+R8. 零脚本纪律   —— 不得含内联事件属性（onclick= 等）、不得含 javascript: URL
+                    （v4.31 · P3 走纯 CSS 交互：<details> / :checked / :has()）。
 
 任一项不过 ⇒ 退出码 1。
 """
@@ -40,6 +42,10 @@ TOC_HREF_RE = re.compile(r'<div class="toc">.*?</div>', re.S | re.I)
 ANCHOR_RE = re.compile(r'href="#([^"]+)"', re.I)
 IMG_RE = re.compile(r"<img\b", re.I)
 SCRIPT_RE = re.compile(r"<script\b", re.I)
+# v4.31 · R8 零脚本纪律：内联事件属性 / javascript: URL
+# （" on" 必须是空白分隔的属性名开头，避免命中 data-visual-* 这类属性）
+EVENT_ATTR_RE = re.compile(r"\son[a-z]+\s*=\s*[\"']", re.I)
+JS_URL_RE = re.compile(r"(?:src|href|action|data)\s*=\s*[\"']\s*javascript\s*:", re.I)
 EXT_REF_RE = re.compile(r'(?:src|href)\s*=\s*"(https?:)?//', re.I)
 URL_CSS_RE = re.compile(r"url\(\s*['\"]?(https?:)?//", re.I)
 KICKER_RE = re.compile(r'<div class="kicker">', re.I)
@@ -155,6 +161,17 @@ def main(argv: list[str]) -> int:
         issues.append(f"R5: recap must be self-contained (external refs={len(ext)}, <script>={scripts})")
     else:
         lines.append("R5 self-contained: OK")
+
+    # R8 零脚本纪律（v4.31 · P3 纯 CSS 交互的守门人）
+    events = EVENT_ATTR_RE.findall(text)
+    js_urls = JS_URL_RE.findall(text)
+    if events or js_urls:
+        issues.append(
+            f"R8: recap must stay script-free (inline event attrs={len(events)}, "
+            f"javascript: URLs={len(js_urls)})"
+        )
+    else:
+        lines.append("R8 zero-script discipline: OK")
 
     # R6 骨架完整
     n_kicker = len(KICKER_RE.findall(text))

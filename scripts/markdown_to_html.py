@@ -90,6 +90,90 @@ blockquote.ins { border-left: 4px solid #b8860b; background: #fffdf5; border-rad
 strong.k { color: #003070; background: linear-gradient(transparent 62%, #ffe9a8 62%); padding: 0 .08em; }
 body.recap .toc { background: #fbfdff; }
 body.recap .figbox { margin: 1.3em 0; }
+
+/* --- P3 纯 CSS 交互（v4.31 · references/recap-spec.md §6）---
+   零脚本：折叠用 <details>，切换用 :checked + :has()，主题用 :has() 换变量。
+   本段只出现在 recap 模式（RECAP_CSS 仅在 --recap 时拼进 <style>），
+   ⇒ 长文 _final.html 的输出逐字节不变。 */
+.rc-theme-input { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.rc-theme-btn { position: fixed; top: .7rem; right: .8rem; z-index: 9; width: 2rem; height: 2rem; line-height: 2rem; text-align: center; border: 1px solid #dbe4ef; border-radius: 50%; background: #fbfdff; color: #1a4480; cursor: pointer; user-select: none; font-size: .9rem; }
+.rc-theme-btn::after { content: "☀"; }
+.rc-theme-input:checked ~ .rc-theme-btn::after { content: "☾"; }
+
+details.fig-fold { margin: 1.1em 0; border: 1px solid #dbe4ef; border-radius: 10px; background: #fbfdff; padding: .15em .95em .75em; }
+details.fig-fold > summary { cursor: pointer; list-style: none; }
+details.fig-fold > summary::-webkit-details-marker { display: none; }
+details.fig-fold > summary::before { content: "▸"; display: inline-block; width: 1em; color: #1a4480; }
+details.fig-fold[open] > summary::before { content: "▾"; }
+details.fig-fold > summary > h3.module { display: inline; margin: .3em 0 .1em; border-left: none; padding-left: 0; }
+details.fig-fold > summary > h2.part { display: inline-flex; margin: .3em 0 .1em; border-bottom: none; }
+
+details.toc-fold { margin-bottom: 2em; }
+details.toc-fold > summary { cursor: pointer; font-weight: 700; color: #003070; }
+details.toc-fold[open] > summary { margin-bottom: .55em; }
+
+.fig-toggle { border: 1px solid #dbe4ef; border-radius: 10px; background: #fbfdff; padding: .85em .95em; margin: 1.3em 0; }
+.fig-toggle-label { display: inline-block; cursor: pointer; font-size: .9rem; color: #1a4480; background: #eef4fb; border: 1px solid #d5e3f2; border-radius: 999px; padding: .22em .8em; }
+.fig-toggle .tg-on { display: none; }
+.fig-toggle:has(> input:checked) .tg-on { display: block; }
+.fig-toggle:has(> input:checked) .tg-off { display: none; }
+.fig-toggle .tg-on, .fig-toggle .tg-off { margin-top: .65em; }
+.fig-toggle figcaption { font-size: .84em; color: #5a6b7f; border-top: 1px dashed #dbe4ef; padding-top: .45em; margin-top: .7em; }
+
+/* 明暗变量层：默认亮色；勾选主题开关后由 :has() 换成暗色 */
+body.recap {
+  --rc-bg: #ffffff; --rc-fg: #222222; --rc-h1: #003070; --rc-h2: #1a4480;
+  --rc-soft: #f4f8fd; --rc-soft2: #f7fafd; --rc-card: #fbfdff; --rc-line: #dbe4ef;
+  --rc-line2: #d0d8e0; --rc-muted: #5a6b7f; --rc-faint: #7b8a9b; --rc-code: #f4f4f4;
+  --rc-th: #f0f4f8; --rc-bd: #cccccc; --rc-kicker: #eef4fb; --rc-kline: #d5e3f2;
+  --rc-gold: #b8860b; --rc-goldbg: #fffdf5; --rc-goldline: #e6dcc0;
+}
+body.recap:has(.rc-theme-input:checked) {
+  --rc-bg: #10161f; --rc-fg: #d7e3f0; --rc-h1: #a8c8f5; --rc-h2: #8fb8ef;
+  --rc-soft: #16202c; --rc-soft2: #16202c; --rc-card: #141d28; --rc-line: #2a3949;
+  --rc-line2: #2a3949; --rc-muted: #9fb2c6; --rc-faint: #8496a8; --rc-code: #16202c;
+  --rc-th: #1b2632; --rc-bd: #2a3949; --rc-kicker: #16202c; --rc-kline: #2a3949;
+  --rc-gold: #d9b45a; --rc-goldbg: #201d13; --rc-goldline: #4a4128;
+}
+body.recap { background: var(--rc-bg); color: var(--rc-fg); }
+body.recap h1 { color: var(--rc-h1); border-bottom-color: var(--rc-h1); }
+body.recap h2, body.recap h3, body.recap h4 { color: var(--rc-h2); }
+body.recap code, body.recap pre { background: var(--rc-code); }
+body.recap blockquote { color: var(--rc-muted); border-left-color: var(--rc-h2); }
+body.recap th, body.recap td { border-color: var(--rc-bd); }
+body.recap th { background: var(--rc-th); }
+body.recap .toc { background: var(--rc-soft2); border-color: var(--rc-line2); }
+body.recap .hero { border-bottom-color: var(--rc-line); }
+body.recap .kicker { color: var(--rc-h2); background: var(--rc-kicker); border-color: var(--rc-kline); }
+body.recap .chip { color: var(--rc-h2); background: var(--rc-soft); border-color: var(--rc-line); }
+body.recap .lede { color: var(--rc-muted); }
+body.recap .part-sub { color: var(--rc-h1); }
+body.recap .part-no { background: var(--rc-h2); }
+body.recap h3.module { border-left-color: var(--rc-h2); }
+body.recap blockquote.q { color: var(--rc-fg); background: var(--rc-soft2); border-left-color: var(--rc-h2); }
+body.recap blockquote.dim { color: var(--rc-faint); border-left-color: var(--rc-line); }
+body.recap blockquote.ins { color: var(--rc-gold); background: var(--rc-goldbg); border-left-color: var(--rc-gold); }
+body.recap strong.k { color: var(--rc-h1); background: linear-gradient(transparent 62%, var(--rc-goldbg) 62%); }
+body.recap .figbox, body.recap .fig-toggle { background: var(--rc-card); border-color: var(--rc-line); }
+body.recap .fig-note, body.recap .fig-toggle figcaption { color: var(--rc-muted); border-top-color: var(--rc-line); }
+body.recap .fig-two > div { background: var(--rc-card); border-color: var(--rc-line); }
+body.recap .fig-two h4 { color: var(--rc-h1); }
+body.recap .fig-two .it { color: var(--rc-muted); border-bottom-color: var(--rc-line); }
+body.recap .fig-plaque { background: var(--rc-soft); border-color: var(--rc-line); }
+body.recap .fig-plaque .v { color: var(--rc-h1); }
+body.recap .fig-plaque .l, body.recap .fig-plaque .n { color: var(--rc-muted); }
+body.recap .fig-layer { background: var(--rc-card); border-color: var(--rc-line); border-left-color: var(--rc-h2); }
+body.recap .fig-layer .nm { color: var(--rc-h1); }
+body.recap .fig-layer .it { color: var(--rc-muted); }
+body.recap .fig-narrative { background: var(--rc-goldbg); border-left-color: var(--rc-gold); }
+body.recap .fig-narrative .qt { color: var(--rc-fg); }
+body.recap .fig-narrative .at { color: var(--rc-faint); }
+body.recap .fig-narrative .pt { color: var(--rc-muted); border-top-color: var(--rc-goldline); }
+body.recap details.fig-fold { background: var(--rc-card); border-color: var(--rc-line); }
+body.recap details.fig-fold > summary::before { color: var(--rc-h2); }
+body.recap details.toc-fold > summary { color: var(--rc-h1); }
+body.recap .fig-toggle-label { color: var(--rc-h2); background: var(--rc-kicker); border-color: var(--rc-kline); }
+body.recap .rc-theme-btn { background: var(--rc-card); border-color: var(--rc-line); color: var(--rc-h2); }
 """
 
 
@@ -150,9 +234,47 @@ def slugify(text: str) -> str:
 # --- recap 模式语法（v4.30）-------------------------------------------------
 PART_RE = re.compile(r"^PART\s+([A-Za-z0-9]+)\s*[·.、:：]\s*(.+)$")
 CHIPS_RE = re.compile(r"^<!--\s*chips\s*:\s*(.*?)\s*-->$", re.I)
+# v4.31 · P3 纯 CSS 交互：折叠指令（标题下一行）——「<!-- fold -->」默认展开，
+# 「<!-- fold closed -->」默认收起。纯 <details>，零脚本。
+FOLD_RE = re.compile(r"^<!--\s*fold(?:\s+closed)?\s*-->$", re.I)
 CALLOUT_RE = re.compile(r"^\[!(quote|note|insight)\]\s*(.*)$", re.I)
 
 CALLOUT_CLASS = {"quote": "q", "note": "dim", "insight": "ins"}
+
+
+def compute_fold_regions(lines: list[str]) -> dict[int, dict]:
+    """预扫描：找出被 `<!-- fold -->` 标记的标题及其折叠区间。
+
+    返回 {标题行号: {"end": 区间结束行号(不含), "closed": bool}}。
+    区间 = 标题之后、下一个同级或更高级标题之前的全部内容；
+    模块(h3)的区间自然嵌在 PART(h2) 的区间里 ⇒ 折叠可嵌套。
+    """
+    levels: dict[int, int] = {}
+    for idx, line in enumerate(lines):
+        m = re.match(r"^(#{1,4})\s+(.*)$", line)
+        if m:
+            levels[idx] = len(m.group(1))
+    order = sorted(levels)
+    regions: dict[int, dict] = {}
+    for idx in order:
+        lvl = levels[idx]
+        if lvl not in (2, 3):
+            continue
+        j = idx + 1
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        if j >= len(lines):
+            continue
+        fm = FOLD_RE.match(lines[j].strip())
+        if not fm:
+            continue
+        end = len(lines)
+        for k in order:
+            if k > idx and levels[k] <= lvl:
+                end = k
+                break
+        regions[idx] = {"end": end, "closed": fm.group(0).lower().count("closed") > 0}
+    return regions
 
 
 def render_inline(text: str, recap: bool = False) -> str:
@@ -226,6 +348,9 @@ def render(md: str, title: str, recap: bool = False) -> str:
     hero_pos = 0
     seen_h1 = False
     pending_lede = False
+    # v4.31 · P3 折叠：`<!-- fold -->` 标记的标题，其正文进 <details>。
+    fold_regions = compute_fold_regions(lines) if recap else {}
+    fold_stack: list[dict] = []
 
     def hero_add(html: str) -> None:
         """recap：归入 hero 区（kicker / 标题 / 导语 / chips）。"""
@@ -235,14 +360,31 @@ def render(md: str, title: str, recap: bool = False) -> str:
             out.append(html)
 
     def emit(html: str) -> None:
-        """recap：正文内容，先把 hero 区落盘再写正文。"""
+        """recap：正文内容，先把 hero 区落盘再写正文。
+
+        v4.31：若正处于折叠区间内，内容先进最内层折叠块的缓冲，
+        折叠块关闭时整体写成 <details> 挂到父级容器。
+        """
         nonlocal hero_open, hero_pos, hero_html
         if hero_open:
             hero_open = False
             hero_pos = len(out)
             if hero_buf:
                 hero_html = '<div class="hero">' + "\n".join(hero_buf) + "</div>"
-        out.append(html)
+        if fold_stack:
+            fold_stack[-1]["buf"].append(html)
+        else:
+            out.append(html)
+
+    def close_fold() -> None:
+        """关闭最内层折叠块：整体写成 <details> 挂到父级。"""
+        region = fold_stack.pop()
+        open_attr = "" if region["closed"] else " open"
+        inner = "\n".join(region["buf"])
+        emit(
+            f'<details class="fig-fold"{open_attr}><summary>{region["summary"]}</summary>\n'
+            f"{inner}\n</details>"
+        )
 
     def flush_list() -> None:
         nonlocal in_list, list_buf
@@ -257,6 +399,8 @@ def render(md: str, title: str, recap: bool = False) -> str:
 
     i = 0
     while i < len(lines):
+        while fold_stack and fold_stack[-1]["end"] <= i:
+            close_fold()
         line = lines[i]
         if in_code:
             if line.strip().startswith("```"):
@@ -283,6 +427,10 @@ def render(md: str, title: str, recap: bool = False) -> str:
                 ]
                 spans = "".join(f'<span class="chip">{escape(c)}</span>' for c in chips)
                 hero_add(f'<div class="chips">{spans}</div>')
+                i += 1
+                continue
+            # v4.31 · P3 折叠指令：本身不产出内容（效果由被标记的标题承接）
+            if FOLD_RE.match(line.strip()):
                 i += 1
                 continue
         if line.lstrip().startswith("<"):
@@ -315,12 +463,26 @@ def render(md: str, title: str, recap: bool = False) -> str:
                         f'<span class="part-no">PART {escape(part_no)}</span>'
                         f'<span class="part-sub">{render_inline(escape(part_sub), recap)}</span>'
                     )
-                    emit(f'<h2 class="part" id="{anchor}">{inner}</h2>')
+                    h2_html = f'<h2 class="part" id="{anchor}">{inner}</h2>'
                     toc.append(f'<li><a href="#{anchor}">{escape(part_sub)}</a></li>')
+                    reg = fold_regions.get(i)
+                    if reg:
+                        fold_stack.append(
+                            {"summary": h2_html, "buf": [], "closed": reg["closed"], "end": reg["end"]}
+                        )
+                    else:
+                        emit(h2_html)
                     i += 1
                     continue
             if recap and level == 3:
-                emit(f'<h3 class="module" id="{anchor}">{render_inline(escape(text), recap)}</h3>')
+                h3_html = f'<h3 class="module" id="{anchor}">{render_inline(escape(text), recap)}</h3>'
+                reg = fold_regions.get(i)
+                if reg:
+                    fold_stack.append(
+                        {"summary": h3_html, "buf": [], "closed": reg["closed"], "end": reg["end"]}
+                    )
+                else:
+                    emit(h3_html)
                 i += 1
                 continue
             tag = f"h{level}"
@@ -419,10 +581,20 @@ def render(md: str, title: str, recap: bool = False) -> str:
     flush_list()
     if in_code and code_buf:
         emit(f"<pre><code>{escape(chr(10).join(code_buf))}</code></pre>")
+    while fold_stack:
+        close_fold()
 
     toc_html = ""
     if toc:
-        toc_html = '<div class="toc"><strong>目录</strong><ul>' + "\n".join(toc) + "</ul></div>"
+        if recap:
+            # v4.31 · P3：目录可折叠（<details> 包住 <div class="toc">，
+            # 内层 div 保留 ⇒ check_recap 的 R4 正则照旧命中）
+            toc_html = (
+                '<details class="toc-fold" open><summary>目录</summary>'
+                '<div class="toc"><ul>' + "\n".join(toc) + "</ul></div></details>"
+            )
+        else:
+            toc_html = '<div class="toc"><strong>目录</strong><ul>' + "\n".join(toc) + "</ul></div>"
     if recap:
         # recap：hero 区在最前，目录紧随其后
         if hero_open and hero_buf:
@@ -434,6 +606,12 @@ def render(md: str, title: str, recap: bool = False) -> str:
             parts.insert(hero_pos, hero_html)
         if toc_html:
             parts.insert(idx, toc_html)
+        # v4.31 · P3：明暗主题开关（纯 CSS：checkbox + :has()）
+        parts.insert(
+            0,
+            '<input type="checkbox" id="rc-theme" class="rc-theme-input">'
+            '<label class="rc-theme-btn" for="rc-theme" title="切换明暗"></label>',
+        )
         body = "\n".join(parts)
         head_css = CSS + RECAP_CSS
         body_cls = ' class="recap"'

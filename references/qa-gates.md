@@ -169,7 +169,7 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 > 而不是"差不多就算"。8 族枚举与自动发现判定优先级见 `references/figure-grammar.md` §10。
 
 
-## Phase 4 · recap 产物（v4.30 P2 新增）· 7 项
+## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8）· 8 项
 
 > recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
 > 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60。
@@ -182,7 +182,10 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - **R4 · 目录锚点** —— 目录里每个 href 都有对应 id，且全文 id 不重复；
 - **R5 · 单文件自包含** —— 无外部资源引用（`src`/`href`/`url()` → `//` 或 `http:`），且无 `<script>`；
 - **R6 · 骨架完整** —— kicker ≥1、唯一 H1、lede ≥1、PART ≥1、module ≥1；
-- **R7 · 语义块密度** —— 单个 module 内洞察（`> [!insight]`）≤1、关键词（`**词**`）≤3。
+- **R7 · 语义块密度** —— 单个 module 内洞察（`> [!insight]`）≤1、关键词（`**词**`）≤3；
+- **R8 · 零脚本纪律**（v4.31 P3 新增）—— 不得含内联事件属性（`onclick=` 等 `on*=`）、
+  不得含 `javascript:` URL；交互只许走纯 CSS（`<details>` / `:checked` / `:has()`）。
+  R5 只挡 `<script>`，R8 挡「把脚本塞进属性」—— 两者合起来才是完整的零脚本约束。
 
 ```bash
 python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md

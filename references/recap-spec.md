@@ -1,4 +1,4 @@
-# recap 产物规格（Recap Spec）· v4.30
+# recap 产物规格（Recap Spec）· v4.31
 
 > 同一份 `cleaned.md` 出**两份**产物：
 > `_final.html`（长文，**行为不变**）与 `_recap.html`（recap，本文件定义）。
@@ -24,7 +24,7 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
 | 图元策略 | **保留源块**（图插在源块之后） | **`--replace`**（图替换源块） |
 | 门禁 | `verify_all.py` + `verify_html.py` + `check_visual_diversity.py` | **`check_recap.py`（独立）** |
 | 位图 | 允许（图片帧） | **禁止**（零位图） |
-| 交互 | 无 | 无（P3 未授权） |
+| 交互 | 无 | 纯 CSS（v4.31 P3：折叠 / 切换 / 主题，零脚本） |
 
 > ⚠️ **recap 与「六重守恒」在语义上直接冲突** —— 守恒要求零丢失，recap 要求提炼。
 > 因此 **绝不能**把 refine 的守恒门禁套到 recap 上（否则 recap 被逼回长文），
@@ -68,6 +68,7 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
 | ⑧ | 旁注 | `> [!note] …` | `blockquote.dim` | 不得承载唯一信息量 |
 | ⑨ | 洞察 | `> [!insight] …` | `blockquote.ins` | 每 module ≤1（门禁 R7） |
 | ⑩ | 关键词 | `**词**` | `strong.k` | 每 module ≤3（门禁 R7） |
+| ⑪ | 折叠指令 | 标题**下一行**写 `<!-- fold -->` | `details.fig-fold` | 默认展开；`<!-- fold closed -->` 默认收起 |
 
 > `## PART A · 标题` 仍是**可解析的二级标题** ⇒ 照常进目录（锚点可跳转）。
 > 目录里显示的是 `part-sub`（标题正文），不是 `PART A` 前缀。
@@ -121,12 +122,66 @@ python scripts/check_recap.py recap.html --source $SRC --report recap_report.md
 | R5 | 单文件自包含 | 存在外链资源（`src`/`href`/`url()` 指向 `//` 或 `http:`）；或含 `<script>` |
 | R6 | 骨架完整 | kicker 缺失 / H1 ≠ 1 / lede 缺失 / PART 缺失 / module 缺失 |
 | R7 | 语义块密度 | 单个 module 内洞察 > 1 条，或关键词 > 3 处 |
+| R8 | 零脚本纪律 | 含内联事件属性（`onclick=` 等）或 `javascript:` URL |
 
 任一项不过 ⇒ 退出码 1。完整定义见 `references/qa-gates.md`「Phase 4 · recap 产物」。
 
 ---
 
-## 6. 与长文的对应关系
+## 6 · 交互层（v4.31 P3 · 纯 CSS，零脚本）
+
+**为什么坚持纯 CSS**：recap 是**可分享的单文件**（微信/邮件转发、PDF 导出、移动端阅读）。
+一旦引入 `<script>`，R5「单文件自包含」的核心语义（零外链 + 零脚本）就被破坏，
+且部分渠道会剥离脚本 ⇒ 交互静默失效、读者以为坏了。
+⇒ 交互能力全部用 **`<details>` / `:checked` / `:has()`** 实现，**R5 一行不改**，
+另加 **R8 零脚本纪律**兜底（禁内联事件属性与 `javascript:` URL）。
+
+| 交互 | 载体 | 触发方式 | 备注 |
+|---|---|---|---|
+| 折叠 PART / module | `details.fig-fold` | 点标题 | 标题进 `<summary>`；`<!-- fold -->` 指令 |
+| 目录展开收起 | `details.toc-fold` | 点「目录」 | 内层仍是 `<div class="toc">` ⇒ R4 不受影响 |
+| 明暗主题 | `input.rc-theme-input` + `:has()` | 点右上角按钮 | 暗色只改 RECAP_CSS 变量层 ⇒ 长文输出逐字节不变 |
+| 双态切换 | `figure.fig-toggle` | 勾选 label | `.tg-on` / `.tg-off` 两态，纯 CSS 显隐 |
+
+**折叠指令**（写在标题下一行）：
+
+```markdown
+### 累计融资 26.7 亿
+<!-- fold -->
+
+正文……
+```
+
+渲染为 `<details class="fig-fold" open><summary><h3 class="module" …>…</h3></summary>…</details>`；
+`<!-- fold closed -->` 则默认收起。PART（`##`）与 module（`###`）都支持，可嵌套。
+
+**切换图元契约**（原始 HTML 块，走既有透传）：
+
+```html
+<figure class="fig-toggle" data-visual-id="tg-1" data-visual-type="切换"
+        data-visual-title="…" data-visual-relation="传统|新" data-visual-source="原文逐字">
+  <input type="checkbox" id="tg-1-input">
+  <label for="tg-1-input">切换到「新做法」</label>
+  <div class="tg-off"><p>…旧状态…</p></div>
+  <div class="tg-on"><p>…新状态…</p></div>
+  <figcaption>图注</figcaption>
+</figure>
+```
+
+**明确不做**（需要脚本状态机，本轮划线）：
+
+- 真·试算滑杆（读者自己算）—— 纯 CSS 只能做多档预设切换；
+- 对话逐句重放 —— 纯 CSS 只能做整块折叠。
+
+若日后确有场景，须走「放宽 R5 + 脚本白名单审计」的**独立提案**，
+不得在本路线下悄悄塞 `<script>`（R5/R8 会判红）。
+
+**已知限制**：暗色模式下 inline SVG 图元仍是浅色（SVG 内部填色不跟随 CSS 变量）；
+`:has()` 需 2023 年后的浏览器（Chrome/Edge 105+、Safari 15.4+、Firefox 121+）。
+
+---
+
+## 7. 与长文的对应关系
 
 | recap 元素 | 长文里的来源 | 约束 |
 |---|---|---|
@@ -141,20 +196,20 @@ python scripts/check_recap.py recap.html --source $SRC --report recap_report.md
 
 ---
 
-## 7. 反模式
+## 8. 反模式
 
 | 反模式 | 为什么错 |
 |---|---|
 | 拿 `verify_all.py` 的守恒门禁卡 recap | 守恒 = 零丢失；recap = 提炼。二者语义冲突，会把 recap 逼回长文 |
 | recap 里放位图 / 外链图片 | 破坏「单文件自包含 + 零位图」，分享时挂图 |
 | 图元的 `data-visual-source` 写成「概括句」 | 溯源字段一旦变成装饰，图元就退化成凭空发挥 |
-| recap 用 `<script>` 做交互 | P3 未授权；且单文件自包含要求零脚本 |
+| recap 用 `<script>` 或内联事件做交互 | R5 判红（禁 `<script>`）、R8 判红（禁 `onclick=` / `javascript:`）；P3 走纯 CSS |
 | 直接改 `markdown_to_html.py` 的默认渲染行为去适配 recap | 会污染长文 `_final.html`；recap 必须是**开关隔离**的独立路径 |
 | 一个 recap 里全是同类型图 | 触发 R2；8 族的意义是按表达价值选族 |
 
 ---
 
-## 8. 必读顺序
+## 9. 必读顺序
 
 1. 本文件
 2. `references/editorial-grammar.md`（正文语义层 + 图形元数据契约）

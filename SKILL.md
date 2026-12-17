@@ -3,12 +3,29 @@ name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
   short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
-  version: 4.30.0
+  version: 4.31.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.30
+# long-doc-processor v4.31
+
+> **v4.31 重大变更**（2026-12-17「P3 交互组件 · 纯 CSS 落地」沉淀）：
+> v4.30 让同一份素材出**两份产物**；本轮给 recap 产物补上**交互层** —— 但**零脚本**。
+>
+> 1. **纯 CSS 交互（4 项）**：折叠 PART/module（骨架指令 `<!-- fold -->`，渲染成 `details.fig-fold`）、
+>    目录展开收起（`details.toc-fold`，**内层仍是 `<div class="toc">` ⇒ R4 不受影响**）、
+>    明暗主题（`checkbox + :has()` 切 RECAP_CSS 变量层）、双态切换（`figure.fig-toggle`）。
+> 2. **`scripts/check_recap.py` 新增 R8「零脚本纪律」**：禁内联事件属性（`onclick=` 等）与 `javascript:` URL；
+>    **R5 一行未改**（仍禁 `<script>`）⇒ R5 + R8 合起来 = 完整的零脚本约束。
+> 3. **长文路径零污染**：`RECAP_CSS` 只在 `--recap` 时拼进 `<style>`，
+>    **不带 `--recap` 时长文 `_final.html` 输出逐字节不变**（已回归验证）。
+> 4. **交互族契约实装**：`references/figure-grammar.md` §9 从「P3 预留」改为实装契约（折叠 / 切换）。
+> 5. **明确划线**（纯 CSS 做不到，需另立提案）：真·试算滑杆、对话逐句重放。
+>
+> ⚠️ **为什么不用 `<script>`**：recap 是**可分享的单文件**（微信/邮件转发、PDF 导出、移动端阅读）；
+> 部分渠道会剥离脚本 ⇒ 交互静默失效而读者以为坏了。零脚本是可分享性的前提，不是洁癖。
+
 
 > **v4.30 重大变更**（2026-12-15「双产物 · recap 落地」沉淀）：
 > v4.29 让长文能**长出图元**；本轮让同一份素材能出**第二份产物** —— recap（智能转写式摘要）。
@@ -897,3 +914,10 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **recap 的骨架元素不是可选的**（v4.30 新增）：kicker / 唯一 H1 / lede / PART / module 五者齐备（R6）；每个 module 内洞察 ≤1、关键词 ≤3（R7）。旁注（`> [!note]`）不得承载唯一信息量。
 - **`re.split` 的正则别用捕获组**（v4.30 新增 · v4.29 遗留）：`(→|->)` 会把分隔符本身也切出来 ⇒ 流程图里出现只装着「→」的假步骤。必须用非捕获分组 `(?:→|->)`。
 - **渲染/门禁脚本必须带超时，且别用管道吞退出码**（v4.30 增补）：`cmd | tail` 的退出码是 **tail 的**（实测 `false | tail` → 0），进程被外部杀掉时 stdout 缓冲一并丢弃 ⇒ 输出为空、退出码"成功"，挂死被伪装成静默失败（v4.28 P1 实测：渲染死循环 → `EXIT=-1` / `exit=127` / 空输出三种假象）。三条纪律：① 长脚本一律 `timeout 20 python scripts/x.py ...`；② 需要管道时用 `${PIPESTATUS[0]}` 取真实退出码，不要用 `echo "exit=$?"`（会取到管道尾的码）；③ 渲染类改动先跑 `tests/test_render_guard.py`（子进程硬超时 + 伪表格/图元密集两个用例），挂死会变成**测试失败**而不是无声卡住。
+
+## v4.31 新增 Gotchas（4 条）
+
+- **recap 的交互一律走纯 CSS**（v4.31 新增）：折叠用 `<details>`、切换用 `:checked`、主题用 `:has()`。**不写 `<script>`、不写 `onclick=`** —— R5 挡 `<script>`、R8 挡内联事件与 `javascript:` URL。理由不是洁癖：recap 是**可分享的单文件**，部分渠道会剥离脚本 ⇒ 交互静默失效而读者以为坏了。
+- **折叠靠骨架指令 `<!-- fold -->`，别手搓 HTML**（v4.31 新增）：写在标题**下一行**（`###` / `##` 都行），渲染成 `details.fig-fold` + 标题进 `<summary>`（点标题即折叠）。手写 `<details>` 会让正文**绕过 Markdown 解析**（`collect_raw_block()` 是原样透传，块内 Markdown 不解析）。
+- **目录折叠后 R4 仍要能命中 TOC**（v4.31 新增）：`<details class="toc-fold">` 只做**外层**包裹，内层必须保留 `<div class="toc">` —— `check_recap.py` 的 `TOC_RE` 是 `<div class="toc">.*?</div>`，把 class 改成 details 会让 R4 静默变成「0 锚点」（不判红、但门禁形同虚设）。
+- **暗色模式别改共享 CSS**（v4.31 新增）：颜色变量层写在 `RECAP_CSS`（只在 `--recap` 时拼进 `<style>`）⇒ 长文 `_final.html` 输出**逐字节不变**。改共享 `CSS` 会连带改掉长文输出，破坏 v4.30 的「开关隔离」承诺。已知限制：暗色下 inline SVG 仍是浅色（SVG 内部填色不跟随 CSS 变量）。
