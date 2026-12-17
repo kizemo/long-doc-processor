@@ -275,3 +275,18 @@ regression_test.py 端到端:1/1 cases PASS
 
 **事故修复**：`tests/test_render_guard.py`（渲染挂死 → 可检测的测试失败）+ SKILL.md 超时/退出码纪律
 + handoff §9 事故记录。
+
+## 2026-12-17 里程碑 · v4.31「P3 交互层（纯 CSS）落地」（用户授权）
+
+**决策**：用户选定「纯 CSS，R1–R7 不动」路线；真·试算滑杆/对话逐句重放明确不做（需脚本状态机，日后另案提案）。
+
+**交付**
+- `markdown_to_html.py`：`<!-- fold -->` 折叠指令（details/summary，PART/module 嵌套）+ TOC 外层折叠（内层 toc div 保留，R4 不受影响）+ 明暗主题开关（`:has` 纯 CSS 变量层，只写进 RECAP_CSS，共享 CSS 段未动）+ 切换族图元透传；
+- `check_recap.py`：新增 **R8 零脚本门禁**（禁内联事件属性 + `javascript:` URL）；
+- `recap-spec.md` §6 交互层、`figure-grammar.md` §9 实装契约、`qa-gates.md` Phase 4 → 8 项、`SKILL.md` 4.31.0；
+- 新增 5 例交互测试 + `sample_recap.md` 夹具补折叠/切换图元。
+
+**测试**：`tests/` 全量 **378 passed + 46 failed + 16 errors**（基线 worktree 对照 373 passed，本轮 +5 = 新测试，零回归；failed/errors 为既有问题）。
+长文路径断言确认不带 `--recap` 时无 rc-theme/fig-fold/`:has(`。
+
+**图形表达力路线收官**：P1 透传层 v4.28 ✅ → 图元层 v4.29 ✅ → P2 产物层 v4.30 ✅ → P3 交互层 v4.31 ✅（四层全落地）。
