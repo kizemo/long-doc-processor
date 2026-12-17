@@ -256,3 +256,22 @@ regression_test.py 端到端:1/1 cases PASS
 - `--recap` 默认关闭 ⇒ `_final.html` 现有行为不变。
 
 **下一阶段候选**：P3 · 交互组件（**未授权**，需用户确认后再做）。
+
+## 2026-12-17 里程碑 · GitHub 推送 + 四部署点同步（用户授权）
+
+**图形优化完成度判定**：已完成（透传层 v4.28 / 图元层 v4.29 / 产物层 v4.30，三层门禁全通过）。
+
+**推送**
+- 源仓库 `F:` → `kizemo/long-doc-processor`：`9f94ecd..8722dbd` ✅（12 个提交）
+- D `D:\Users\Duanyi\.claude\skills` → `kizemo/claude-skills`：`bacadd4..9b9e897` ✅（7 个提交）
+- E / C 两个 clone：`long-doc-processor` 目录与 `origin/main` **diff 为空** ⇒ 远端已含全部内容，
+  **不推**（平行历史 + 各有 174 个在途未提交改动，动指针会毁掉用户工作）；
+- mcode：无 git，纯拷贝。
+
+**部署点（4 处，全部 v4.30.0）**：D cc-haha / E cc-haha / **C cc-haha（本轮新发现，原同步脚本遗漏）** / mcode
+- `C:\Temp\sync_v430.py` 的 `TARGETS` 新增 `C-claude`；
+- 各点冒烟 `pytest tests/test_recap_pipeline.py tests/test_render_guard.py` ⇒ **5 passed ×4**；
+- 同步校验 `16 files, mismatch=none` ×4。
+
+**事故修复**：`tests/test_render_guard.py`（渲染挂死 → 可检测的测试失败）+ SKILL.md 超时/退出码纪律
++ handoff §9 事故记录。
