@@ -16,6 +16,15 @@
     {"from": "心客", "to": "新客", "context": ""},
     {"from": "打爆", "to": "打散", "context": "同店"},
     {"from": "万象点睛", "to": "万相点睛", "context": ""},
-    {"from": "万象台", "to": "万相台", "context": ""}
+    {"from": "万象点金", "to": "万相点睛", "context": ""},
+    {"from": "万象点进", "to": "万相点睛", "context": ""},
+    {"from": "万象点击", "to": "万相点睛", "context": ""},
+    {"from": "万象顶级", "to": "万相点睛", "context": ""},
+    {"from": "万象台", "to": "万相台", "context": ""},
+    {"from": "极致低价牛打法", "to": "极致低价引流打法", "context": ""},
+    {"from": "极致低价牛", "to": "极致低价引流", "context": ""},
+    {"from": "高价值牛打法", "to": "高价值引流打法", "context": ""},
+    {"from": "空RY", "to": "控ROI", "context": ""},
+    {"from": "全店全店", "to": "全店全站", "context": ""}
   ]
 }
