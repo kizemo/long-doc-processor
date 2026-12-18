@@ -1,10 +1,10 @@
 # long-doc-processor
 
-> **v4.31** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
+> **v4.32** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
 
 [![GitHub](https://img.shields.io/badge/GitHub-kizemo%2Flong--doc--processor-blue?logo=github)](https://github.com/kizemo/long-doc-processor)
-[![Version](https://img.shields.io/badge/version-v4.31-green)]()
-[![Tests](https://img.shields.io/badge/tests-378%20passed-brightgreen)]()
+[![Version](https://img.shields.io/badge/version-v4.32-green)]()
+[![Tests](https://img.shields.io/badge/tests-399%20passed-brightgreen)]()
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)]()
 [![CI](https://img.shields.io/badge/CI-passing-brightgreen?logo=github-actions)](.github/workflows/ci.yml)
@@ -107,7 +107,7 @@ python scripts/verify_html.py final.html
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                  long-doc-processor v4.31                      │
+│                  long-doc-processor v4.32                      │
 ├──────────────────────────────────────────────────────────────┤
 │                                                                │
 │  Input  →  Preflight  →  Run Pipeline  →  Verify  →  Output   │
@@ -164,7 +164,7 @@ python scripts/verify_html.py final.html
 
 ```
 long-doc-processor/
-├── SKILL.md                            # v4.31 主文档(必读,~2K 行,含 60 规约详细)
+├── SKILL.md                            # v4.32 主文档(必读,~2K 行,含 61 规约详细)
 ├── README.md                           # 本文件
 ├── .gitignore                          # 排除 .pytest_cache / 子项目等
 ├── .github/workflows/ci.yml            # 3 OS 跨平台 CI(E4 沉淀)
@@ -210,6 +210,7 @@ long-doc-processor/
 │   ├── render_figures.py               # v4.29 图元生成器(表格/列表/年份段 → 8 族图元)
 │   ├── check_visual_diversity.py       # v4.29 图元质量门禁(溯源/图注/类型多样性/零位图)
 │   ├── check_recap.py                  # v4.31 recap 独立门禁(零位图/溯源/锚点/自包含/骨架/密度/R8 零脚本)
+│   ├── heading_numbering.py             # v4.32 标题编号公共工具(R1/R2 互斥剥离 + 形态校验)
 │   ├── verify_docx.py                 # DOCX 规约校验
 │   ├── check_no_markdown_corruption.py # 44 污染词检测(B2)
 │   │
@@ -397,16 +398,16 @@ python scripts/run_pipeline.py input.mp4 --stem 讲义标题
 
 ---
 
-## 📊 当前状态(2026-12-17,v4.31)
+## 📊 当前状态(2026-12-18,v4.32)
 
 | 项 | 数值 |
 |---|---|
-| **版本** | v4.31(P3 交互层纯 CSS 落地,见版本历史) |
+| **版本** | v4.32(实战验收 · 三处门禁盲区,见版本历史) |
 | scripts | 53 个 (.py) |
 | references | 26 个 (.md + .yaml) |
-| tests | 46 个 test_*.py,**378 passed + 46 failed + 16 errors**(failed/errors 均为既有问题,非 v4.28–v4.31 引入;v4.31 新增 5 例交互测试零回归) |
-| SKILL.md | v4.31,~2K 行(60 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段 + 图元阶段 + recap 阶段 + 交互层) |
-| 规约覆盖 | verify_all **17** 条 + verify_html **24** 项 |
+| tests | 47 个 test_*.py,**399 passed + 46 failed + 16 errors**(failed/errors 均为既有问题,非 v4.28–v4.32 引入;v4.32 新增 21 例标题编号测试零回归) |
+| SKILL.md | v4.32,~2K 行(61 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段 + 图元阶段 + recap 阶段 + 交互层 + 标题编号形态门禁) |
+| 规约覆盖 | verify_all **18** 条 + verify_html **24** 项 |
 | 跨项目 handoff | 14 份已扫描,**13 条踩坑模式**已沉淀 |
 | CI | ✅ 3 OS matrix (ubuntu/macos/windows, Python 3.12) |
 | GitHub | https://github.com/kizemo/long-doc-processor |
@@ -485,8 +486,8 @@ git push origin main
 
 | 文档 | 用途 |
 |---|---|
-| [SKILL.md](SKILL.md) | **v4.31 主文档**(必读,~2K 行,含 60 规约详细) |
-| [references/规约清单.md](references/规约清单.md) | 60 条规约**单一真相源** |
+| [SKILL.md](SKILL.md) | **v4.32 主文档**(必读,~2K 行,含 61 规约详细) |
+| [references/规约清单.md](references/规约清单.md) | 61 条规约**单一真相源** |
 | [references/av-end-to-end-checklist.md](references/av-end-to-end-checklist.md) | 13 步端到端流程 |
 | [references/asr_corrections.yaml](references/asr_corrections.yaml) | 41 条 ASR 错词 |
 | [optimization-plan-v2-2026-10-13.md](optimization-plan-v2-2026-10-13.md) | A+B 详细任务 |
@@ -531,6 +532,7 @@ MIT
 
 | 版本 | commit | 日期 | 关键变更 |
 |---|---|---|---|
+| **v4.32** | 实战验收 · 三处门禁盲区 | 2026-12-18 | heading_numbering.py 公共工具(R1 多级号+空白 / R2 整数+分隔符+非数字,两条互斥规则,修贪婪正则回溯缺陷) + verify_all 新增第 18 条规则 `HEADING_NUMBER_FORM`(双编号残留/编号层级不符/编号序列异常) + render_figures.esc() 转义换行(`\n`→`&#10;`,修整块图元被 HTML 转义) + svg_flow/svg_mechanism 分两趟绘制(连线在框**后面**) + restructure_outline/renumber_headings 改为委托公共工具 + 规约 61 + qa-gates Phase 3 增补 + tests/test_heading_numbering.py(21 例) |
 | **v4.31** | P3 交互层(纯 CSS) | 2026-12-17 | markdown_to_html.py 折叠指令 `<!-- fold -->`(details/summary) + 目录展开收起 + 明暗主题切换(`:has` 纯 CSS) + 切换族图元透传 + check_recap.py 新增 R8 零脚本门禁(禁内联事件/javascript: URL) + recap-spec §6 交互层 + figure-grammar §9 实装契约 + R1–R7 不改、共享 CSS 段不动(长文输出逐字节不变承诺延续) |
 | **v4.30** | 双产物 · recap 落地 | 2026-12-15 | recap-spec.md(骨架/语义块/双产物关系) + markdown_to_html --recap(默认关闭,长文输出逐字节不变) + check_recap.py(recap 独立门禁 R1–R7) + 规约 57-60 + 回归夹具 sample_recap.md |
 | **v4.29** | 图元库落地 | 2026-12-15 | figure-grammar(8 族契约) + render_figures.py(自动提升图元,source 逐字匹配不上就不出图) + check_visual_diversity.py(溯源/图注/类型多样性/零位图) + 规约 54-56 + 顺带修 markdown_to_html 单行表格死循环 |

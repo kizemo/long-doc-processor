@@ -70,6 +70,12 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from heading_numbering import (  # noqa: E402
+    parse_heading_number,
+    strip_heading_number,
+)
+
 # ---------------------------------------------------------------- 常量
 
 H2_PER_DOC_MAX = 15          # H2 章节数上限（规约：H2 编号 1-7 为常态，15 为硬顶）
@@ -94,6 +100,13 @@ SESSION_LABEL_STRICT_RE = re.compile(
     r'|[（(]\s*续\s*[一二三四五六七八九十\d]*\s*[)）])'
 )
 OLD_NUM_RE = re.compile(r'^\s*\d+(?:\s*[.．]\s*\d+)*\s*[.．、,，:：·]?\s*')
+
+# v4.32：编号剥离改用公共工具 `heading_numbering.strip_heading_number`。
+# 旧正则的两类缺陷（2026-12-17 低价引流实战暴露）：
+#   ① 无空白贪婪 —— "3.5G 时代" 被剥成 "G 时代"；
+#   ② 回溯型 —— 标题编号剥离与重编号分处两个脚本、规则不同 ⇒ 同一标题在两步里
+#      被剥出不同结果（"2.1 AI 页面操作点击" 一处剥成 "AI 页面操作点击"、
+#      另一处剥成 "1 AI 页面操作点击"）⇒ 双编号残留。
 
 
 # ---------------------------------------------------------------- 数据结构
@@ -148,7 +161,7 @@ def clean_title(raw: str) -> str:
     # 反复剥前缀：旧编号 / 场次标签 / 残留分隔符
     for _ in range(4):
         before = t
-        t = OLD_NUM_RE.sub('', t).strip()
+        t = strip_heading_number(t)
         m = SESSION_LABEL_STRICT_RE.match(t)
         if m:
             t = t[m.end():].strip()
@@ -376,7 +389,7 @@ def validate_plan(doc: Doc, plan: dict, allow_single: bool = False) -> list[str]
             problems.append(f'{tag}：缺少 title')
         if has_session_label(title):
             problems.append(f'{tag}：组名含场次标签')
-        if OLD_NUM_RE.match(title) and re.match(r'^\d', title):
+        if parse_heading_number(title)[0] is not None:
             problems.append(f'{tag}：组名不应自带编号')
         if len(items) < GROUP_MIN_ITEMS and not allow_single:
             problems.append(f'{tag}：只有 {len(items)} 条，至少要 {GROUP_MIN_ITEMS} 条')

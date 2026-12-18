@@ -3,12 +3,35 @@ name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
   short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
-  version: 4.31.0
+  version: 4.32.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.31
+# long-doc-processor v4.32
+
+> **v4.32 重大变更**（2026-12-18「实战验收 · 三处门禁盲区」沉淀）：
+> v4.31 补交互层；本轮是**真实项目跑出来**的三处缺陷 —— 都是「门禁没盖住」型，不是「功能没做」型。
+>
+> 1. **标题编号公共工具** `scripts/heading_numbering.py`：把"剥旧编号"从各脚本里的
+>    单条贪婪正则，升级为**两条互斥规则**（R1 多级号+空白 / R2 整数+分隔符+非数字）。
+>    贪婪正则 `\d+(?:\.\d+)*\s*[.．、:：]\s*` 在 "2.1 AI 页面操作点击" 上会**回溯**成 "2."
+>    ⇒ 残留 "1 AI 页面操作点击"；无空白版还会把 "3.5G 时代" 剥成 "G 时代"。
+>    `restructure_outline.py` / `renumber_headings.py` 均改为委托该工具。
+> 2. **新增门禁 `HEADING_NUMBER_FORM`**（`scripts/verify_all.py`，第 18 条规则）：
+>    检三类形态问题 —— **双编号残留**（"2.1 1 页面点击"）/ **编号层级不符**（H3 写成 "2 标题"）/
+>    **编号序列异常**（H2 不连续递增、H3/H4 未在父级内从 1 起算）。
+>    此前 `verify_all` **完全不查编号形态** ⇒ 双编号残留可全量放行。
+> 3. **`render_figures.esc()` 转义换行**：`html.escape` 不转义 `\n` ⇒ 跨行溯源句让 `<figure>` 标签断行
+>    ⇒ `markdown_to_html.collect_raw_block()` 遇标签内空行放弃透传 ⇒ **整个图块被 HTML 转义**。
+>    现在 `\r\n|\r|\n` → `&#10;`（在 `html.escape` 之后做，避免二次转义）。
+> 4. **流程图 z-order 修正**：`svg_flow()` / `svg_mechanism()` 改为**先画连线、后画框/节点**
+>    ⇒ 连线压在框**后面**（此前箭头线盖在框上）。
+> 5. **新增规约 61 `HEADING-NUMBER-FORM`** + `references/qa-gates.md` Phase 3 增补；
+>    新增回归测试 `tests/test_heading_numbering.py`（21 例）。
+>
+> ⚠️ **实战来源**：2026-12-18「低价引流」项目（`G:\study\阿伟低价引流`）全量跑通后，
+> 暴露「H2 编号双重残留 + 图元整块被转义 + 箭头压框」三类真实缺陷 ⇒ 回流成上述三处修复。
 
 > **v4.31 重大变更**（2026-12-17「P3 交互组件 · 纯 CSS 落地」沉淀）：
 > v4.30 让同一份素材出**两份产物**；本轮给 recap 产物补上**交互层** —— 但**零脚本**。
@@ -748,7 +771,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/post_pass_terms.py` | v4.x 增量(2026-09-28,**简化版**) | 自跑 |
 | `scripts/safe_replacements_2.json` | v4.x 增量(2026-09-28) | 配 post_pass_terms.py |
 | `scripts/utils.py` | v4.x 增量(2026-09-28) | 跨脚本共用 |
-| `scripts/verify_all.py` | v4.x 增量(2026-09-28,**仅 3 项**) | 自跑 |
+| `scripts/verify_all.py` | v4.32 增量(2026-12-18,**18 条规则**,新增 `HEADING_NUMBER_FORM`) | 自跑 |
 | `scripts/_crop_insert_frames.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 3) | `tests/test_crop_insert.py` |
 | `scripts/_stage1_score.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 1) | `tests/test_crop_insert.py` |
 | `scripts/_stage2_decide.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 2) | `tests/test_crop_insert.py` |
@@ -760,6 +783,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/render_figures.py` | v4.29 新增(2026-12-15,图元生成：表格/列表/年份段落 → 8 族图元, source 逐字匹配不上就不出图) | 自跑 + 样例实测(5/5 图元) |
 | `scripts/check_visual_diversity.py` | v4.29 新增(2026-12-15,图元质量门禁：溯源/图注/类型多样性/零位图) | 自跑 + 坏样本判红 |
 | `scripts/check_recap.py` | v4.30 新增(2026-12-15,recap 独立门禁 R1–R7：零位图/多样性/溯源/锚点/自包含/骨架/密度) | 自跑 + 样例实测(7/7 通过) |
+| `scripts/heading_numbering.py` | v4.32 新增(2026-12-18,标题编号公共工具：R1/R2 互斥剥离 + 形态校验) | `tests/test_heading_numbering.py`(21 例通过) |
 
 ### ⚠️ SKILL 描述但**未实现**的脚本(18 个,LLM 兜底)
 
@@ -921,3 +945,11 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **折叠靠骨架指令 `<!-- fold -->`，别手搓 HTML**（v4.31 新增）：写在标题**下一行**（`###` / `##` 都行），渲染成 `details.fig-fold` + 标题进 `<summary>`（点标题即折叠）。手写 `<details>` 会让正文**绕过 Markdown 解析**（`collect_raw_block()` 是原样透传，块内 Markdown 不解析）。
 - **目录折叠后 R4 仍要能命中 TOC**（v4.31 新增）：`<details class="toc-fold">` 只做**外层**包裹，内层必须保留 `<div class="toc">` —— `check_recap.py` 的 `TOC_RE` 是 `<div class="toc">.*?</div>`，把 class 改成 details 会让 R4 静默变成「0 锚点」（不判红、但门禁形同虚设）。
 - **暗色模式别改共享 CSS**（v4.31 新增）：颜色变量层写在 `RECAP_CSS`（只在 `--recap` 时拼进 `<style>`）⇒ 长文 `_final.html` 输出**逐字节不变**。改共享 `CSS` 会连带改掉长文输出，破坏 v4.30 的「开关隔离」承诺。已知限制：暗色下 inline SVG 仍是浅色（SVG 内部填色不跟随 CSS 变量）。
+
+## v4.32 新增 Gotchas（5 条）
+
+- **剥旧编号别用单条贪婪正则**（v4.32 新增）：`\d+(?:\.\d+)*\s*[.．、:：]\s*` 的 `(?:\.\d+)*` 是**可选**的、而分隔符是**必需的** ⇒ 引擎回溯可选组去满足必需分隔符 ⇒ "2.1 AI 页面操作点击" 被剥成 "2." + "1 AI 页面操作点击"。无空白变体 `^\d+(?:\s*[.．]\s*\d+)*\s*[.．、,，:：·]?\s*` 更狠：把 "3.5G 时代" 剥成 "G 时代"。**正解**：两条互斥规则 —— R1 `^\d+(?:\.\d+)+(?=\s|$)`（多级号后必须是空白/结尾）+ R2 `^\d+\s*[.．、:：](?=\D|$)`（分隔符后必须是非数字），先匹配先剥、互不吞并。已实装为 `scripts/heading_numbering.py`，`restructure_outline.py` / `renumber_headings.py` 一律委托它，**别再各自写正则**。
+- **门禁必须盖住"编号形态"，不只是"编号数量"**（v4.32 新增）：此前 `verify_all` 只查 H3 密度/总数，**不查标题里的编号形态** ⇒ 双编号残留（"2.1 1 页面点击自动化的适用范围"）可全量放行。v4.32 新增规则 `HEADING_NUMBER_FORM`，检三类：双编号残留 / 编号层级不符（H3 写成 "2 标题"）/ 编号序列异常（H2 不连续递增、H3·H4 未在父级内从 1 起算）。**注意**：文档若整层不用编号（"## 一章"），该层缺编号**不判红**（否则无编号体例的文档全红）。
+- **`html.escape` 不转义换行**（v4.32 新增）：`esc()` 只做 `html.escape` ⇒ 溯源句里的 `\n` 原样进 HTML ⇒ `<figure>` 标签断行 ⇒ `markdown_to_html.collect_raw_block()` 遇标签内空行**放弃透传** ⇒ 整块图元被当普通文本 HTML 转义（`<svg>` 变成可见字符）。修法：转义**之后**再把 `\r\n|\r|\n` 换成 `&#10;`（顺序反了会被二次转义成 `&amp;#10;`）。同类坑：`render_figures` 的任何属性值都必须保证**单行**。
+- **SVG 的 z-order 靠"绘制顺序"，不靠 CSS**（v4.32 新增）：流程图的箭头线压住框，是因为 `<rect>` 与 `<path>` 在**同一个循环里**先后绘制 —— 后画的永远在上面。要让线在框**后面**，必须**分两趟**：先画全部连线，再画全部框/节点。`svg_flow()` / `svg_mechanism()` 已改；新增图族时**照抄这个结构**，别把 rect 和 path 混在一个循环里。
+- **多级编号的"序号语义"要按文档章序，别按局部编号**（v4.32 新增 · 实战教训）：总结章的"全文要点回顾"列表若直接沿用各场讲座的局部编号（1/3/4/5…），读者看到的是**乱序**。正确口径：**序号 = 该条目对应章节在全文 H2 序里的编号**，标题与对应 H2 **逐字一致**；表格首列同步。凡是"回顾/清单"类聚合结构，序号一律回指章节号，不要新造。

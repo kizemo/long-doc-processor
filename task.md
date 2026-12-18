@@ -290,3 +290,25 @@ regression_test.py 端到端:1/1 cases PASS
 长文路径断言确认不带 `--recap` 时无 rc-theme/fig-fold/`:has(`。
 
 **图形表达力路线收官**：P1 透传层 v4.28 ✅ → 图元层 v4.29 ✅ → P2 产物层 v4.30 ✅ → P3 交互层 v4.31 ✅（四层全落地）。
+
+## 2026-12-18 里程碑 · v4.32「实战验收 · 三处门禁盲区」（定时任务轮）
+
+**触发**：2026-12-18 定时任务（7 条）—— 其中 3 条要求把实战暴露的缺陷做成 **skill 侧正式修复**再同步四部署点。
+
+**三处修复（均来自「低价引流」项目全量跑通后的实测）**
+1. **标题编号剥离** —— 单条贪婪正则 `\d+(?:\.\d+)*\s*[.．、:：]\s*` 在 "2.1 AI 页面操作点击" 上**回溯**成 "2."
+   ⇒ 残留 "1 AI 页面操作点击"；无空白变体还会把 "3.5G 时代" 剥成 "G 时代"。
+   → 新增 `scripts/heading_numbering.py`（R1 多级号+空白 / R2 整数+分隔符+非数字，两条互斥规则），
+   `restructure_outline.py` / `renumber_headings.py` 一律委托它。
+2. **门禁盲区** —— `verify_all` 只查 H3 密度/总数，**不查编号形态** ⇒ 双编号残留全量放行。
+   → 新增规则 `HEADING_NUMBER_FORM`（第 18 条），检双编号残留 / 编号层级不符 / 编号序列异常。
+3. **图元整块被转义 + 箭头压框** —— `html.escape` 不转义 `\n` ⇒ `<figure>` 标签断行 ⇒
+   `collect_raw_block()` 放弃透传 ⇒ 整块图元变可见文本；`svg_flow()`/`svg_mechanism()` 同循环内
+   先画框后画线 ⇒ 箭头线盖在框上。
+   → `esc()` 转义 `\r\n|\r|\n` → `&#10;`；两族图元改**两趟绘制**（先线后框）。
+
+**文档**：SKILL.md 4.32.0 + v4.32 重大变更 + 5 条 Gotchas；规约 61 `HEADING-NUMBER-FORM`；
+qa-gates Phase 3 增补「标题编号形态」；README 版本历史与状态表。
+
+**测试**：`tests/` 全量 **399 passed + 46 failed + 16 errors**（基线 378 passed，本轮 +21 = 新测试文件
+`tests/test_heading_numbering.py`；failed/errors 与基线逐条一致 ⇒ 零回归）。

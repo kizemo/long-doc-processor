@@ -47,6 +47,7 @@ sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 sys.path.insert(0, str(Path(__file__).parent))
 from utils import read_file_safely, parse_frontmatter, check_links, get_base_dir, log  # noqa: E402
+from heading_numbering import check_numbering  # noqa: E402
 
 import yaml
 
@@ -564,6 +565,30 @@ def verify_llm_steps_executed(md_path: Path) -> RuleResult:
                       message='char-set overlap=%.3f' % ratio)
 
 
+def verify_heading_number_form(md_path: Path) -> RuleResult:
+    """HEADING-NUMBER-FORM (v4.32):标题编号形态必须自洽。
+
+    背景：2026-12-17 低价引流实战发现 **标题双编号** 缺陷
+    （"2.1 AI 页面操作点击" 被回溯型贪婪正则剥成 "1 AI 页面操作点击"，
+    目录变成「2.1 1 页面点击自动化的适用范围」，全文 40+ 处），
+    而当时 `verify_all` **不判红** ⇒ 门禁盲区。
+
+    本规则检出四类形态问题（判定逻辑见 `scripts/heading_numbering.py`）：
+      1. 双编号残留 —— "2.1 1 页面点击自动化的适用范围"；
+      2. 编号层级不符 —— H3 写成 "2 标题"、H4 写成 "1.1 标题"；
+      3. 编号乱序 —— H2 回退、H3 归属错章、H4 归属错节；
+      4. 缺编号 —— 同层级在用编号时，其它标题也必须带编号。
+    """
+    content = read_file_safely(md_path)
+    issues = check_numbering(content)
+    return RuleResult(
+        name='HEADING_NUMBER_FORM',
+        passed=len(issues) == 0,
+        message=f"{len(issues)} 处标题编号形态异常" if issues else 'PASS',
+        details=issues[:5],
+    )
+
+
 # 规则注册表 ----------------------------------------------------
 
 RULES: list[tuple[str, Callable]] = [
@@ -590,6 +615,8 @@ RULES: list[tuple[str, Callable]] = [
     ('LLM_STEPS_EXECUTED', verify_llm_steps_executed),
     # v4.25 新增:长文体例(零课堂框架词)
     ('NO_COURSE_LEXICON', verify_no_course_lexicon),
+    # v4.32 新增:标题编号形态(双编号残留/层级不符/乱序/缺编号)
+    ('HEADING_NUMBER_FORM', verify_heading_number_form),
 ]
 
 

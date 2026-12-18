@@ -76,8 +76,16 @@ _STOP_PUNCT = "，。、；：,.;:!?！？)）」》"
 
 
 def esc(text: str) -> str:
-    """HTML 属性/文本转义（引号也要转，否则属性会断）。"""
-    return html.escape(str(text), quote=True)
+    """HTML 属性/文本转义（引号也要转，否则属性会断；换行转 &#10;）。
+
+    v4.32 修复：`html.escape` **不处理换行** ⇒ 跨行溯源句会让 `<figure>` 标签断行
+    ⇒ `markdown_to_html.collect_raw_block` 遇标签内空行即放弃透传
+    ⇒ 整个图块被 HTML 转义（由 `verify_html` 第 25 项兜住，但发现得太晚）。
+    属性值里的换行转成 `&#10;` 后，标签始终单行闭合。
+    """
+    s = html.escape(str(text), quote=True)
+    s = s.replace("\r\n", "\n").replace("\r", "\n")
+    return s.replace("\n", "&#10;")
 
 
 def slugify(text: str) -> str:
@@ -173,6 +181,18 @@ def svg_flow(spec: dict) -> str:
     height = len(rows) * row_h + 16
 
     out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "流程"))]
+    # v4.32：**先画连线、再画框** —— 连线必须压在框的后面（z-order 靠后 = 视觉在下），
+    # 否则箭头线会盖住框边与框内文字。
+    for r, row in enumerate(rows):
+        y = 14 + r * row_h
+        for c, step in enumerate(row):
+            if c < len(row) - 1:
+                x = 20 + c * (box_w + gap)
+                ax = x + box_w
+                out.append(
+                    f'<path d="M{ax + 6} {y + box_h / 2:.1f} L{ax + gap - 10} {y + box_h / 2:.1f}" '
+                    f'stroke="#1a4480" stroke-width="2.5" marker-end="url(#ldpArrow)"/>'
+                )
     for r, row in enumerate(rows):
         y = 14 + r * row_h
         for c, step in enumerate(row):
@@ -194,12 +214,6 @@ def svg_flow(spec: dict) -> str:
                         f'<text x="{x + box_w / 2:.1f}" y="{y + box_h - 14}" text-anchor="middle" '
                         f'font-size="12" fill="#6b7c90">{esc(ln)}</text>'
                     )
-            if c < len(row) - 1:
-                ax = x + box_w
-                out.append(
-                    f'<path d="M{ax + 6} {y + box_h / 2:.1f} L{ax + gap - 10} {y + box_h / 2:.1f}" '
-                    f'stroke="#1a4480" stroke-width="2.5" marker-end="url(#ldpArrow)"/>'
-                )
     out.insert(
         1,
         '<defs><marker id="ldpArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
@@ -222,19 +236,22 @@ def svg_mechanism(spec: dict) -> str:
 
     out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "关系机制"))]
     pos = {}
+    node_parts: list[str] = []
     for i, nd in enumerate(nodes):
         x = pad + i * span
         pos[nd.get("id", str(i))] = x
         w = 118
-        out.append(
+        node_parts.append(
             f'<rect x="{x - w / 2:.1f}" y="{cy - 26}" width="{w}" height="52" rx="10" '
             f'fill="#eef4fb" stroke="#7f9dc4" stroke-width="1.5"/>'
         )
         for j, ln in enumerate(_wrap(nd.get("label", ""), 8, max_lines=2)):
-            out.append(
+            node_parts.append(
                 f'<text x="{x:.1f}" y="{cy - 2 + j * 19}" text-anchor="middle" '
                 f'font-size="14" font-weight="600" fill="#003070">{esc(ln)}</text>'
             )
+    # v4.32：**连线先画、节点后画** —— 连线压在节点框后面，不盖住框与框内文字。
+    edge_parts: list[str] = []
     for edge in edges:
         try:
             a, b = edge[0], edge[1]
@@ -248,16 +265,18 @@ def svg_mechanism(spec: dict) -> str:
             x1, x2 = x2, x1
         y1 = cy
         mid = (x1 + x2) / 2
-        out.append(
+        edge_parts.append(
             f'<path d="M{x1 + 60:.1f} {y1} L{x2 - 60:.1f} {y1}" stroke="#1a4480" '
             f'stroke-width="2" marker-end="url(#ldpArrow2)"/>'
         )
         if label:
             for j, ln in enumerate(_wrap(label, 10, max_lines=1)):
-                out.append(
+                edge_parts.append(
                     f'<text x="{mid:.1f}" y="{y1 - 16 - j * 18}" text-anchor="middle" '
                     f'font-size="12" fill="#5a6b7f">{esc(ln)}</text>'
                 )
+    out.extend(edge_parts)
+    out.extend(node_parts)
     out.insert(
         1,
         '<defs><marker id="ldpArrow2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '

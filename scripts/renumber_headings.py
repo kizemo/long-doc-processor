@@ -35,6 +35,10 @@ import re
 import sys
 import argparse
 from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from heading_numbering import strip_heading_number  # noqa: E402
 
 # 需要清除的旧编号模式
 OLD_NUM_PATTERNS = [
@@ -101,10 +105,13 @@ OLD_NUM_PATTERNS = [
 
 
 def strip_old_numbering(title: str) -> str:
-    """移除原标题中的旧编号（v3.7 增强：支持 X.Y 和 X.Y.Z 形式）"""
-    for pattern in OLD_NUM_PATTERNS:
-        title = re.sub(pattern, '', title).strip()
-    return title
+    """移除原标题中的旧编号（v3.7 增强：支持 X.Y 和 X.Y.Z 形式）。
+
+    v4.32：改用公共工具 `heading_numbering.strip_heading_number` ——
+    旧的多条贪婪正则会把 "3.5G 时代" 剥成 "G 时代"，且与 `restructure_outline`
+    的剥离规则不一致 ⇒ 同一标题在「剥离」「重编号」两步得到不同结果 ⇒ 双编号残留。
+    """
+    return strip_heading_number(title)
 
 
 def renumber_doc(input_path: str, output_path: str, scheme: str = 'chinese',

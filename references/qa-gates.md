@@ -246,3 +246,19 @@ python scripts/check_recap.py recap.html --source cleaned.md --report tmp/recap_
 - 任何警告项与残留的人工介入建议。
 
 > 净化统计从 `references/purification-prompt.md` "净化统计" 节取数；最终 HTML 不含 `## 统计` 区块（对应 Step 10 #12）。
+## Phase 3 · 标题编号形态（v4.32 新增）· 1 项
+
+> 规约 `HEADING-NUMBER-FORM`（`references/规约清单.md` 61）。工具：`scripts/verify_all.py` 规则 `HEADING_NUMBER_FORM`
+> （判定逻辑：`scripts/heading_numbering.py`）。
+
+- **N1 · 编号形态合法** —— 全文 H2~H5 标题不得出现三类问题：
+  ① **双编号残留**（`2.1 1 页面点击…`）② **编号层级不符**（H3 写成 `2 标题`）③ **编号序列异常**
+  （H2 不连续递增 / H3·H4 未在父级内从 1 起算）。
+  整层不使用编号的文档（`## 一章`）豁免缺编号；年份式标题（`## 2024 年度总结`）不参与序列判定。
+
+```bash
+python scripts/verify_all.py cleaned.md --raw-md raw.md --html final.html
+```
+
+> 实战来源：2026-12-18「低价引流」项目 —— 此前 `verify_all` 查 H3 密度/总数却**不查编号形态**，
+> 贪心正则回溯造成的 `2.1 1 页面点击…` 全量放行。
