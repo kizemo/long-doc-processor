@@ -14,6 +14,8 @@
     {"from": "主图点击率低", "to": "主图点击率", "context": "优化"},
     {"from": "心里", "to": "新客", "context": ""},
     {"from": "心客", "to": "新客", "context": ""},
-    {"from": "打爆", "to": "打散", "context": "同店"}
+    {"from": "打爆", "to": "打散", "context": "同店"},
+    {"from": "万象点睛", "to": "万相点睛", "context": ""},
+    {"from": "万象台", "to": "万相台", "context": ""}
   ]
 }

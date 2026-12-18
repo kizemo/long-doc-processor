@@ -76,6 +76,8 @@ BUILTIN_G_SECTION = """## G. ASR 易错词
 - 内幕 → 类目
 - GGC → GGV
 - AI助力 → AI 助力
+- 万象点睛 → 万相点睛
+- 万象台 → 万相台
 """
 
 
