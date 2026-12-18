@@ -3,12 +3,34 @@ name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
   short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
-  version: 4.32.0
+  version: 4.33.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.32
+# long-doc-processor v4.33
+
+> **v4.33 重大变更**（2026-12-18「图形表达力 · 对标 AI 录音笔 recap」沉淀）：
+> v4.32 修的是"门禁盲区"；本轮修的是**用户直接看得到的差距** —— 整篇文章的配图
+> 相比用户提供的 AI 录音笔参考**"差距很大"**。
+>
+> 1. **取证与定位**：参考样本（AI 录音笔 recap，4 页）= 58 figure / 27 inline SVG /
+>    100% 带 `data-visual-*`，版式类名 `tl-item` `ms-col` `cbar` `pace-bar` `br-card`
+>    `para-vs` 等；而 v4.32 只有 **8 族**基础图元 ⇒ 差距在**图族丰富度 + 版式密度**，
+>    **不在"有没有图"**。⇒ 不能只加数量，要加**版式**。
+> 2. **新增 8 族图元**（`scripts/render_figures.py`，共 16 族）：
+>    配速条 `.fig-pace` / 并置对比 `.fig-para` / 多栏裁定 `.fig-ms` / 比例柱 `.fig-cbars` /
+>    步骤卡 `.fig-steps` / 话术拆解 `.fig-rev` / 情境卡 `.fig-ctx` / 分支卡 `.fig-br`。
+>    全部为**卡片化 + 语义色 + 高密度**版式（一次一屏看完），CSS 落在
+>    `scripts/markdown_to_html.py` 的 `BASE_CSS`（长文与 recap 共用）。
+> 3. **自动发现扩面**：有序列表**无箭头** ⇒ 步骤卡；「标签：说明」无序列表 ⇒ 情境卡。
+>    其余 6 族**只走显式 `--spec` 契约**（自动发现容易把普通段落误判成图）。
+> 4. **新增回归测试** `tests/test_figure_families.py`（10 例：注册 / 渲染类名 + 5 属性 +
+>    图注 / 最小规模门槛 / 自动发现分流）。
+> 5. **契约文档**：`references/figure-grammar.md` 新增 §14（8 族 data 契约 + 版式类 +
+>    产出方式），§10 自动发现优先级同步更新。
+>
+> ⚠️ **判据**：图形表达力不看"图有几张"，看**每张图承载多少信息、能不能一屏读完**。
 
 > **v4.32 重大变更**（2026-12-18「实战验收 · 三处门禁盲区」沉淀）：
 > v4.31 补交互层；本轮是**真实项目跑出来**的三处缺陷 —— 都是「门禁没盖住」型，不是「功能没做」型。
@@ -772,6 +794,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/safe_replacements_2.json` | v4.x 增量(2026-09-28) | 配 post_pass_terms.py |
 | `scripts/utils.py` | v4.x 增量(2026-09-28) | 跨脚本共用 |
 | `scripts/verify_all.py` | v4.32 增量(2026-12-18,**18 条规则**,新增 `HEADING_NUMBER_FORM`) | 自跑 |
+| `scripts/render_figures.py` | v4.33 增量(2026-12-18,**16 族图元**,新增 8 族：配速条/并置对比/多栏裁定/比例柱/步骤卡/话术拆解/情境卡/分支卡) | `tests/test_figure_families.py`(10 例通过) |
 | `scripts/_crop_insert_frames.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 3) | `tests/test_crop_insert.py` |
 | `scripts/_stage1_score.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 1) | `tests/test_crop_insert.py` |
 | `scripts/_stage2_decide.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 2) | `tests/test_crop_insert.py` |
@@ -945,6 +968,12 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **折叠靠骨架指令 `<!-- fold -->`，别手搓 HTML**（v4.31 新增）：写在标题**下一行**（`###` / `##` 都行），渲染成 `details.fig-fold` + 标题进 `<summary>`（点标题即折叠）。手写 `<details>` 会让正文**绕过 Markdown 解析**（`collect_raw_block()` 是原样透传，块内 Markdown 不解析）。
 - **目录折叠后 R4 仍要能命中 TOC**（v4.31 新增）：`<details class="toc-fold">` 只做**外层**包裹，内层必须保留 `<div class="toc">` —— `check_recap.py` 的 `TOC_RE` 是 `<div class="toc">.*?</div>`，把 class 改成 details 会让 R4 静默变成「0 锚点」（不判红、但门禁形同虚设）。
 - **暗色模式别改共享 CSS**（v4.31 新增）：颜色变量层写在 `RECAP_CSS`（只在 `--recap` 时拼进 `<style>`）⇒ 长文 `_final.html` 输出**逐字节不变**。改共享 `CSS` 会连带改掉长文输出，破坏 v4.30 的「开关隔离」承诺。已知限制：暗色下 inline SVG 仍是浅色（SVG 内部填色不跟随 CSS 变量）。
+
+## v4.33 新增 Gotchas（3 条）
+
+- **图形表达力的差距不在"有没有图"，在"图族 + 版式密度"**（v4.33 新增）：用户拿参考样例一比就嫌"差距很大"，多半不是图太少，而是**每张图承载的信息量太低** —— 一张只有 3 个圆点的"流程图"扛不住一段有层次的讲解。对照口径：参考样本 4 页 / 58 figure / 27 inline SVG / 100% 带 `data-visual-*`，类名密集（`tl-item` `ms-col` `cbar` `pace-bar` `br-card` `para-vs`…）。v4.33 补 8 族**卡片化 + 语义色 + 高密度**版式（配速条 / 并置对比 / 多栏裁定 / 比例柱 / 步骤卡 / 话术拆解 / 情境卡 / 分支卡）。**判据**：每张图能不能一屏读完、能不能替掉一段说明文字。
+- **新图族默认只走显式 `--spec`，自动发现要挑"形态明确"的块**（v4.33 新增）：自动发现只能吃**形态歧义小**的源块 —— 有序列表（无箭头 ⇒ 步骤卡）、「标签：说明」无序列表（⇒ 情境卡）。像"配速条""多栏裁定""话术拆解"这类**语义强依赖上下文**的族，自动发现会把普通段落误判成图 ⇒ 一律显式契约。新增族时先想清楚：**自动发现还是契约产出**。
+- **`--spec` 图元不靠 `anchor` 字段也能落地**（v4.33 新增）：找不到 `anchor` ⇒ 自动回退到「`source` 逐字子串所在行」；两者都落不到 ⇒ 该图元**跳过并写进报告**（`SKIP_NO_ANCHOR`），**不崩溃**。同一段落里放多个图元互不吞掉（正文默认保留）。写契约时 `source` 必须是源文**逐字子串**，这是唯一的兜底定位依据。
 
 ## v4.32 新增 Gotchas（5 条）
 

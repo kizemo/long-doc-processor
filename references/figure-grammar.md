@@ -245,13 +245,18 @@
 表格 ──┬─ 存在数值列（≥60% 数值，≥3 行）──▶ 账本铭牌
       ├─ ≥3 列 且 首列全为短标签（≤8 字）──▶ 分层架构
       └─ 恰好 2 列 且 两侧各 ≥2 条 ───────▶ 对照
-有序列表（含箭头）──────────────────────▶ 流程
+有序列表 ─┬─ 每条都含箭头 ─────────────────▶ 流程
+          └─ 无箭头（≥3 条）──────────────▶ 步骤卡      ← v4.33
+无序列表 ── 每条都是「标签：说明」（≥3 条）──▶ 情境卡     ← v4.33
 段落（≥3 个时间标记）───────────────────▶ 时间线
 ```
 
 其余一律**不出图**（宁缺毋滥）。全部候选走同一道校验：
 ① 族契约必填字段齐；② `source` 是源文逐字子串；③ 数量下限（时间线 ≥3 / 对照各 ≥2 / 流程 ≥3 / 铭牌 ≥3 / 层 ≥3）。
 任一条不过 ⇒ **丢弃并写进报告**（`--report`）。
+
+其余 6 族（配速条 / 并置对比 / 多栏裁定 / 比例柱 / 话术拆解 / 分支卡）**只能由显式 `--spec` 契约产出**
+（自动发现容易把普通段落误判成图）⇒ 见 §14。
 
 ---
 
@@ -270,6 +275,10 @@ python scripts/render_figures.py cleaned.md out.md --spec tmp/figures.json
 # 门禁
 python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --recap
 ```
+
+**锚点口径（v4.33 修）**：`--spec` 的图元**不依赖 `anchor` 字段**——找不到 `anchor` 时自动回退到
+「`source` 逐字子串所在行」；两者都定位不到 ⇒ 该图元**跳过并记入报告**（`SKIP_NO_ANCHOR`），不崩溃。
+同一段落里的多个图元互不吞掉（正文默认保留）。
 
 ---
 
@@ -291,3 +300,38 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 3. `scripts/render_figures.py` / `scripts/check_visual_diversity.py`
 4. `references/qa-gates.md`「Phase 3 · 图元质量」
 5. `optimization-plan-v4.28-2026-12-15.md` §3 方案 B
+
+---
+
+## 14. v4.33 新增 8 族（版式密度）
+
+> 起因（2026-12-18）：用户对比「AI 录音笔 recap」后指出**配图表达力差距大**。
+> 取证：参考样本 4 页 / 58 figure / 27 inline SVG / 100% 带 `data-visual-*`，
+> 版式类名 `tl-item` `ms-col` `cbar` `pace-bar` `br-card` `para-vs` 等；
+> 而 v4.32 只有 8 族基础图元 ⇒ 差距在**图族丰富度 + 版式密度**，不在"有没有图"。
+
+v4.33 新增 8 族，全部为**卡片化 + 语义色 + 高密度**（一次一屏看完，不靠长说明文字）。
+
+| 族 | 版式类 | data 契约（必填） | 最小规模 | 用途 |
+|---|---|---|---|---|
+| 配速条 | `.fig-pace` | `segments[{value,label,tone}]`（+`reasons[]`） | ≥2 段 | 精力/预算/时间分配，段可带 `tone`（hot/warm） |
+| 并置对比 | `.fig-para` | `cards[{label,value,note,tone}]` | ≥2 张 | 2–3 个方案同屏对比，卡间自动插 VS |
+| 多栏裁定 | `.fig-ms` | `left/right{tag,items[],verdict{text,tone},new}` | 两侧各 ≥1 条 | 旧法 vs 新法，带结论裁定 |
+| 比例柱 | `.fig-cbars` | `bars[{label,value,level}]` | ≥2 根 | 量级对比，`level` 取 low/mid/high 三档高度 |
+| 步骤卡 | `.fig-steps` | `steps[{title,detail}]` | ≥3 步 | 编号步骤（自动发现：有序列表无箭头） |
+| 话术拆解 | `.fig-rev` | `rows[{said,truth,note}]` | ≥1 行含 said | 原话 → 真实含义 |
+| 情境卡 | `.fig-ctx` | `chips[{label,text,highlight}]` | ≥2 张 | 场景条件卡（自动发现：「标签：说明」无序列表） |
+| 分支卡 | `.fig-br` | `cards[{title,desc,tag,tone}]` | ≥2 张 | 并列选项 + 判定标签（ok/no） |
+
+**通用规则**（与 §1 一致）：5 个 `data-visual-*` 属性 + 一条图注；`source` 必须是源文**逐字子串**；
+`tone` / `level` 取值越界时按默认值降级（不报错）。
+
+**产出方式**：除「步骤卡」「情境卡」外，其余 6 族**必须走显式 `--spec` 契约**：
+
+```json
+{"id": "pace-1", "type": "配速条", "title": "预算分配", "relation": "选品/选词/出价",
+ "source": "源文逐字子串", "data": {"segments": [{"value": "40%", "label": "选品", "tone": "hot"}]}}
+```
+
+**样式落点**：`scripts/markdown_to_html.py` 的 `BASE_CSS` 段（长文与 recap 共用，
+新增类不依赖 recap 变量 ⇒ 两种主题下观感一致）。

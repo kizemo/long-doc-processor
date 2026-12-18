@@ -39,6 +39,15 @@ FIG_TYPES = [
     "关系机制",
     "叙事块",
     "交互",
+    # v4.33 新增 8 族（对标 AI 录音笔 recap 的版式密度）
+    "配速条",
+    "并置对比",
+    "多栏裁定",
+    "比例柱",
+    "步骤卡",
+    "话术拆解",
+    "情境卡",
+    "分支卡",
 ]
 
 # 各族的 data 契约必填字段
@@ -51,6 +60,14 @@ REQUIRED_DATA = {
     "关系机制": ("nodes", "edges"),
     "叙事块": ("quote",),
     "交互": ("kind",),
+    "配速条": ("segments",),
+    "并置对比": ("cards",),
+    "多栏裁定": ("left", "right"),
+    "比例柱": ("bars",),
+    "步骤卡": ("steps",),
+    "话术拆解": ("rows",),
+    "情境卡": ("chips",),
+    "分支卡": ("cards",),
 }
 
 DATA_ATTRS = (
@@ -354,6 +371,160 @@ def html_narrative(spec: dict) -> str:
     return "".join(parts)
 
 
+def html_pace(spec: dict) -> str:
+    """配速条：分段横向进度条 + 「为什么」清单。"""
+    d = spec["data"]
+    parts = ['<div class="fig-pace">']
+    for seg in d.get("segments", []):
+        tone = seg.get("tone", "")
+        cls = "fig-pace-seg" + (f" {tone}" if tone in ("hot", "warm") else "")
+        parts.append(
+            f'<div class="{cls}"><span class="sv">{esc(seg.get("value", ""))}</span>'
+            f'<span class="sl">{esc(seg.get("label", ""))}</span></div>'
+        )
+    parts.append("</div>")
+    reasons = d.get("reasons") or []
+    if reasons:
+        parts.append('<ul class="fig-pace-why">')
+        for r in reasons:
+            parts.append(f"<li>{esc(r)}</li>")
+        parts.append("</ul>")
+    return "".join(parts)
+
+
+def html_para(spec: dict) -> str:
+    """并置对比：2–3 张并列指标卡，卡间 VS 分隔。"""
+    cards = spec["data"]["cards"]
+    parts = ['<div class="fig-para">']
+    for i, c in enumerate(cards):
+        if i:
+            parts.append('<div class="fig-para-vs">VS</div>')
+        tone = c.get("tone", "")
+        cls = "fig-para-card" + (f" {tone}" if tone in ("good", "bad") else "")
+        parts.append(
+            f'<div class="{cls}"><div class="pa">{esc(c.get("label", ""))}</div>'
+            f'<div class="pb">{esc(c.get("value", ""))}</div>'
+            f'<div class="pn">{esc(c.get("note", ""))}</div></div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_ms(spec: dict) -> str:
+    """多栏裁定：左右两栏（标签 + 条目 + 裁定），中间箭头。"""
+    left = spec["data"]["left"]
+    right = spec["data"]["right"]
+    parts = ['<div class="fig-ms">']
+    for side in (left, right):
+        cls = "fig-ms-col" + (" new" if side.get("new") else "")
+        parts.append(f'<div class="{cls}">')
+        if side.get("tag"):
+            parts.append(f'<div class="fig-ms-tag">{esc(side["tag"])}</div>')
+        items = side.get("items", [])
+        if items:
+            parts.append("<ul>")
+            for it in items:
+                parts.append(f"<li>{esc(it)}</li>")
+            parts.append("</ul>")
+        verdict = side.get("verdict")
+        if verdict:
+            if isinstance(verdict, dict):
+                vtext = verdict.get("text", "")
+                vtone = verdict.get("tone", "")
+            else:
+                vtext, vtone = str(verdict), ""
+            vcls = "fig-ms-verdict" + (f" {vtone}" if vtone in ("good", "bad") else "")
+            parts.append(f'<div class="{vcls}">{esc(vtext)}</div>')
+        parts.append("</div>")
+        if side is left:
+            parts.append('<div class="fig-ms-arrow">→</div>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_cbar(spec: dict) -> str:
+    """比例柱：2–5 根竖柱（low/mid/high 三档高度）。"""
+    bars = spec["data"]["bars"]
+    parts = ['<div class="fig-cbars">']
+    for b in bars:
+        level = b.get("level", "")
+        cls = "fig-cbar" + (f" {level}" if level in ("low", "mid", "high") else "")
+        parts.append(
+            f"<div><div class=\"{cls}\"></div>"
+            f'<div class="fig-cbar-val">{esc(b.get("value", ""))}</div>'
+            f'<div class="fig-cbar-lbl">{esc(b.get("label", ""))}</div></div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_steps(spec: dict) -> str:
+    """步骤卡：编号圆点 + 标题 + 说明。"""
+    steps = spec["data"]["steps"]
+    parts = ['<ol class="fig-steps">']
+    for s in steps:
+        title = s.get("title", "")
+        detail = s.get("detail", "")
+        inner = f'<span class="st">{esc(title)}</span>' if title else ""
+        if detail:
+            inner += (f'<br><span class="sd">{esc(detail)}</span>' if inner else
+                      f'<span class="sd">{esc(detail)}</span>')
+        parts.append(f"<li>{inner}</li>")
+    parts.append("</ol>")
+    return "".join(parts)
+
+
+def html_rev(spec: dict) -> str:
+    """话术拆解：原话 → 真实含义。"""
+    rows = spec["data"]["rows"]
+    parts = ['<div class="fig-rev">']
+    for r in rows:
+        parts.append('<div class="fig-rev-row">')
+        if r.get("said"):
+            parts.append(f'<div class="fig-rev-lit">{esc(r["said"])}</div>')
+        if r.get("truth"):
+            parts.append('<div class="fig-rev-arrow">真实含义</div>')
+            parts.append(f'<div class="fig-rev-true">{esc(r["truth"])}</div>')
+        if r.get("note"):
+            parts.append(f'<div class="fig-rev-true">{esc(r["note"])}</div>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_ctx(spec: dict) -> str:
+    """情境卡：小标签卡（可高亮其一）。"""
+    chips = spec["data"]["chips"]
+    parts = ['<div class="fig-ctx">']
+    for c in chips:
+        cls = "fig-ctx-chip" + (" hi" if c.get("highlight") else "")
+        parts.append(
+            f'<div class="{cls}"><span class="cl">{esc(c.get("label", ""))}</span>'
+            f'{esc(c.get("text", ""))}</div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_br(spec: dict) -> str:
+    """分支卡：卡片 + 描述 + 判定标签（ok/no）。"""
+    cards = spec["data"]["cards"]
+    parts = ['<div class="fig-br">']
+    for c in cards:
+        parts.append('<div class="fig-br-card">')
+        if c.get("title"):
+            parts.append(f'<div class="fig-br-h">{esc(c["title"])}</div>')
+        if c.get("desc"):
+            parts.append(f'<div class="fig-br-d">{esc(c["desc"])}</div>')
+        if c.get("tag"):
+            tone = c.get("tone", "")
+            cls = "fig-br-tag" + (f" {tone}" if tone in ("ok", "no") else "")
+            parts.append(f'<span class="{cls}">{esc(c["tag"])}</span>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
 BUILDERS = {
     "时间线": svg_timeline,
     "流程": svg_flow,
@@ -362,6 +533,14 @@ BUILDERS = {
     "账本铭牌": html_ledger,
     "分层架构": html_layers,
     "叙事块": html_narrative,
+    "配速条": html_pace,
+    "并置对比": html_para,
+    "多栏裁定": html_ms,
+    "比例柱": html_cbar,
+    "步骤卡": html_steps,
+    "话术拆解": html_rev,
+    "情境卡": html_ctx,
+    "分支卡": html_br,
 }
 
 
@@ -398,6 +577,25 @@ def validate_spec(spec: dict) -> str:
             return "mechanism needs >= 2 nodes and >= 1 edge"
     if ftype == "叙事块" and not data["quote"].strip():
         return "narrative needs a quote"
+    # v4.33 新增 8 族的最小规模门槛
+    if ftype == "配速条" and len(data["segments"]) < 2:
+        return "pace needs >= 2 segments"
+    if ftype == "并置对比" and len(data["cards"]) < 2:
+        return "para needs >= 2 cards"
+    if ftype == "多栏裁定":
+        if not data["left"].get("items") or not data["right"].get("items"):
+            return "ms needs items on both sides"
+    if ftype == "比例柱" and len(data["bars"]) < 2:
+        return "cbar needs >= 2 bars"
+    if ftype == "步骤卡" and len(data["steps"]) < 3:
+        return "steps needs >= 3 steps"
+    if ftype == "话术拆解":
+        if not data["rows"] or not any(r.get("said") for r in data["rows"]):
+            return "rev needs >= 1 row with 'said'"
+    if ftype == "情境卡" and len(data["chips"]) < 2:
+        return "ctx needs >= 2 chips"
+    if ftype == "分支卡" and len(data["cards"]) < 2:
+        return "br needs >= 2 cards"
     return ""
 
 
@@ -522,24 +720,70 @@ def _detect_from_table(block: list[str], index: int) -> dict | None:
 
 
 def _detect_from_list(block: list[str], index: int) -> dict | None:
-    steps: list[str] = []
+    items: list[str] = []
     for line in block:
         m = re.match(r"^\s*\d+\.\s+(.*)$", line)
         if not m:
             return None
-        body = m.group(1).strip()
-        if not _ARROW_RE.search(body):
+        items.append(m.group(1).strip())
+    if len(items) < 3:
+        return None
+    # 全部含箭头 ⇒ 流程图（v4.28 旧行为）
+    if all(_ARROW_RE.search(it) for it in items):
+        steps: list[str] = []
+        for body in items:
+            steps.extend([p.strip() for p in _ARROW_RE.split(body) if p.strip()])
+        if len(steps) >= 3:
+            return {
+                "data-visual-type": "流程",
+                "data-visual-title": "流程",
+                "data-visual-relation": " -> ".join(steps[:5]),
+                "data-visual-source": block[0].strip(),
+                "data": {"steps": [{"label": s} for s in steps]},
+                "_anchor": index,
+            }
+    # v4.33：无箭头 ⇒ 步骤卡（标题：说明 / 标题——说明）
+    cards = []
+    for body in items:
+        title, detail = body, ""
+        m2 = re.match(r"^(.{2,24}?)\s*[：:]\s*(.+)$", body)
+        if m2:
+            title, detail = m2.group(1).strip(), m2.group(2).strip()
+        else:
+            m3 = re.match(r"^(.{2,24}?)\s*——\s*(.+)$", body)
+            if m3:
+                title, detail = m3.group(1).strip(), m3.group(2).strip()
+        cards.append({"title": title[:40], "detail": detail[:90]})
+    return {
+        "data-visual-type": "步骤卡",
+        "data-visual-title": "步骤",
+        "data-visual-relation": " / ".join(c["title"] for c in cards[:5]),
+        "data-visual-source": block[0].strip(),
+        "data": {"steps": cards},
+        "_anchor": index,
+    }
+
+
+def _detect_from_bullets(block: list[str], index: int) -> dict | None:
+    """v4.33：无序列表「标签：说明」⇒ 情境卡。"""
+    chips = []
+    for line in block:
+        m = re.match(r"^\s*[-*+]\s+(.*)$", line)
+        if not m:
             return None
-        parts = [p.strip() for p in _ARROW_RE.split(body) if p.strip()]
-        steps.extend(parts)
-    if len(steps) < 3:
+        body = m.group(1).strip()
+        m2 = re.match(r"^([^：:]{2,16})\s*[：:]\s*(.+)$", body)
+        if not m2:
+            return None
+        chips.append({"label": m2.group(1).strip(), "text": m2.group(2).strip()[:70]})
+    if len(chips) < 3:
         return None
     return {
-        "data-visual-type": "流程",
-        "data-visual-title": "流程",
-        "data-visual-relation": " -> ".join(steps[:5]),
+        "data-visual-type": "情境卡",
+        "data-visual-title": "情境",
+        "data-visual-relation": " / ".join(c["label"] for c in chips[:5]),
         "data-visual-source": block[0].strip(),
-        "data": {"steps": [{"label": s} for s in steps]},
+        "data": {"chips": chips},
         "_anchor": index,
     }
 
@@ -612,6 +856,16 @@ def detect_candidates(md: str) -> list[dict]:
                 out.append(spec)
             i = j
             continue
+        if re.match(r"^\s*[-*+]\s+", line):
+            flush_para(i)
+            j = i
+            while j < len(lines) and re.match(r"^\s*[-*+]\s+", lines[j]):
+                j += 1
+            spec = _detect_from_bullets(lines[i:j], i)
+            if spec:
+                out.append(spec)
+            i = j
+            continue
         if (
             not stripped
             or stripped.startswith("#")
@@ -629,6 +883,8 @@ def detect_candidates(md: str) -> list[dict]:
         i += 1
     flush_para(len(lines))
     out.sort(key=lambda s: s["_anchor"])
+    for spec in out:
+        spec["_auto"] = True
     return out
 
 
@@ -680,6 +936,11 @@ def _block_end(lines: list[str], start: int) -> int:
         while j < len(lines) and re.match(r"^\s*\d+\.\s+", lines[j]):
             j += 1
         return j
+    if re.match(r"^\s*[-*+]\s+", line):
+        j = start
+        while j < len(lines) and re.match(r"^\s*[-*+]\s+", lines[j]):
+            j += 1
+        return j
     j = start
     while j < len(lines):
         s = lines[j].strip()
@@ -699,26 +960,51 @@ def _block_end(lines: list[str], start: int) -> int:
 
 
 def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[dict]]:
-    """把图元块插入到源块**之后**（replace=True 则替换整个源块）。"""
+    """把图元块插入到源块**之后**（replace=True 则替换整个源块）。
+
+    两种锚定模式：
+      · 自动发现（``_auto``）⇒ 锚点 = 块首，插入在整块之后 / 替换整块。
+      · 显式 ``--spec`` ⇒ 锚点 = 源句所在行，插入在该行之后；
+        正文默认保留（仅当整行内容与源句完全一致且开了 ``--replace`` 时才移除），
+        这样同一段里的多个图元不会互相吞掉。
+    """
     lines = md.splitlines()
     report: list[dict] = []
     out: list[str] = []
     by_anchor: dict[int, list[dict]] = {}
     for spec in specs:
-        by_anchor.setdefault(spec["_anchor"], []).append(spec)
+        anchor = spec.get("_anchor")
+        if anchor is None:
+            report.append(
+                {
+                    "id": spec.get("data-visual-id", ""),
+                    "status": "SKIP_NO_ANCHOR",
+                }
+            )
+            continue
+        by_anchor.setdefault(anchor, []).append(spec)
 
     idx = 0
     while idx < len(lines):
         specs_here = by_anchor.get(idx)
         if specs_here:
-            end = _block_end(lines, idx)
-            if not replace:
-                for k in range(idx, end):
-                    out.append(lines[k])
+            if any(s.get("_auto") for s in specs_here):
+                end = _block_end(lines, idx)
+                if not replace:
+                    for k in range(idx, end):
+                        out.append(lines[k])
+                for spec in specs_here:
+                    out.append(render_figure(spec))
+                    report.append({"id": spec["data-visual-id"], "status": "OK"})
+                idx = end
+                continue
             for spec in specs_here:
+                src = str(spec.get("data-visual-source", "")).strip()
+                if not (replace and lines[idx].strip() == src):
+                    out.append(lines[idx])
                 out.append(render_figure(spec))
                 report.append({"id": spec["data-visual-id"], "status": "OK"})
-            idx = end
+            idx += 1
             continue
         out.append(lines[idx])
         idx += 1
@@ -746,6 +1032,14 @@ def load_spec_file(path: Path, md: str) -> list[dict]:
                 if line.strip().lstrip("#").strip() == str(anchor).strip():
                     spec["_anchor"] = i
                     break
+        if "_anchor" not in spec:
+            # 回退：按 source 逐字子串定位所在行；定位不到 ⇒ 标记为无锚点
+            source = spec["data-visual-source"]
+            pos = md.find(source) if source else -1
+            if pos >= 0:
+                spec["_anchor"] = md[:pos].count("\n")
+            else:
+                spec["_anchor"] = None
         specs.append(spec)
     return specs
 

@@ -1,10 +1,10 @@
 # long-doc-processor
 
-> **v4.32** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
+> **v4.33** · Claude Code Skill · 长文档(讲座/课程/录音/多份 .docx) → 净化 → 合并 → HTML 交付
 
 [![GitHub](https://img.shields.io/badge/GitHub-kizemo%2Flong--doc--processor-blue?logo=github)](https://github.com/kizemo/long-doc-processor)
-[![Version](https://img.shields.io/badge/version-v4.32-green)]()
-[![Tests](https://img.shields.io/badge/tests-399%20passed-brightgreen)]()
+[![Version](https://img.shields.io/badge/version-v4.33-green)]()
+[![Tests](https://img.shields.io/badge/tests-413%20passed-brightgreen)]()
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)]()
 [![CI](https://img.shields.io/badge/CI-passing-brightgreen?logo=github-actions)](.github/workflows/ci.yml)
@@ -107,7 +107,7 @@ python scripts/verify_html.py final.html
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                  long-doc-processor v4.32                      │
+│                  long-doc-processor v4.33                      │
 ├──────────────────────────────────────────────────────────────┤
 │                                                                │
 │  Input  →  Preflight  →  Run Pipeline  →  Verify  →  Output   │
@@ -164,7 +164,7 @@ python scripts/verify_html.py final.html
 
 ```
 long-doc-processor/
-├── SKILL.md                            # v4.32 主文档(必读,~2K 行,含 61 规约详细)
+├── SKILL.md                            # v4.33 主文档(必读,~2K 行,含 61 规约详细)
 ├── README.md                           # 本文件
 ├── .gitignore                          # 排除 .pytest_cache / 子项目等
 ├── .github/workflows/ci.yml            # 3 OS 跨平台 CI(E4 沉淀)
@@ -398,15 +398,15 @@ python scripts/run_pipeline.py input.mp4 --stem 讲义标题
 
 ---
 
-## 📊 当前状态(2026-12-18,v4.32)
+## 📊 当前状态(2026-12-18,v4.33)
 
 | 项 | 数值 |
 |---|---|
-| **版本** | v4.32(实战验收 · 三处门禁盲区,见版本历史) |
+| **版本** | v4.33(图形表达力 · 对标 AI 录音笔 recap,见版本历史) |
 | scripts | 53 个 (.py) |
 | references | 26 个 (.md + .yaml) |
-| tests | 47 个 test_*.py,**399 passed + 46 failed + 16 errors**(failed/errors 均为既有问题,非 v4.28–v4.32 引入;v4.32 新增 21 例标题编号测试零回归) |
-| SKILL.md | v4.32,~2K 行(61 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段 + 图元阶段 + recap 阶段 + 交互层 + 标题编号形态门禁) |
+| tests | 48 个 test_*.py,**413 passed + 46 failed + 16 errors**(failed/errors 均为既有问题,非 v4.28–v4.33 引入;v4.33 新增 14 例图族测试零回归) |
+| SKILL.md | v4.33,~2K 行(61 规约 + 4 阶段 + 5 阶段优化 + LLM 精炼阶段 + 图元阶段 + recap 阶段 + 交互层 + 标题编号形态门禁 + 图形表达力 16 族图元) |
 | 规约覆盖 | verify_all **18** 条 + verify_html **24** 项 |
 | 跨项目 handoff | 14 份已扫描,**13 条踩坑模式**已沉淀 |
 | CI | ✅ 3 OS matrix (ubuntu/macos/windows, Python 3.12) |
@@ -486,7 +486,7 @@ git push origin main
 
 | 文档 | 用途 |
 |---|---|
-| [SKILL.md](SKILL.md) | **v4.32 主文档**(必读,~2K 行,含 61 规约详细) |
+| [SKILL.md](SKILL.md) | **v4.33 主文档**(必读,~2K 行,含 61 规约详细) |
 | [references/规约清单.md](references/规约清单.md) | 61 条规约**单一真相源** |
 | [references/av-end-to-end-checklist.md](references/av-end-to-end-checklist.md) | 13 步端到端流程 |
 | [references/asr_corrections.yaml](references/asr_corrections.yaml) | 41 条 ASR 错词 |

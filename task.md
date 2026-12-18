@@ -312,3 +312,36 @@ qa-gates Phase 3 增补「标题编号形态」；README 版本历史与状态�
 
 **测试**：`tests/` 全量 **399 passed + 46 failed + 16 errors**（基线 378 passed，本轮 +21 = 新测试文件
 `tests/test_heading_numbering.py`；failed/errors 与基线逐条一致 ⇒ 零回归）。
+
+## 2026-12-18 里程碑 · v4.33「图形表达力 · 对标 AI 录音笔 recap」（定时任务轮 · 第 7 条）
+
+**触发**：用户第 7 条 —— 「整篇文章的配图，相比我提供的参考差距很大，希望再次研究如何优化图形化表达」。
+
+**取证与定位**
+- 参考样本（AI 录音笔 recap，4 页）：**58 figure / 27 inline SVG / 100% 带 `data-visual-*`**，
+  版式类名 `tl-item` `ms-col` `cbar` `pace-bar` `br-card` `para-vs` 等。
+- 现状：`scripts/render_figures.py` 仅 **8 族**基础图元。
+- ⇒ 差距在**图族丰富度 + 版式密度**，**不在"有没有图"**。
+
+**改动**
+1. `scripts/render_figures.py`：**8 → 16 族**。新增 配速条 / 并置对比 / 多栏裁定 / 比例柱 /
+   步骤卡 / 话术拆解 / 情境卡 / 分支卡（卡片化 + 语义色 + 高密度）。
+2. `scripts/markdown_to_html.py`：`BASE_CSS` 增 8 族版式类（长文与 recap 共用）。
+3. 自动发现扩面：有序列表（**无箭头**）⇒ 步骤卡；「标签：说明」无序列表 ⇒ 情境卡；
+   其余 6 族**只走显式 `--spec`**（避免误判普通段落）。
+4. `references/figure-grammar.md`：新增 §14（8 族 data 契约 + 版式类 + 产出方式），
+   §10 自动发现优先级同步。
+5. `SKILL.md` 4.33.0 + v4.33 重大变更 + 2 条 Gotchas + 脚本表；`README.md` 版本/状态/徽章。
+
+**测试**：`tests/` 全量 **409 passed + 46 failed + 16 errors**（v4.32 基线 399；本轮 +10 =
+`tests/test_figure_families.py`；failed/errors 与基线逐条一致 ⇒ 零回归）。
+
+### 2026-12-18 追加 · v4.33 图元锚点修复
+
+- 缺陷：`render_figures.py` 用 `--spec` 时，spec 项若没有 `anchor` 字段 ⇒ `_anchor` 未赋值 ⇒
+  `build_output` 抛 `KeyError: '_anchor'`；且**同一段落里多个图元会互相吞掉**（段落块被整块跳过）。
+- 修复：`load_spec_file` 回退到「`source` 逐字子串所在行」；两者都落不到 ⇒ 标 `SKIP_NO_ANCHOR` 并写进报告，
+  不崩溃。`build_output` 区分两种模式：自动发现 = 块级插入/替换；`--spec` = 行级插入（正文默认保留）。
+- 回归：`tests/test_figure_families.py` 新增 4 例（`TestSpecAnchoring`）。
+- 证据：源仓库全量 **413 passed + 46 failed + 16 errors**（failed/errors 与 v4.32 基线逐条一致）；
+  D-claude 子集 **45 passed**；新 8 族端到端冒烟（spec → md → html）**8 figbox / 0 转义 SVG / CSS 类齐全**。
