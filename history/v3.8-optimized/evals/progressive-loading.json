@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "description": "验证请求与 references 的映射，避免一次加载全部",
+  "cases": [
+    {
+      "query": "把 9 份 docx 转录稿合并成一份 HTML 讲义",
+      "must_read": [
+        "references/phase-0-input.md",
+        "references/phase-1-purification.md",
+        "references/phase-2-merge.md",
+        "references/phase-3-render-html.md",
+        "references/qa-gates.md"
+      ],
+      "must_not_read": [
+        "references/runtime-compatibility.md",
+        "references/maintenance.md",
+        "references/batch-processing.md",
+        "references/gotchas.md"
+      ]
+    },
+    {
+      "query": "这份 PDF 含图片，请 OCR 后整理成 HTML",
+      "must_read": [
+        "references/phase-0-input.md",
+        "references/image-pipeline.md",
+        "references/phase-1-purification.md",
+        "references/phase-3-render-html.md"
+      ],
+      "must_not_read": [
+        "references/phase-2-merge.md",
+        "references/batch-processing.md"
+      ]
+    },
+    {
+      "query": "依次处理 18 份独立 docx 课程讲义",
+      "must_read": [
+        "references/batch-processing.md",
+        "references/phase-0-input.md",
+        "references/phase-1-purification.md",
+        "references/phase-3-render-html.md"
+      ],
+      "must_not_read": [
+        "references/phase-2-merge.md",
+        "references/image-pipeline.md"
+      ]
+    },
+    {
+      "query": "Phase 8 合并后 H2 编号撞车",
+      "must_read": [
+        "references/qa-gates.md",
+        "references/gotchas.md"
+      ],
+      "must_not_read": [
+        "references/phase-0-input.md",
+        "references/phase-3-render-html.md"
+      ]
+    }
+  ]
+}

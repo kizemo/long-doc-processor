@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "description": "long-doc-processor routing eval — 验证 description 触发的正确性",
+  "positive": [
+    {
+      "query": "把 9 份 docx 课程转录整理成一份长讲义 HTML",
+      "should_load": true,
+      "reason": "匹配长文档合并 + HTML 输出"
+    },
+    {
+      "query": "整合 18 份 XMind 大纲和讲义转录稿",
+      "should_load": true,
+      "reason": "匹配 XMind 输入 + 多份文档顺序处理"
+    },
+    {
+      "query": "这份 PDF 含图片，OCR 后做成讲义 HTML",
+      "should_load": true,
+      "reason": "匹配含图片 OCR + HTML 输出"
+    },
+    {
+      "query": "把 docx 里公式和表格转成 Markdown 后合并",
+      "should_load": true,
+      "reason": "匹配 .docx 输入与净化"
+    }
+  ],
+  "negative": [
+    {
+      "query": "总结一下这份 PDF",
+      "should_load": false,
+      "reason": "普通摘要，不属于本 skill"
+    },
+    {
+      "query": "帮我修一下这段文案的几处错别字",
+      "should_load": false,
+      "reason": "单点小修，不涉及长文档流程"
+    },
+    {
+      "query": "把这段 MP3 录音转成文字",
+      "should_load": false,
+      "reason": "纯音视频转码，属于 `law` 流水线"
+    },
+    {
+      "query": "把这两张 Excel 表格合并并加公式",
+      "should_load": false,
+      "reason": "表格合并，应由 `xlsx` skill 处理"
+    }
+  ],
+  "neighbor": [
+    {
+      "query": "把 docx 转成 markdown",
+      "should_load": false,
+      "neighbor_skill": "docx",
+      "reason": "单文件读取/转换应由 docx skill 处理"
+    },
+    {
+      "query": "合并 5 份 PDF 的指定章节",
+      "should_load": false,
+      "neighbor_skill": "pdf",
+      "reason": "PDF 操作应由 pdf skill 处理"
+    },
+    {
+      "query": "把这门运营课视频转讲义 + 配图",
+      "should_load": false,
+      "neighbor_skill": "law",
+      "reason": "音视频→讲义+配图流水线"
+    },
+    {
+      "query": "把这张 PPT 转成 docx 并校对格式",
+      "should_load": false,
+      "neighbor_skill": "officecli",
+      "reason": "Office 文档操作由 officecli skill 处理"
+    }
+  ]
+}
