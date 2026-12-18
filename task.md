@@ -345,3 +345,17 @@ qa-gates Phase 3 增补「标题编号形态」；README 版本历史与状态�
 - 回归：`tests/test_figure_families.py` 新增 4 例（`TestSpecAnchoring`）。
 - 证据：源仓库全量 **413 passed + 46 failed + 16 errors**（failed/errors 与 v4.32 基线逐条一致）；
   D-claude 子集 **45 passed**；新 8 族端到端冒烟（spec → md → html）**8 figbox / 0 转义 SVG / CSS 类齐全**。
+
+### 2026-12-18 追加 · 术语纠正入表（万象点睛 / 万象台）
+
+- 用户诉求：专业术语误写 —— **万象点睛 → 万相点睛、万象台 → 万相台**，纠正文章 + 加入技能术语表。
+- 产物侧：`tmp\_fix_terms_v433.py` 批量替换 `G:\study\阿伟低价引流\` 的 tmp/*.md|json|html 与 output/*，
+  **27 个文件**改动（不动 `tmp/_superseded/`）；门禁复跑全绿（visual_diversity / check_recap / verify_all / anchors）。
+- 技能侧**三处同源落点**各 +2 条：
+  `references/asr_corrections.yaml`（45→47）、`scripts/safe_replacements_2.json`（5→7）、
+  `scripts/glossary_expand.py` 的 `BUILTIN_G_SECTION`（34 条）。
+- 口径纠偏：`SKILL.md:702` 说的 `SAFE_REPLACEMENTS` 字典**不存在**，`references/电商术语表.md` **从未入库**。
+- 同步：`C:\Temp\sync_terms.py` ⇒ 四部署点 3 文件 × 6/6 规则校验全部一致。
+- 证据：源仓库全量 **413 passed + 46 failed + 16 errors**（零回归）；commit `52d3f9f` 已 push；
+  D clone `c295868` 已 push。
+- 遗留：同族「万象点金/点进/点击/顶级」未擅自改，待用户裁决。
