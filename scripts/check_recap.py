@@ -16,7 +16,10 @@ Usage:
 R1. 零位图       —— 全文不得出现 <img>（recap 坚持矢量/HTML 组件，零位图）；
 R2. 图元多样性   —— ≥1 个图元，且单一 data-visual-type 占比不得 > 60%；
 R3. 溯源有效性   —— 每个图元带齐 5 个 data-visual-* 属性 + 图注，
-                     且 data-visual-source 必须是**原始长文**的逐字子串；
+                     且 data-visual-source 必须是**原始长文**的逐字子串
+                     （v5.1 P9：**整串优先**；整串不中才按 " / " 拆段，
+                      每段各自须是原文逐字子串 ⇒ 任一段不中即判红；
+                      语义仍是「逐字有据」，**不放宽为「非空即过」**）；
 R4. 目录锚点     —— 目录里每个 href 都有对应 id，且全文 id 不重复；
 R5. 单文件自包含 —— 不得引用任何外部资源，不得含 <script>；
 R6. 骨架完整     —— kicker / 唯一 H1 / lede / PART / module 五者齐备；
@@ -55,6 +58,7 @@ from check_visual_diversity import (  # noqa: E402
     REQUIRED_ATTRS,
     audit_figures,
     collect_figures,
+    source_trace_ok,
 )
 
 ID_RE = re.compile(r'\bid="([^"]+)"', re.I)
@@ -110,11 +114,14 @@ def figure_fidelity_errors(text: str, origin: str) -> list[str]:
     out: list[str] = []
     for p in audit_figures(text, origin):
         rules = sorted({r for r in p["rules"] if r in FIDELITY_RULES})
-        if rules:
-            out.append(
-                f"figure#{p['index']} (type={p['type']}) {'/'.join(rules)}: "
-                + "; ".join(p["reasons"])
-            )
+        if not rules:
+            continue
+        # 只列保真规则自己的原因（V13–V17 等契约类问题由图元门禁自查，不混进 R10）
+        detail = p.get("rule_reasons") or {}
+        reasons = "；".join(r for rule in rules for r in detail.get(rule, []))
+        out.append(
+            f"figure#{p['index']} (type={p['type']}) {'/'.join(rules)}: " + reasons
+        )
     return out
 
 
@@ -355,7 +362,9 @@ def main(argv: list[str]) -> int:
         bad = []
         for i, f in enumerate(figs):
             s = f["attrs"].get("data-visual-source", "")
-            if not s or s not in origin:
+            # R3 与 V2 / V17 同口径：整串逐字优先；整串不中才按 " / " 拆段逐段逐字
+            ok, _ = source_trace_ok(s, origin)
+            if not ok:
                 bad.append(f"figure#{i + 1} source not verbatim in origin")
         if bad:
             issues.append(f"R3: source traceability ({len(bad)}/{len(figs)} failed): " + "; ".join(bad[:5]))

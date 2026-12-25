@@ -1,0 +1,774 @@
+[
+ {
+  "idx": 1,
+  "id": "recap-1-叙事块",
+  "title": "自动化三种路径",
+  "type": "叙事块",
+  "relation": "说明自动化的实现方式",
+  "source": "三种方式中，掌握 AI 页面操作点击后，可以在未来进一步实现官方接口数据对接和 RPA 自动化机器人操作。",
+  "source_verbatim": true,
+  "caption": "三种路径及当前应用状态",
+  "caption_len": 11,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-narrative",
+    "text": "三种方式中，掌握 AI 页面操作点击后，可以在未来进一步实现官方接口数据对接和 RPA 自动化机器人操作。 — 讲师 三种方式的应用状态"
+   },
+   {
+    "tag": "div",
+    "cls": "qt",
+    "text": "三种方式中，掌握 AI 页面操作点击后，可以在未来进一步实现官方接口数据对接和 RPA 自动化机器人操作。"
+   },
+   {
+    "tag": "div",
+    "cls": "at",
+    "text": "— 讲师"
+   },
+   {
+    "tag": "div",
+    "cls": "pt",
+    "text": "三种方式的应用状态"
+   }
+  ],
+  "label_count": 4,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 2,
+  "id": "recap-2-配速条",
+  "title": "页面点击自动化",
+  "type": "配速条",
+  "relation": "按预设流程执行页面操作",
+  "source": "本节建立在 AI 页面操作点击能力之上，共有四种实现路径，重点讲解以推广自动化为主的页面点击方案。",
+  "source_verbatim": true,
+  "caption": "覆盖推广、上下架、充值与调价等场景",
+  "caption_len": 17,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-pace",
+    "text": "推广与水印打标 推广打标 开计划与自动上下架 计划上下架 后台充值与调价 充值调价"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-pace-seg hot",
+    "text": "推广与水印打标 推广打标"
+   },
+   {
+    "tag": "span",
+    "cls": "sv",
+    "text": "推广与水印打标"
+   },
+   {
+    "tag": "span",
+    "cls": "sl",
+    "text": "推广打标"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-pace-seg hot",
+    "text": "开计划与自动上下架 计划上下架"
+   },
+   {
+    "tag": "span",
+    "cls": "sv",
+    "text": "开计划与自动上下架"
+   },
+   {
+    "tag": "span",
+    "cls": "sl",
+    "text": "计划上下架"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-pace-seg warm",
+    "text": "后台充值与调价 充值调价"
+   },
+   {
+    "tag": "span",
+    "cls": "sv",
+    "text": "后台充值与调价"
+   },
+   {
+    "tag": "span",
+    "cls": "sl",
+    "text": "充值调价"
+   },
+   {
+    "tag": "ul",
+    "cls": "fig-pace-why",
+    "text": "浏览器按预设链路与流程执行操作"
+   }
+  ],
+  "label_count": 11,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 3,
+  "id": "recap-3-并置对比",
+  "title": "店铺登录与隔离",
+  "type": "并置对比",
+  "relation": "多店并行运营对比",
+  "source": "由于每个视图都是独立运行环境，未来可通过一个聊天框同时控制 100 个或 50 个视图。",
+  "source_verbatim": true,
+  "caption": "分视图分IP实现店铺隔离",
+  "caption_len": 12,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-para",
+    "text": "普通浏览器 单店登录 依赖多电脑配置 VS 电商浏览器 多店并行 支持视图与IP隔离"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-para-card bad",
+    "text": "普通浏览器 单店登录 依赖多电脑配置"
+   },
+   {
+    "tag": "div",
+    "cls": "pa",
+    "text": "普通浏览器"
+   },
+   {
+    "tag": "div",
+    "cls": "pb",
+    "text": "单店登录"
+   },
+   {
+    "tag": "div",
+    "cls": "pn",
+    "text": "依赖多电脑配置"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-para-vs",
+    "text": "VS"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-para-card good",
+    "text": "电商浏览器 多店并行 支持视图与IP隔离"
+   },
+   {
+    "tag": "div",
+    "cls": "pa",
+    "text": "电商浏览器"
+   },
+   {
+    "tag": "div",
+    "cls": "pb",
+    "text": "多店并行"
+   },
+   {
+    "tag": "div",
+    "cls": "pn",
+    "text": "支持视图与IP隔离"
+   }
+  ],
+  "label_count": 10,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 4,
+  "id": "recap-4-多栏裁定",
+  "title": "AI接管浏览器",
+  "type": "多栏裁定",
+  "relation": "对话式操作取代手工点击",
+  "source": "这表示右侧页面已被 AI 接管，右侧区域中的所有操作和指令均由 AI 执行。",
+  "source_verbatim": true,
+  "caption": "登录交还后，右侧操作由AI执行",
+  "caption_len": 15,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-ms",
+    "text": "旧方式 手动查找并点击按钮 处理页面登录与开关状态 效率低 → 新方式 通过对话下达操作指令 AI自动打开页面并执行 效率高"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-col",
+    "text": "旧方式 手动查找并点击按钮 处理页面登录与开关状态 效率低"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-tag",
+    "text": "旧方式"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-verdict bad",
+    "text": "效率低"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-arrow",
+    "text": "→"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-col new",
+    "text": "新方式 通过对话下达操作指令 AI自动打开页面并执行 效率高"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-tag",
+    "text": "新方式"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ms-verdict good",
+    "text": "效率高"
+   }
+  ],
+  "label_count": 8,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 5,
+  "id": "recap-5-比例柱",
+  "title": "首次搭建耗时",
+  "type": "比例柱",
+  "relation": "页面引导提升操作效率",
+  "source": "通常应先通过页面引导 AI 点击，也就是明确告知 AI 每个动作的具体步骤。",
+  "source_verbatim": true,
+  "caption": "店铺已登录可直接后台执行",
+  "caption_len": 12,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-cbars",
+    "text": "4 首次搭建 已登录 直接执行"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-cbar-val",
+    "text": "4"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-cbar-lbl",
+    "text": "首次搭建"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-cbar-val",
+    "text": "已登录"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-cbar-lbl",
+    "text": "直接执行"
+   }
+  ],
+  "label_count": 5,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 6,
+  "id": "recap-6-步骤卡",
+  "title": "AI自主上架步骤卡",
+  "type": "步骤卡",
+  "relation": "展示AI执行商品上架流程",
+  "source": "将搭建计划的流程实现为技能后，QIWork 中就会拥有一个专属于用户的技能。",
+  "source_verbatim": true,
+  "caption": "先完成单一动作，再沉淀为可复用技能",
+  "caption_len": 17,
+  "labels": [
+   {
+    "tag": "ol",
+    "cls": "fig-steps",
+    "text": "页面引导点击 这个动作可以涉及推广、运营、上架 实现一个具体动作 第一步通过页面引导点击 生成技能 每一个功能都可以做成独立技能"
+   },
+   {
+    "tag": "span",
+    "cls": "st",
+    "text": "页面引导点击"
+   },
+   {
+    "tag": "span",
+    "cls": "sd",
+    "text": "这个动作可以涉及推广、运营、上架"
+   },
+   {
+    "tag": "span",
+    "cls": "st",
+    "text": "实现一个具体动作"
+   },
+   {
+    "tag": "span",
+    "cls": "sd",
+    "text": "第一步通过页面引导点击"
+   },
+   {
+    "tag": "span",
+    "cls": "st",
+    "text": "生成技能"
+   },
+   {
+    "tag": "span",
+    "cls": "sd",
+    "text": "每一个功能都可以做成独立技能"
+   }
+  ],
+  "label_count": 7,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 7,
+  "id": "recap-7-话术拆解",
+  "title": "技能封装与复用",
+  "type": "话术拆解",
+  "relation": "封装流程以实现重复调用",
+  "source": "其中，重点是第一步：引导 AI 完整完成目标动作。",
+  "source_verbatim": true,
+  "caption": "沉淀可复用功能并便于选择",
+  "caption_len": 12,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-rev-row",
+    "text": "技能的本质是把过去的流程化操作封装成可重复调用的功能 真实含义 把流程变成可复用功能 沉淀历史操作"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-lit",
+    "text": "技能的本质是把过去的流程化操作封装成可重复调用的功能"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-arrow",
+    "text": "真实含义"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "把流程变成可复用功能"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "沉淀历史操作"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-row",
+    "text": "技能名称应使用便于识别和搜索的中文，例如“新品测试技能”“爆款放量技能”“竞品分析技能”等 真实含义 名称要便于识别搜索 使用中文命名"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-lit",
+    "text": "技能名称应使用便于识别和搜索的中文，例如“新品测试技能”“爆款放量技能”“竞品分析技能”等"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "名称要便于识别搜索"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "使用中文命名"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-row",
+    "text": "让 AI **完整执行一次**目标操作，再让 AI 梳理执行流程，最后生成技能 真实含义 先执行再归纳后封装 完整执行是前提"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-lit",
+    "text": "让 AI **完整执行一次**目标操作，再让 AI 梳理执行流程，最后生成技能"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "先执行再归纳后封装"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "完整执行是前提"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-row",
+    "text": "RPA 按固定步骤执行，提示词适合灵活任务，技能适合沉淀并重复调用的流程 真实含义 按任务特性选择方式 三者各有适用场景"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-lit",
+    "text": "RPA 按固定步骤执行，提示词适合灵活任务，技能适合沉淀并重复调用的流程"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "按任务特性选择方式"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-rev-true",
+    "text": "三者各有适用场景"
+   }
+  ],
+  "label_count": 17,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 8,
+  "id": "recap-8-情境卡",
+  "title": "地毯低价引流配置",
+  "type": "情境卡",
+  "relation": "展示AI批量搭建低价引流计划",
+  "source": "AI 最适合承担“有价值但工作量大”的任务。",
+  "source_verbatim": true,
+  "caption": "低效计划可停用并调整预算",
+  "caption_len": 12,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-ctx",
+    "text": "商品 22 个 ROI起始值 8 单次计划 10 条 递增 每次 0.2"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ctx-chip hi",
+    "text": "商品 22 个"
+   },
+   {
+    "tag": "span",
+    "cls": "cl",
+    "text": "商品"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ctx-chip",
+    "text": "ROI起始值 8"
+   },
+   {
+    "tag": "span",
+    "cls": "cl",
+    "text": "ROI起始值"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ctx-chip",
+    "text": "单次计划 10 条"
+   },
+   {
+    "tag": "span",
+    "cls": "cl",
+    "text": "单次计划"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-ctx-chip",
+    "text": "递增 每次 0.2"
+   },
+   {
+    "tag": "span",
+    "cls": "cl",
+    "text": "递增"
+   }
+  ],
+  "label_count": 9,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 9,
+  "id": "recap-9-分支卡",
+  "title": "低价引流两种玩法",
+  "type": "分支卡",
+  "relation": "区分两种低价引流方式",
+  "source": "总体而言，单趋势玩法通过趋势主题缩小并精准匹配流量池，在控制消耗的同时筛选更具增长潜力的流量。",
+  "source_verbatim": true,
+  "caption": "词包扩池，单趋势精准匹配",
+  "caption_len": 12,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-br",
+    "text": "词包 流量智选＋万相点睛 主线 单趋势 趋势主题匹配流量 备选"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-br-card",
+    "text": "词包 流量智选＋万相点睛 主线"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-br-h",
+    "text": "词包"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-br-d",
+    "text": "流量智选＋万相点睛"
+   },
+   {
+    "tag": "span",
+    "cls": "fig-br-tag ok",
+    "text": "主线"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-br-card",
+    "text": "单趋势 趋势主题匹配流量 备选"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-br-h",
+    "text": "单趋势"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-br-d",
+    "text": "趋势主题匹配流量"
+   },
+   {
+    "tag": "span",
+    "cls": "fig-br-tag ok",
+    "text": "备选"
+   }
+  ],
+  "label_count": 9,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 10,
+  "id": "recap-10-流程",
+  "title": "店铺产品类型流程",
+  "type": "流程",
+  "relation": "按产品丰富度选择趋势玩法",
+  "source": "系统会动态调整流量池，自动更新并选择市场中的新方向和新效果方向，择优保留效果好的方向。",
+  "source_verbatim": true,
+  "caption": "趋势动态汰换，主推品慎用",
+  "caption_len": 12,
+  "labels": [],
+  "label_count": 0,
+  "svg": 1,
+  "has_insight": false
+ },
+ {
+  "idx": 11,
+  "id": "recap-11-对照",
+  "title": "低价计划搭建与消耗",
+  "type": "对照",
+  "relation": "说明搭建策略与消耗边界",
+  "source": "低价引流并不是快速消耗预算的计划方式，具体方式需要自行测试，但必须控制每个计划的消耗，最好保持在5至10元以内。",
+  "source_verbatim": true,
+  "caption": "商品丰富分品类引流，固定流量也会因出价变化而重新匹配",
+  "caption_len": 26,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "流量池要大"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "如果店铺商品丰富，可以用不同品类做低价引流；如果店铺商品不丰富，就用同一个商品做低价引流"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "可以每次增加0.2，0.2只是示例，也可以增加0.1或0.3"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "单计划日耗5至10元"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "超过15至20元即停"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "控ROI和控点击出价都提高后"
+   }
+  ],
+  "label_count": 6,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 12,
+  "id": "recap-12-账本铭牌",
+  "title": "地毯地垫推广筛选",
+  "type": "账本铭牌",
+  "relation": "展示全站投放与候选规模",
+  "source": "排除后，剩余 22 个地毯、88 个地垫。",
+  "source_verbatim": true,
+  "caption": "筛出未投放且近7天非销量前十",
+  "caption_len": 14,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-ledger",
+    "text": "33 地毯 店铺中共有 95 地垫 店铺中共有 13 全站已投放 8 个是地毯、5 个是地垫 22/88 剩余 22 个地毯、88 个地垫"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-plaque",
+    "text": "33 地毯 店铺中共有"
+   },
+   {
+    "tag": "div",
+    "cls": "v",
+    "text": "33"
+   },
+   {
+    "tag": "div",
+    "cls": "l",
+    "text": "地毯"
+   },
+   {
+    "tag": "div",
+    "cls": "n",
+    "text": "店铺中共有"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-plaque",
+    "text": "95 地垫 店铺中共有"
+   },
+   {
+    "tag": "div",
+    "cls": "v",
+    "text": "95"
+   },
+   {
+    "tag": "div",
+    "cls": "l",
+    "text": "地垫"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-plaque",
+    "text": "13 全站已投放 8 个是地毯、5 个是地垫"
+   },
+   {
+    "tag": "div",
+    "cls": "v",
+    "text": "13"
+   },
+   {
+    "tag": "div",
+    "cls": "l",
+    "text": "全站已投放"
+   },
+   {
+    "tag": "div",
+    "cls": "n",
+    "text": "8 个是地毯、5 个是地垫"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-plaque",
+    "text": "22/88 剩余 22 个地毯、88 个地垫"
+   },
+   {
+    "tag": "div",
+    "cls": "v",
+    "text": "22/88"
+   },
+   {
+    "tag": "div",
+    "cls": "l",
+    "text": "剩余"
+   },
+   {
+    "tag": "div",
+    "cls": "n",
+    "text": "22 个地毯、88 个地垫"
+   }
+  ],
+  "label_count": 16,
+  "svg": 0,
+  "has_insight": false
+ },
+ {
+  "idx": 13,
+  "id": "recap-13-分层架构",
+  "title": "店铺运营推进分层",
+  "type": "分层架构",
+  "relation": "说明店铺运营推进流程",
+  "source": "所以整体顺序是：定位环节 → 选定方法 → 设置指标 → 执行 → 复盘。",
+  "source_verbatim": true,
+  "caption": "先定位方法与指标，再执行复盘",
+  "caption_len": 14,
+  "labels": [
+   {
+    "tag": "div",
+    "cls": "fig-layer",
+    "text": "自动化工具与实现路径 定位环节 · 选定方法 · 设置指标 · 执行 · 复盘"
+   },
+   {
+    "tag": "div",
+    "cls": "nm",
+    "text": "自动化工具与实现路径"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "定位环节 · 选定方法 · 设置指标 · 执行 · 复盘"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-layer",
+    "text": "多模型接入与店铺绑定 登录店铺 · 新建店铺视图 · 用自然语言指令驱动AI执行页面点击 · 单电脑最多隔离运营100家店铺"
+   },
+   {
+    "tag": "div",
+    "cls": "nm",
+    "text": "多模型接入与店铺绑定"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "登录店铺 · 新建店铺视图 · 用自然语言指令驱动AI执行页面点击 · 单电脑最多隔离运营100家店铺"
+   },
+   {
+    "tag": "div",
+    "cls": "nm",
+    "text": "低价引流计划的搭建原则与消耗控制"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "用多视图与独立IP隔离店铺 · 配置ROI梯度、预算、人群后批量创建计划 · 搭建同类型满单元计划并设置ROI · 投产比由3提升至6，加购成本由33降至16"
+   },
+   {
+    "tag": "div",
+    "cls": "fig-layer",
+    "text": "技能封装与自动化 先引导AI完整执行一次操作 · 再沉淀为技能或RPA脚本 · 技能安装后可直接调用 · 按产品丰富度选择多趋势或单趋势"
+   },
+   {
+    "tag": "div",
+    "cls": "nm",
+    "text": "技能封装与自动化"
+   },
+   {
+    "tag": "div",
+    "cls": "it",
+    "text": "先引导AI完整执行一次操作 · 再沉淀为技能或RPA脚本 · 技能安装后可直接调用 · 按产品丰富度选择多趋势或单趋势"
+   }
+  ],
+  "label_count": 11,
+  "svg": 0,
+  "has_insight": false
+ }
+]

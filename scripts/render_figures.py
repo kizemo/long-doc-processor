@@ -105,6 +105,137 @@ DATA_ATTRS = (
     "data-visual-source",
 )
 
+# ---------------------------------------------------------------------------
+# 契约 v2（P9 图示表达力 v5.1 · W1 生成侧）
+# ---------------------------------------------------------------------------
+#
+# shape 字段格式固定为「族名｜形态说明」（全角竖线）：
+#   data-visual-type   = shape 全文（族名｜形态说明）
+#   data-visual-design = ｜尾串（形态说明）
+# 没有 shape 的老图元：type 保持族名、design 为空串（输出与改动前逐字一致）。
+
+SHAPE_SEP = "｜"
+
+# 形态变体表：族 → ((关键词…, 变体名), …)，按顺序匹配形态说明文本。
+# 命中即用该变体（专属变体优先于通用变体层）。
+SHAPE_VARIANTS: dict[str, tuple[tuple[tuple[str, ...], str], ...]] = {
+    "时间线": (
+        (("刻度", "比例尺"), "scale"),
+        (("里程碑",), "milestone"),
+        (("阶段", "分期"), "stage"),
+    ),
+    "对照": (
+        (("双卡",), "dualcard"),
+        (("两栏", "双栏"), "twocol"),
+        (("逐条", "成对"), "group"),
+    ),
+    "并置对比": (
+        (("两栏", "双栏"), "twocol"),
+        (("卡阵", "矩阵"), "group"),
+    ),
+    "多栏裁定": (
+        (("两栏", "双栏"), "twocol"),
+    ),
+    "比例柱": (
+        (("横条", "条形"), "bar"),
+        (("卡",), "card"),
+    ),
+    "实比柱": (
+        (("横条", "条形"), "bar"),
+        (("卡",), "card"),
+    ),
+    "流程": (
+        (("编号", "序号"), "numbered"),
+    ),
+    "步骤卡": (
+        (("编号", "序号"), "numbered"),
+    ),
+    "账本铭牌": (
+        (("条款",), "clause"),
+        (("政策",), "policy"),
+        (("数值", "数字"), "numeric"),
+    ),
+    "关系机制": (
+        (("汇", "汇聚"), "conf"),
+        (("环", "闭环"), "loop"),
+    ),
+    "辐射拓扑": (
+        (("卡",), "card"),
+    ),
+}
+
+# 通用变体层：任意族命中即生效（专属变体优先）——
+# 保证「给了 shape 就有可观察的版式差异」，不得静默忽略 shape。
+GENERIC_SHAPE_MODS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("竖排", "纵向", "垂直"), "vertical"),
+    (("横向", "水平"), "horizontal"),
+    (("分组", "归组", "成组"), "group"),
+    (("强调", "高亮", "重点"), "emphasis"),
+    (("并列", "并排", "并行"), "parallel"),
+    (("递进", "阶梯", "渐进"), "ladder"),
+    (("镜像", "对置", "对称"), "mirror"),
+)
+
+# 新契约图元的 SVG 硬编码色 → token（V16：figure 块内不得留硬编码色值）。
+# 老图元不走这张表（逐字保留原值 ⇒ 老输出零变化）。
+_PAINT_TOKENS = {
+    "#ffffff": "var(--ldp-on-accent)",
+    "#1a4480": "var(--ldp-accent)",
+    "#003070": "var(--ldp-accent-strong)",
+    "#eef4fb": "var(--ldp-tint-a)",
+    "#f4f8fd": "var(--ldp-tint-b)",
+    "#9fb6d0": "var(--ldp-line-strong)",
+    "#7f9dc4": "var(--ldp-node-line)",
+    "#c3d0e0": "var(--ldp-axis)",
+    "#b8860b": "var(--ldp-steel)",
+    "#5a6b7f": "var(--ldp-muted)",
+    "#6b7c90": "var(--ldp-muted-soft)",
+    "#333333": "var(--ldp-ink)",
+    "#333": "var(--ldp-ink)",
+}
+
+# 主题预设名（token 层取值的差异只落在这几套预设里）
+THEME_NAMES = ("default", "industrial", "aviation", "warm")
+
+
+def split_shape(type_text: str) -> tuple[str, str]:
+    """把「族名｜形态说明」拆成 (族名, 形态说明)；没有 ｜ 时形态为空串。"""
+    text = str(type_text or "").strip()
+    if SHAPE_SEP in text:
+        fam, _, design = text.partition(SHAPE_SEP)
+        return fam.strip(), design.strip()
+    return text, ""
+
+
+def is_v2_spec(spec: dict) -> bool:
+    """新契约图元 = type 带形态说明（等价于 data-visual-design 非空）。"""
+    return bool(split_shape(spec.get("data-visual-type", ""))[1])
+
+
+def resolve_variant(family: str, design: str) -> str:
+    """形态说明 → 变体名。
+
+    专属变体优先，其次通用变体层；都没命中 ⇒ ``custom``（仍产出可观察差异）。
+    """
+    text = str(design or "").strip()
+    if not text:
+        return ""
+    for keys, name in SHAPE_VARIANTS.get(family, ()):
+        if any(k in text for k in keys):
+            return name
+    for keys, name in GENERIC_SHAPE_MODS:
+        if any(k in text for k in keys):
+            return name
+    return "custom"
+
+
+def _tokenize_paint(html: str) -> str:
+    """把 SVG 里的硬编码色值换成 token（只对新契约图元调用）。"""
+    for legacy, token in _PAINT_TOKENS.items():
+        html = html.replace(f'"{legacy}"', f'"{token}"')
+    return html
+
+
 # 数值型单元格（用于账本铭牌识别）
 _NUM_RE = re.compile(
     r"^[¥￥$]?\s*-?[\d,]+(?:\.\d+)?\s*(?:%|％|万|亿|元|人|家|天|个月|年|月|倍|次|台|件|家|元)?$"
@@ -1141,14 +1272,313 @@ BUILDERS = {
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# 形态变体 builder（shape → 版式变体）
+#
+# 约定：变体只改**版式**（几何 / 节点顺序 / 强调方式），不改任何可见标签内容
+#       —— 标签仍逐字取自 spec.data，不新增、不改写。
+# ---------------------------------------------------------------------------
+
+
+def svg_timeline_scale(spec: dict) -> str:
+    """时间线·刻度尺变体：等距刻度 + 下方标签（无节点圆点）。"""
+    nodes = spec["data"]["nodes"]
+    n = len(nodes)
+    width = 900
+    pad = 80
+    axis_y = 70
+    span = (width - 2 * pad) / max(1, n - 1)
+    label_lines = max((len(_wrap(nd.get("label", ""), 12)) for nd in nodes), default=1)
+    height = axis_y + 40 + label_lines * 22 + 18
+
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "时间线"))]
+    out.append(
+        f'<line x1="{pad - 40}" y1="{axis_y}" x2="{width - pad + 40}" y2="{axis_y}" '
+        f'stroke="#c3d0e0" stroke-width="2"/>'
+    )
+    for i, node in enumerate(nodes):
+        x = pad + i * span
+        out.append(
+            f'<line x1="{x:.1f}" y1="{axis_y - 12}" x2="{x:.1f}" y2="{axis_y + 12}" '
+            f'stroke="#9fb6d0" stroke-width="2"/>'
+        )
+        out.append(
+            f'<text x="{x:.1f}" y="{axis_y + 32}" text-anchor="middle" '
+            f'font-size="14" font-weight="600" fill="#5a6b7f">{esc(node.get("time", ""))}</text>'
+        )
+        for j, ln in enumerate(_wrap(node.get("label", ""), 12)):
+            out.append(
+                f'<text x="{x:.1f}" y="{axis_y + 56 + j * 22}" text-anchor="middle" '
+                f'font-size="15" fill="#333">{esc(ln)}</text>'
+            )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def svg_timeline_milestone(spec: dict) -> str:
+    """时间线·里程碑变体：竖杆 + 菱形旗标（时间在轴下方）。"""
+    nodes = spec["data"]["nodes"]
+    n = len(nodes)
+    width = 900
+    pad = 90
+    axis_y = 150
+    span = (width - 2 * pad) / max(1, n - 1)
+    label_lines = max((len(_wrap(nd.get("label", ""), 10)) for nd in nodes), default=1)
+    height = axis_y + 42 + label_lines * 22 + 18
+
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "时间线"))]
+    out.append(
+        f'<line x1="{pad - 50}" y1="{axis_y}" x2="{width - pad + 50}" y2="{axis_y}" '
+        f'stroke="#c3d0e0" stroke-width="2"/>'
+    )
+    for i, node in enumerate(nodes):
+        x = pad + i * span
+        out.append(
+            f'<line x1="{x:.1f}" y1="{axis_y - 54}" x2="{x:.1f}" y2="{axis_y}" '
+            f'stroke="#7f9dc4" stroke-width="2"/>'
+        )
+        out.append(
+            f'<polygon points="{x:.1f},{axis_y - 64} {x + 11:.1f},{axis_y - 51} '
+            f'{x:.1f},{axis_y - 38} {x - 11:.1f},{axis_y - 51}" fill="#1a4480"/>'
+        )
+        out.append(
+            f'<text x="{x:.1f}" y="{axis_y + 30}" text-anchor="middle" '
+            f'font-size="16" font-weight="700" fill="#003070">{esc(node.get("time", ""))}</text>'
+        )
+        for j, ln in enumerate(_wrap(node.get("label", ""), 10)):
+            out.append(
+                f'<text x="{x:.1f}" y="{axis_y + 54 + j * 22}" text-anchor="middle" '
+                f'font-size="14" fill="#333">{esc(ln)}</text>'
+            )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def svg_timeline_stage(spec: dict) -> str:
+    """时间线·阶段变体：分段色带（阶段块高度递增，取代节点圆点）。"""
+    nodes = spec["data"]["nodes"]
+    n = len(nodes)
+    width = 900
+    pad = 70
+    base_y = 190
+    span = (width - 2 * pad) / max(1, n)
+    label_lines = max((len(_wrap(nd.get("label", ""), 10)) for nd in nodes), default=1)
+    height = base_y + 36 + label_lines * 22 + 18
+
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "时间线"))]
+    for i, node in enumerate(nodes):
+        x = pad + i * span
+        w = span * 0.72
+        h = 26 + i * 22
+        out.append(
+            f'<rect x="{x:.1f}" y="{base_y - h:.1f}" width="{w:.1f}" height="{h:.1f}" rx="6" '
+            f'fill="#eef4fb" stroke="#1a4480" stroke-width="1.6"/>'
+        )
+        out.append(
+            f'<text x="{x + w / 2:.1f}" y="{base_y - h / 2:.1f}" text-anchor="middle" '
+            f'font-size="13" font-weight="600" fill="#003070">{esc(node.get("time", ""))}</text>'
+        )
+        for j, ln in enumerate(_wrap(node.get("label", ""), 10)):
+            out.append(
+                f'<text x="{x + w / 2:.1f}" y="{base_y + 28 + j * 22}" text-anchor="middle" '
+                f'font-size="14" fill="#333">{esc(ln)}</text>'
+            )
+    out.append(
+        f'<line x1="{pad - 30}" y1="{base_y}" x2="{width - pad + 30}" y2="{base_y}" '
+        f'stroke="#c3d0e0" stroke-width="2"/>'
+    )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def html_compare_twocol(spec: dict) -> str:
+    """对照·两栏变体：两列有序清单（列式排布，取代默认的条目块）。"""
+    left = spec["data"]["left"]
+    right = spec["data"]["right"]
+    parts = ['<div class="fig-two fig-cmp-col">']
+    for side in (left, right):
+        parts.append("<div>")
+        if side.get("title"):
+            parts.append(f'<h4 class="fig-cmp-h">{esc(side["title"])}</h4>')
+        items = side.get("items", [])
+        if items:
+            parts.append("<ol>")
+            for it in items:
+                parts.append(f"<li>{esc(it)}</li>")
+            parts.append("</ol>")
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_compare_groups(spec: dict) -> str:
+    """对照·逐条变体：左右逐条并排成对（行式排布）。"""
+    left = spec["data"]["left"]
+    right = spec["data"]["right"]
+    li = list(left.get("items", []))
+    ri = list(right.get("items", []))
+    rows = max(len(li), len(ri))
+    parts = ['<div class="fig-cmp-groups">']
+    if left.get("title") or right.get("title"):
+        parts.append(
+            f'<div class="fig-cmp-head"><span>{esc(left.get("title", ""))}</span>'
+            f'<span>{esc(right.get("title", ""))}</span></div>'
+        )
+    for i in range(rows):
+        l = li[i] if i < len(li) else ""
+        r = ri[i] if i < len(ri) else ""
+        parts.append(
+            f'<div class="fig-cmp-row"><span class="l">{esc(l)}</span>'
+            f'<span class="r">{esc(r)}</span></div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_cbar_bar(spec: dict) -> str:
+    """比例柱 / 实比柱·横条变体：横向条（宽度按数值比例）。"""
+    bars = spec["data"]["bars"]
+    levels = {"low": 33.0, "mid": 66.0, "high": 100.0}
+    vals: list[float] = []
+    for b in bars:
+        num = parse_figure_number(b.get("value"))
+        if num is not None:
+            vals.append(float(num))
+        else:
+            vals.append(levels.get(b.get("level", ""), 0.0))
+    top = max(vals) if vals else 0.0
+    parts = ['<div class="fig-hbars">']
+    for b, v in zip(bars, vals):
+        pct = (v / top * 100) if top else 100.0
+        parts.append(
+            f'<div class="fig-hbar"><span class="fig-hbar-lbl">{esc(b.get("label", ""))}</span>'
+            f'<span class="fig-hbar-track"><span class="fig-hbar-fill" '
+            f'style="width:{pct:.1f}%"></span></span>'
+            f'<span class="fig-hbar-val">{esc(b.get("value", ""))}</span></div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def svg_flow_numbered(spec: dict) -> str:
+    """流程·编号变体：编号方块（无箭头连线）。"""
+    steps = spec["data"]["steps"]
+    per_row = 4 if len(steps) > 4 else max(1, len(steps))
+    rows = [steps[i : i + per_row] for i in range(0, len(steps), per_row)]
+
+    box_w, box_h, gap = 172, 78, 46
+    width = per_row * box_w + (per_row - 1) * gap + 40
+    row_h = box_h + 46
+    height = len(rows) * row_h + 16
+
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "流程"))]
+    for r, row in enumerate(rows):
+        y = 14 + r * row_h
+        for c, step in enumerate(row):
+            x = 20 + c * (box_w + gap)
+            out.append(
+                f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="10" '
+                f'fill="#f4f8fd" stroke="#9fb6d0" stroke-width="1.5"/>'
+            )
+            out.append(
+                f'<circle cx="{x + 24}" cy="{y + box_h / 2:.1f}" r="14" fill="#1a4480"/>'
+            )
+            out.append(
+                f'<text x="{x + 24}" y="{y + box_h / 2 + 5:.1f}" text-anchor="middle" '
+                f'font-size="14" font-weight="700" fill="#ffffff">'
+                f"{c + 1 + r * per_row}</text>"
+            )
+            label = step.get("label", "") if isinstance(step, dict) else str(step)
+            hint = step.get("hint", "") if isinstance(step, dict) else ""
+            for j, ln in enumerate(_wrap(label, 10, max_lines=2)):
+                out.append(
+                    f'<text x="{x + 46}" y="{y + box_h / 2 - 6 + j * 21:.1f}" '
+                    f'font-size="15" font-weight="600" fill="#003070">{esc(ln)}</text>'
+                )
+            if hint:
+                out.append(
+                    f'<text x="{x + 46}" y="{y + box_h / 2 + 24:.1f}" '
+                    f'font-size="12" fill="#6b7c90">{esc(hint)}</text>'
+                )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def html_steps_numbered(spec: dict) -> str:
+    """步骤卡·编号变体：编号行（竖排，取代默认的圆点列表）。"""
+    steps = spec["data"]["steps"]
+    parts = ['<div class="fig-steps-num">']
+    for i, s in enumerate(steps):
+        title = s.get("title", "") if isinstance(s, dict) else str(s)
+        detail = s.get("detail", "") if isinstance(s, dict) else ""
+        parts.append(
+            f'<div class="fig-steps-num-row"><span class="no">{i + 1}</span>'
+            f'<span class="tx">{esc(title)}</span>'
+            + (f'<span class="dt">{esc(detail)}</span>' if detail else "")
+            + "</div>"
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_ledger_clause(spec: dict) -> str:
+    """账本铭牌·条款变体：逐条列示（取代默认的指标卡阵列）。"""
+    plaques = spec["data"]["plaques"]
+    parts = ['<div class="fig-plaques">']
+    for p in plaques:
+        parts.append('<div class="fig-plaque-clause">')
+        if p.get("label"):
+            parts.append(f'<div class="lb">{esc(p["label"])}</div>')
+        if p.get("value"):
+            parts.append(f'<div class="vl">{esc(p["value"])}</div>')
+        if p.get("note"):
+            parts.append(f'<div class="nt">{esc(p["note"])}</div>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_ledger_numeric(spec: dict) -> str:
+    """账本铭牌·数值变体：纯数值大排（标签降级为脚注）。"""
+    plaques = spec["data"]["plaques"]
+    parts = ['<div class="fig-numbers">']
+    for p in plaques:
+        parts.append(
+            f'<div class="fig-num"><div class="v">{esc(p.get("value", ""))}</div>'
+            f'<div class="l">{esc(p.get("label", ""))}</div></div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+# 专属变体：(族, 变体) → builder；数据不兼容时由 render_figure 回落到该族默认 builder
+VARIANT_BUILDERS: dict[tuple[str, str], object] = {
+    ("时间线", "scale"): svg_timeline_scale,
+    ("时间线", "milestone"): svg_timeline_milestone,
+    ("时间线", "stage"): svg_timeline_stage,
+    ("对照", "dualcard"): html_compare,
+    ("对照", "twocol"): html_compare_twocol,
+    ("对照", "group"): html_compare_groups,
+    ("比例柱", "bar"): html_cbar_bar,
+    ("实比柱", "bar"): html_cbar_bar,
+    ("流程", "numbered"): svg_flow_numbered,
+    ("步骤卡", "numbered"): html_steps_numbered,
+    ("账本铭牌", "clause"): html_ledger_clause,
+    ("账本铭牌", "policy"): html_ledger_clause,
+    ("账本铭牌", "numeric"): html_ledger_numeric,
+    ("关系机制", "conf"): html_confluence,
+    ("关系机制", "loop"): html_loop,
+}
+
+
 def validate_spec(spec: dict) -> str:
     """返回空串表示合法，否则返回错误原因。"""
     for attr in DATA_ATTRS:
         if not spec.get(attr):
             return f"missing {attr}"
-    ftype = spec.get("data-visual-type")
+    ftype, _design = split_shape(spec.get("data-visual-type", ""))
     if ftype not in FIG_TYPES:
-        return f"unknown type: {ftype}"
+        return f"unknown type: {spec.get('data-visual-type', '')}"
     data = spec.get("data") or {}
     for key in REQUIRED_DATA[ftype]:
         if key not in data:
@@ -1243,16 +1673,34 @@ def render_figure(spec: dict) -> str:
 
     P4-1：**安全查表** —— 族没有 builder 时返回空串（不抛 KeyError、不中断整篇渲染）；
     跳过原因由 build_output 写进 `--report`。
+
+    v5.1 W1 · 契约 v2：
+    - ``data-visual-type`` 承载「族名｜形态说明」，另出 ``data-visual-design``（尾串）；
+    - 形态说明命中形态变体（专属变体优先 ⇒ 通用变体层），产出**可观察的版式差异**；
+    - 新契约图元的 SVG 走 token 层（V16：块内不留硬编码色值）；
+    - ``insight`` 渲染成 ``<div class="fig-insight">``（结论段），图注仍只出一份。
+    老图元（无 shape）输出与改动前逐字一致。
     """
-    ftype = spec.get("data-visual-type", "")
-    builder = BUILDERS.get(ftype)
+    raw_type = spec.get("data-visual-type", "")
+    family, design = split_shape(raw_type)
+    builder = BUILDERS.get(family)
     if builder is None:
         return ""
-    inner = builder(spec)
+    variant = resolve_variant(family, design)
+    vbuilder = VARIANT_BUILDERS.get((family, variant))
+    inner = (vbuilder or builder)(spec)
     uid = slugify(spec.get("data-visual-id", "") or "fig")
     inner = re.sub(r"ldpArrow2\b", f"ldpArrow2-{uid}", inner)
     inner = re.sub(r"ldpArrow\b", f"ldpArrow-{uid}", inner)
+    if design:
+        # 新契约图元：SVG 走 token 层 + 变体包裹层（版式差异可观察）
+        inner = _tokenize_paint(inner)
+        inner = f'<div class="fig-v-{esc(variant)}">{inner}</div>'
     attrs = " ".join(f'{a}="{esc(spec[a])}"' for a in DATA_ATTRS)
+    # design 是**额外属性**（不进 DATA_ATTRS：老图元的 5 属性校验不能被撑破）
+    attrs += f' data-visual-design="{esc(design)}"'
+    if design:
+        attrs += f' data-visual-variant="{esc(variant)}"'
     # 图注回落链：caption → note → relation → title（caption 是可选新字段，向后兼容）
     note = (
         spec.get("caption")
@@ -1260,9 +1708,12 @@ def render_figure(spec: dict) -> str:
         or spec.get("data-visual-relation")
         or spec.get("data-visual-title")
     )
+    insight = str(spec.get("insight") or "").strip()
+    insight_html = f'<div class="fig-insight">{esc(insight)}</div>' if insight else ""
     return (
         f'<figure class="figbox" {attrs}>'
         f"{inner}"
+        f"{insight_html}"
         f'<figcaption class="fig-note">{esc(note)}</figcaption>'
         f"</figure>"
     )
@@ -2072,7 +2523,52 @@ def _fill_defaults(spec: dict) -> dict:
 
 
 def _source_in_md(source: str, md: str) -> bool:
+    """整串逐字出现在输入 md 中（老口径：单串溯源，行为不变）。"""
     return bool(source) and source in md
+
+
+def _sources_in_md(segments: list[str], md: str) -> bool:
+    """多片段溯源：每段各自逐字出现在输入 md 中（V17 口径）。
+
+    与整串口径的关系：整串在 md 中 ⇒ 每段也在；本函数额外允许
+    「各段都在、连接串不在」的情况（契约用 sources 数组时）。
+    """
+    segs = [str(s).strip() for s in segments if str(s).strip()]
+    return bool(segs) and all(s in md for s in segs)
+
+
+def _inject_meta_frontmatter(md: str, meta: dict) -> str:
+    """把顶层 theme / design_direction 写进 YAML frontmatter。
+
+    只有新契约显式给了这两个字段才写；否则**逐字返回原文本**（老输出零变化）。
+    已存在的 frontmatter 走合并（同名键替换，不重复追加）。
+    """
+    theme = str((meta or {}).get("theme") or "").strip()
+    direction = str((meta or {}).get("design_direction") or "").strip()
+    if not theme and not direction:
+        return md
+    new_lines: list[str] = []
+    if theme:
+        new_lines.append(f"theme: {theme}")
+    if direction:
+        new_lines.append(f"design_direction: {direction}")
+    lines = md.splitlines(keepends=True)
+    if lines and lines[0].startswith("---"):
+        end = None
+        for i in range(1, len(lines)):
+            if lines[i].startswith("---"):
+                end = i
+                break
+        if end is not None:
+            kept = [
+                ln
+                for ln in lines[1:end]
+                if not ln.strip().startswith("theme:")
+                and not ln.strip().startswith("design_direction:")
+            ]
+            head = ["---\n"] + kept + new_lines + ["---\n"]
+            return "".join(head) + "".join(lines[end + 1 :])
+    return "---\n" + "\n".join(new_lines) + "\n---\n" + md
 
 
 def _block_end(lines: list[str], start: int) -> int:
@@ -2195,24 +2691,51 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
     return "\n".join(out) + "\n", report
 
 
-def load_spec_file(path: Path, md: str) -> list[dict]:
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    items = raw["figures"] if isinstance(raw, dict) else raw
+def _build_specs(items: list, md: str) -> list[dict]:
+    """契约条目 → 内部 spec 列表。
+
+    v5.1 W1 · 契约 v2 字段口径：
+    - 族名：``type`` 或 ``family``（二者兼容）；
+    - ``shape``：固定「族名｜形态说明」；无 ｜ 时按「族名｜shape」补全；
+    - 溯源：``source``（单串）与 ``sources``（数组）双写，数组用 " / " 连接，
+      各段须各自逐字出现在输入 md 中；
+    - ``insight``：结论段（渲染成 ``<div class="fig-insight">``）。
+    """
     md_lines = md.splitlines()
     specs = []
     for item in items:
+        family = str(item.get("type") or item.get("family") or "").strip()
+        shape = str(item.get("shape") or "").strip()
+        shape_family, _shape_design = split_shape(shape)
+        fam = family or shape_family
+        if shape:
+            type_text = shape if SHAPE_SEP in shape else f"{fam}{SHAPE_SEP}{shape}"
+        else:
+            type_text = fam
+        raw_sources = item.get("sources")
+        if isinstance(raw_sources, (list, tuple)):
+            segments = [str(s).strip() for s in raw_sources if str(s).strip()]
+        else:
+            segments = []
+        source_text = " / ".join(segments) if segments else str(item.get("source") or "")
         spec = {
             "data-visual-id": item.get("id", ""),
-            "data-visual-type": item.get("type", ""),
+            "data-visual-type": type_text,
             "data-visual-title": item.get("title", ""),
             "data-visual-relation": item.get("relation", ""),
-            "data-visual-source": item.get("source", ""),
+            "data-visual-source": source_text,
             "data": item.get("data", {}),
             "note": item.get("note", ""),
             # caption 是可选字段（图注口径提示，如「单位：万元」），缺省时按
             # caption -> note -> relation -> title 回落（向后兼容）
             "caption": item.get("caption", ""),
+            # insight 是可选字段（结论段 / 深提炼）；缺失时不渲染 fig-insight
+            "insight": item.get("insight", ""),
+            # theme 是可选的逐图主题（token 预设名）
+            "theme": item.get("theme", ""),
         }
+        if segments:
+            spec["_sources"] = segments
         anchor = item.get("anchor")
         if anchor:
             for i, line in enumerate(md_lines):
@@ -2221,13 +2744,38 @@ def load_spec_file(path: Path, md: str) -> list[dict]:
                     break
         if "_anchor" not in spec:
             # 回退：按 source 逐字子串定位所在行；定位不到 ⇒ 标记为无锚点
-            source = spec["data-visual-source"]
-            pos = md.find(source) if source else -1
+            # （多片段溯源用第一段定位，" / " 连接串本身未必逐字出现）
+            probe = segments[0] if segments else source_text
+            pos = md.find(probe) if probe else -1
             if pos >= 0:
                 spec["_anchor"] = md[:pos].count("\n")
             else:
                 spec["_anchor"] = None
         specs.append(spec)
+    return specs
+
+
+def load_spec_document(path: Path, md: str) -> tuple[list[dict], dict]:
+    """读契约文件，返回 (图元列表, 顶层元信息)。
+
+    顶层元信息：``theme``（token 预设名）/ ``design_direction``（设计方向文案）。
+    """
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(raw, dict):
+        items = raw.get("figures", []) or []
+        meta = {
+            "theme": str(raw.get("theme") or "").strip(),
+            "design_direction": str(raw.get("design_direction") or "").strip(),
+        }
+    else:
+        items = raw or []
+        meta = {"theme": "", "design_direction": ""}
+    return _build_specs(items, md), meta
+
+
+def load_spec_file(path: Path, md: str) -> list[dict]:
+    """读契约文件（只取图元；顶层元信息走 load_spec_document）。"""
+    specs, _meta = load_spec_document(path, md)
     return specs
 
 
@@ -2237,15 +2785,24 @@ def _count_figures(text: str) -> int:
 
 
 def count_body_chars(md: str) -> int:
-    """正文字数：非空白字符数，剔除原始 HTML 行（含 <figure> 块行）与代码围栏内容。
+    """正文字数：非空白字符数，剔除原始 HTML 行（含 <figure> 块行）、代码围栏内容
+    与文档开头的 YAML frontmatter（frontmatter 不是正文）。
 
     口径唯一来源：门禁侧必须复用本函数（``render_figures.count_body_chars``），
     否则密度下限与实际图元数不可比。
     """
     total = 0
     in_fence = False
-    for line in md.splitlines():
+    in_front = False
+    for idx, line in enumerate(md.splitlines()):
         s = line.strip()
+        if in_front:
+            if s.startswith("---"):
+                in_front = False
+            continue
+        if idx == 0 and not in_fence and s.startswith("---"):
+            in_front = True
+            continue
         if s.startswith("```") or s.startswith("~~~"):
             in_fence = not in_fence
             continue
@@ -2306,11 +2863,12 @@ def main(argv: list[str]) -> int:
     existing = _count_figures(md)
 
     if args.spec:
-        base_all = load_spec_file(Path(args.spec), md)
+        base_all, spec_meta = load_spec_document(Path(args.spec), md)
         auto_mode = False
     else:
         base_all = detect_candidates(md)
         auto_mode = True
+        spec_meta = {"theme": "", "design_direction": ""}
 
     accepted_raw: list[dict] = []
     rejected: list[dict] = []
@@ -2323,7 +2881,13 @@ def main(argv: list[str]) -> int:
             if err:
                 rejected.append({"id": spec.get("data-visual-id", "?"), "reason": err})
                 continue
-            if not _source_in_md(spec["data-visual-source"], md):
+            segments = spec.get("_sources")
+            src_ok = (
+                _sources_in_md(segments, md)
+                if segments
+                else _source_in_md(spec["data-visual-source"], md)
+            )
+            if not src_ok:
                 rejected.append(
                     {
                         "id": spec.get("data-visual-id", "?"),
@@ -2368,6 +2932,7 @@ def main(argv: list[str]) -> int:
         )
 
     out_md, placed = build_output(md, accepted, args.replace)
+    out_md = _inject_meta_frontmatter(out_md, spec_meta)
     dst = Path(args.output)
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(out_md, encoding="utf-8", newline="\n")

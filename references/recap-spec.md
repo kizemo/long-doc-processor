@@ -114,6 +114,10 @@ SRC=cleaned.md
 # ① LLM 重排：cleaned.md → recap.md（骨架语法见 §2；原话必须逐字保留）
 # ② 图元化：源块 → 图元（--replace）
 python scripts/render_figures.py recap.md recap_fig.md --replace --report recap_fig_report.md
+# ②' 显式契约路线（--spec）：契约的 anchor 定位到骨架里的 `### 标题`，图元插在该标题之后。
+#     ⚠️ 必须显式给 --max-figures 20：默认上限 max(12, 密度下限) 会**静默丢弃**第 13 个图元
+#     （渲染日志只写 rejected=1，不报错）⇒ 交付物少一张图 ⇒ check_recap.py 的 R9 判红。
+python scripts/render_figures.py recap.md recap_fig.md --spec tmp/recap_spec.json --max-figures 20 --report recap_fig_report.md
 # ③ 渲染：recap 骨架 + 图元 → 单文件 HTML
 python scripts/markdown_to_html.py recap_fig.md recap.html --recap
 # ④ 独立门禁（不用 refine 的守恒门禁！）

@@ -583,3 +583,112 @@ G-10/G-16/G-20/G-26/G-27 可由既有族变形实现，优先级低于 8 个新�
 **与「recap 允许改写叙述」的关系**：recap 允许把叙述改写得更短更顺，
 但**图元不是叙述** —— 图元是对原文结构的断言（几段、几步、谁到谁、哪个数比哪个数大），
 这些断言一旦用词与原文不符，读者就会把图当成原文的原话 ⇒ 判红。
+
+---
+
+## 18. 契约 v2 · shape 形态与主题 token（v5.1 P9 · W1 生成侧）
+
+> §17 管「标签有没有依据」；本节管「**同一条信息能不能讲出不同花样**」与
+> 「**颜色从哪来**」。两条都是表达力问题，但都不越红线：形态变体只改**版式**，
+> 不改任何可见标签；颜色只走 token 层，不留裸色值。
+
+### 18.1 契约 v2 字段
+
+| 字段 | 写法 | 落点 |
+|---|---|---|
+| `type` / `family` | 二选一，族名（如 `时间线`） | `data-visual-type` 的「｜」前段 |
+| `shape` | **固定「族名｜形态说明」**（全角 `｜`）；只写形态说明时自动补族名前缀 | `data-visual-type` 全文 + `data-visual-design`（尾串） |
+| `source` / `sources` | 单串或数组；数组按 `" / "` 连接输出，**每段各自**须逐字出现在原文 | `data-visual-source` |
+| `caption` | 图注口径（如「单位：万元」），优先于 `note` | `<figcaption class="fig-note">` |
+| `note` | `caption` 缺省时的图注回落项 | 同上（**只出一份**） |
+| `insight` | 结论段（深提炼）：**分析性散文**，可改写 | `<div class="fig-insight">` |
+| `theme` | 逐图主题预设名 | figure 级 `ldp-theme-*` 作用域 |
+| 顶层 `theme` | 整篇主题预设名 | 写入输出 md 的 YAML frontmatter |
+| 顶层 `design_direction` | 设计方向文案（≤200 字） | `<meta name="design-direction" content="…">` |
+
+- 图注回落链：`caption` → `note` → `relation` → `title`，**只输出一份**（不重复渲染两段）。
+- `insight` 缺省 ⇒ **不渲染** `fig-insight`；新契约图元**必须**提供（V15 门禁）。
+- `data-visual-design` 是**额外属性**（不进 `DATA_ATTRS`）：老图元的 5 属性校验不能被撑破；
+  老图元的 design 恒为空串 ⇒ V13–V16 只作用于新契约图元。
+- `data-visual-type` = `shape` 全文 ⇒ V13 的「type 含 ｜ 且尾串 == design」恒成立。
+
+### 18.2 shape → 版式变体映射
+
+**专属变体**（命中即换 builder，产出**不同结构**）：
+
+| 族 | 形态关键词 → 变体 | 版式差异 |
+|---|---|---|
+| 时间线 | 刻度 / 比例尺 → `scale` | 等距刻度线 + 下方标签（无节点圆点） |
+| 时间线 | 里程碑 → `milestone` | 竖杆 + 菱形旗标，时间移到轴下 |
+| 时间线 | 阶段 / 分期 → `stage` | 分段色带，阶段块高度递增 |
+| 对照 | 双卡 → `dualcard` | 两张并排大卡 |
+| 对照 | 两栏 / 双栏 → `twocol` | 两列有序清单 |
+| 对照 | 逐条 / 成对 → `group` | 左右逐条并排成对（行式） |
+| 比例柱 / 实比柱 | 横条 / 条形 → `bar` | 横向条，宽度按数值比例 |
+| 比例柱 / 实比柱 | 卡 → `card` | 数值卡阵列 |
+| 流程 | 编号 / 序号 → `numbered` | 编号方块（**无箭头连线**） |
+| 步骤卡 | 编号 / 序号 → `numbered` | 编号行（竖排） |
+| 账本铭牌 | 条款 → `clause` / 政策 → `policy` | 逐条列示（左侧色条） |
+| 账本铭牌 | 数值 / 数字 → `numeric` | 纯数值大排，标签降为脚注 |
+| 关系机制 | 汇 / 汇聚 → `conf` / 环 / 闭环 → `loop` | 复用汇流机制 / 闭环流程版式 |
+| 并置对比 / 多栏裁定 | 两栏 → `twocol` / 卡阵 · 矩阵 → `group` | 列式 / 成组版式 |
+| 辐射拓扑 | 卡 → `card` | 卡片化辐射版式 |
+
+**通用变体层**（专属变体没命中时兜底；**任意族给了 shape 都必须有可观察差异**）：
+
+| 形态关键词 | 变体 | 版式差异 |
+|---|---|---|
+| 竖排 / 纵向 / 垂直 | `vertical` | 横向排布族改竖排 |
+| 横向 / 水平 | `horizontal` | 强制横排 |
+| 分组 / 归组 / 成组 | `group` | 各分栏加组标题色条 |
+| 强调 / 高亮 / 重点 | `emphasis` | 图元左侧加强调边 |
+| 并列 / 并排 / 并行 | `parallel` | 各分栏加并行边条 |
+| 递进 / 阶梯 / 渐进 | `ladder` | 分栏逐级右移（阶梯感） |
+| 镜像 / 对置 / 对称 | `mirror` | 左右分栏反序 |
+| 都没命中 | `custom` | 虚线强调边（仍可观察） |
+
+**落点**：变体以 `fig-v-<变体名>` 包裹图元本体（`data-visual-variant` 同步标注）。
+变体只改几何 / 节点顺序 / 强调方式 —— **可见标签仍逐字取自 `data`**（§17 不放宽）。
+
+### 18.3 主题 token
+
+页面所有图元颜色只从 `--ldp-*` 取（`scripts/markdown_to_html.py` 的 `:root`）：
+
+| 变量 | 角色 | default 取值 |
+|---|---|---|
+| `--ldp-accent` / `--ldp-accent-strong` / `--ldp-accent-soft` | 主强调（深 / 深 / 浅底） | `#1a4480` / `#003070` / `#eef4fb` |
+| `--ldp-steel` / `--ldp-steel-soft` / `--ldp-steel-line` | 次强调（深 / 浅底 / 描边） | `#b8860b` / `#fffdf5` / `#e6dcc0` |
+| `--ldp-ok` / `--ldp-bad` | 正面 / 负面语义 | `#2e7d4f` / `#c23a2b` |
+| `--ldp-tint-a` / `--ldp-tint-b` / `--ldp-tint-g` / `--ldp-tint-r` | 浅底（主 / 次 / 正面 / 负面） | `#eef4fb` / `#f4f8fd` / `#e8f4ec` / `#fbe9e5` |
+| `--ldp-tint-n` / `--ldp-tint-w` / `--ldp-tint-w2` | 浅底（中性 / 暖 / 暖 2） | `#f0f4f9` / `#fff6e6` / `#fff8f0` |
+| `--ldp-line` / `--ldp-line-soft` / `--ldp-line-strong` | 描边（主 / 弱 / 强） | `#dbe4ef` / `#e6edf5` / `#9fb6d0` |
+| `--ldp-line-plaque` / `--ldp-line-accent` | 铭牌 / 强调描边 | `#c9d8ea` / `#d5e3f2` |
+| `--ldp-axis` / `--ldp-node-line` | 坐标轴 / 节点描边 | `#c3d0e0` / `#7f9dc4` |
+| `--ldp-surface` / `--ldp-surface-2` / `--ldp-grid` | 卡片底 / 图元底 / 网格 | `#ffffff` / `#fbfdff` / `rgba(29,39,51,.045)` |
+| `--ldp-text` / `--ldp-text-mid` / `--ldp-text-soft` | 正文 / 次级正文 / 弱正文 | `#222222` / `#2c3e50` / `#43556a` |
+| `--ldp-muted` / `--ldp-muted-soft` / `--ldp-faint` | 中性 / 弱中性 / 更弱 | `#5a6b7f` / `#6b7c90` / `#7b8a9b` |
+| `--ldp-ink` / `--ldp-on-accent` | 图内正文 / 反白字 | `#333333` / `#ffffff` |
+| `--ldp-shadow` | 浮层阴影 | `0 1px 0 rgba(16,24,34,.03), 0 10px 26px rgba(16,24,34,.07)` |
+
+**主题预设**（`THEME_NAMES`）：`default` / `industrial` / `aviation` / `warm`。
+- `default` 取值 = 改动前的硬编码值 ⇒ **不传主题时与旧版视觉等价**；
+- 主题只改 token 取值，**不改版式**；
+- 作用域：整篇 = `body.ldp-theme-<名>`；逐图 = `figure.ldp-theme-<名>`（优先级更高）；
+- 主题块只把 `--ldp-*` 映射到 `--fig-*` 语义角色，**`RECAP_CSS` 不动**（recap 明暗两套不受影响）。
+
+**传递链**：契约顶层 `theme` / `design_direction` → `render_figures.py` 写入输出 md 的
+YAML frontmatter → `markdown_to_html.py` 读 frontmatter（CLI `--theme` / `--design-direction`
+优先）→ 输出 `<meta name="design-direction">` + body 主题类。
+
+### 18.4 门禁落点
+
+| 门禁 | 适用对象 | 规则 |
+|---|---|---|
+| V13 | 新契约图元（design 非空） | `data-visual-type` 含「｜」且尾串 == `data-visual-design` |
+| V14 | 新契约图元 | `relation` 非空、≥8 字、不是图内标签的拼接/复述 |
+| V15 | 新契约图元 | 必须有非空 `fig-insight`；量化族图注必须带口径词 |
+| V16 | 新契约图元 | figure 块内 `style` / `fill` / `stroke` **不得**有 `#rgb` `#rrggbb` |
+| V17 | 全部图元 | 溯源整串逐字优先，否则按 `" / "` 拆段、每段各自逐字 |
+
+老图元（无 shape）**不受 V13–V16 约束**：其 SVG 保留原硬编码色值，输出逐字不变。
+

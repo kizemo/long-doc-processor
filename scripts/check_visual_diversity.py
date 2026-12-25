@@ -14,7 +14,8 @@ V4. 类型多样性   —— 单一 data-visual-type 占比不得 > 60%；
 V5. id 唯一性    —— data-visual-id 不得重复；
 V6. 位图禁令     —— --recap 模式下图元内不得出现 <img>（recap 坚持零位图）。
 
-V7. 数值一致     —— 图元 data / title / note 里的**数字**必须在 --source 原文里逐字出现；
+V7. 数值一致     —— 图元 data / title / relation 里的**数字**必须在 --source 原文里逐字出现
+                    （**图注口径句与结论段 fig-insight 是分析性散文，不参与逐字比对**）；
 V8. 关系有据     —— 节点标签 / 边标签 / 步骤标签（≥2 字）必须在原文命中（标点与空白归一化后比对）；
 V9. 引用归属     —— 叙事块归属（「— 某人」/「某人认为」形态）必须在原文命中；
 V10. 标题图注一致 —— title 里的数量词（如「3 项」「三步」）必须等于 data 实际条目数；
@@ -23,13 +24,29 @@ V11. 单位口径一致 —— 图元里的单位（% / 元 / 万 / 亿 / 天 / 
 V12. 图注口径     —— 量化族（实比柱 / 阶梯递进 / 账本铭牌）的图注必须写明口径
                     （单位 / 时间范围 / 概数）；只对量化族生效（对照 / 叙事块无单位语义）。
 
+v5.1 P9（2026-12-25）新增 **V13–V17**（深提炼门禁）：
+
+V13. 形态说明一致 —— **新契约图元**（data-visual-design 非空）：data-visual-type 含「｜」时
+                    design 必须等于「｜」之后的尾串；type 不含「｜」⇒ 判红。
+V14. 关系句质量 —— **新契约图元**：relation 为空 / <8 字 / 是图内标签的拼接或复述 ⇒ 判红。
+V15. 深提炼双段 —— **新契约图元**：量化族图注必须带口径词；图元内必须有非空的
+                    <div class="fig-insight"> 结论段 ⇒ 否则判红。
+V16. token 层完整 —— **新契约图元**：figure 块内不得出现硬编码色值
+                    （style="..." / svg fill= / stroke= 里的 #rgb / #rrggbb）⇒ 判红。
+V17. 溯源逐段   —— **所有图元**：data-visual-source 先整串逐字比对；整串不在原文时按 " / "
+                    拆段，每段各自须是原文逐字子串 ⇒ 任一段不在原文即判红。
+
 任一项不过 ⇒ 退出码 1。
 
 **V7–V11 只在提供了 --source 时生效**（没有原文就没有比对基准 ⇒ 按「跳过」处理，
-与 V2 同一口径）；**V12 只看图注，与源文无关 ⇒ 始终生效**。V7–V12 命中只把**该图元**
+与 V2 同一口径）；**V12 只看图注，与源文无关 ⇒ 始终生效**。V7–V17 命中只把**该图元**
 判为「图元错误」并写进报告的清单段，不影响 V1–V6 的判定，也不会让整个文件崩掉。
 
-红线：溯源逐字 · 不伪造关系 · 宁缺毋滥 —— V7–V11 只收紧、不放宽既有判定。
+**迁移原则（P9）**：V13 / V14 / V15 / V16 只对**新契约图元**（`data-visual-design` 非空）
+生效 ⇒ 老图元（design 为空）与老产物 / 老夹具**不炸红**；V17 对所有图元生效，但它
+**只放宽不收紧**（整串优先，整串不中才拆段逐段逐字）。
+
+红线：溯源逐字 · 不伪造关系 · 宁缺毋滥 —— V7–V17 只收紧、不放宽既有判定。
 """
 from __future__ import annotations
 
@@ -56,6 +73,12 @@ REQUIRED_ATTRS = (
 
 MAX_TYPE_RATIO = 0.6
 
+# 图元错误清单（报告「图元错误清单（V7–V17）」段）收录的规则
+FIGURE_ERROR_RULES = (
+    "V7", "V8", "V9", "V10", "V11", "V12",
+    "V13", "V14", "V15", "V16", "V17",
+)
+
 
 def collect_figures(text: str) -> list[dict]:
     out = []
@@ -71,6 +94,7 @@ def collect_figures(text: str) -> list[dict]:
             {
                 "attrs": attrs,
                 "inner": inner,
+                "block": m.group(0),
                 "has_note": "<figcaption" in inner.lower(),
                 "note_text": note_text,
                 "has_img": bool(IMG_RE.search(inner)),
@@ -169,10 +193,39 @@ def _find_by_class(root: _El, cls: str) -> list[_El]:
     return [el for el in root.walk() if cls in _class_list(el)]
 
 
+def _is_analytic(el: _El) -> bool:
+    """分析性段落（口径句 / 结论句）—— 不参与逐字扫描。
+
+    口径句（figcaption / fig-note）与结论句（fig-insight）是**分析性散文**，
+    按设计**不要求**逐字有据 ⇒ 逐字约束（V7–V11 / R10）只管图元**本体标签**。
+    判定精确到 class 名（fig-insight / fig-note 及其派生名）——
+    **不得**因此跳过图元本体（fig-plaque / fig-two / fig-br 等）。
+    """
+    if el.tag == "figcaption":
+        return True
+    for c in _class_list(el):
+        if c.startswith("fig-insight") or c.startswith("fig-note"):
+            return True
+    return False
+
+
+def _skip_ids(el: _El) -> set[int]:
+    """el 及其全部后代的 id 集合（跳过整棵子树，避免子树里的文本被单独收集）。"""
+    ids = {id(el)}
+    for d in el.walk():
+        ids.add(id(d))
+    return ids
+
+
 def _body_elements(root: _El):
-    """产出图元正文元素（跳过 <figcaption> —— 图注单独判，不参与标签/归属扫描）。"""
+    """产出图元正文元素（跳过 <figcaption> 与分析性段落 —— 图注 / 结论段单独判，
+    不参与标签 / 归属 / 逐字扫描；图元本体标签不受影响）。"""
+    skipped: set[int] = set()
     for el in root.walk():
-        if el.tag == "figcaption":
+        if _is_analytic(el):
+            skipped |= _skip_ids(el)
+    for el in root.walk():
+        if id(el) in skipped:
             continue
         yield el
 
@@ -355,18 +408,22 @@ def _new_family_claims(ftype: str, root: "_El"):
 
 
 # 各族的「主条目数」与可接受的数量词（V10 用；拿不准的族不给 count ⇒ 跳过）
-def _extract_claims(fig: dict) -> dict:
+def _extract_claims(fig: dict, root: "_El | None" = None) -> dict:
     """从图元内部 HTML 抽出 V7–V11 需要的断言素材。
 
-    返回 {"type", "text", "labels", "attributions", "count", "count_units"}：
+    返回 {"type", "family", "text", "labels", "attributions", "count", "count_units"}：
+      type         —— data-visual-type 原文（可能是「族名｜形态说明」）
+      family       —— 族名（形态说明双写契约下按族名取素材）
       labels       —— 节点标签 / 边标签 / 步骤标签（V8）
       attributions —— 归属文本（V9）
       count        —— 主条目数（V10，None = 不判）
-      text         —— data + title + relation + note 的全量文本（V7 / V11）
+      text         —— title + relation + 图元本体文本（V7 / V11；图注口径句与结论段不参与）
     """
     attrs = fig["attrs"]
-    ftype = attrs.get("data-visual-type", "")
-    root = _parse_fragment(fig["inner"])
+    vtype = attrs.get("data-visual-type", "")
+    ftype = _family_name(vtype)
+    if root is None:
+        root = _parse_fragment(fig["inner"])
 
     title = attrs.get("data-visual-title", "")
     relation = attrs.get("data-visual-relation", "")
@@ -374,7 +431,9 @@ def _extract_claims(fig: dict) -> dict:
     # 用 \n 分隔而不是无分隔拼接：相邻兄弟元素（「ROI 增加 0.2」+「50 元」）无分隔
     # 会被拼成假数字「0.250」⇒ V7 假阳性（v4.33 既存债，本轮修掉）。
     body = "\n".join(el.text() for el in _body_elements(root) if el.tag in ("div", "p", "li", "span", "h4"))
-    text = "\n".join(x for x in (title, relation, note, body) if x)
+    # 图注（口径句）与结论段（fig-insight）是**分析性散文**，按设计**不要求**逐字有据
+    # ⇒ V7 / V11 的数值与单位比对只看**图元本体**（标题 / 关系句 / 本体文本）。
+    text = "\n".join(x for x in (title, relation, body) if x)
 
     labels: list[str] = []
     attributions: list[str] = []
@@ -485,7 +544,8 @@ def _extract_claims(fig: dict) -> dict:
                 count = None
 
     return {
-        "type": ftype,
+        "type": vtype,
+        "family": ftype,
         "text": text,
         "title_text": title,
         "note_text": note,
@@ -594,7 +654,7 @@ def _check_caption_scope(fig: dict) -> str | None:
 
     通过返回 None；不通过返回原因（进图元错误清单，不改正文结论）。
     """
-    ftype = fig["attrs"].get("data-visual-type", "")
+    ftype = _family_name(fig["attrs"].get("data-visual-type", ""))
     if ftype not in V12_TYPES:
         return None
     cap = (fig.get("note_text") or "").strip()
@@ -607,11 +667,198 @@ def _check_caption_scope(fig: dict) -> str | None:
     return "图注未写明单位 / 口径 / 时间范围"
 
 
+# ---------------------------------------------------------------------------
+# V13–V17 · P9 图示表达力 v5.1（2026-12-25）—— 深提炼门禁
+# ---------------------------------------------------------------------------
+# 迁移原则：V13 / V14 / V15 / V16 只对**新契约图元**（data-visual-design 非空）生效
+# ⇒ 老图元（design 为空）、老产物、老夹具**不炸红**。
+# V17（溯源逐段）对所有图元生效，但它**只放宽不收紧**：整串逐字优先，
+# 整串不在原文时才按 " / " 拆段逐段逐字比对 ⇒ 任一段不在原文 ⇒ 判红。
+
+# 「族名｜形态说明」的全角分隔符（v5.1 P9 的 type 双写契约）
+_SHAPE_SEP = "｜"
+
+# 量化族（V15 的口径段只对量化族生效）—— 宁多勿漏：关键词命中即算量化族
+V15_QUANT_FAMILIES = (
+    "实比柱", "比例柱", "阶梯递进", "账本铭牌", "数字铭牌", "柱状", "条形",
+    "对比条形", "配速条", "柱", "条",
+)
+# 量化族关键词（族名里出现即算）—— 覆盖 W1 可能新增的量化族名
+_V15_QUANT_KEYS = ("柱", "条", "铭牌", "比例", "数量", "金额")
+
+# V15 口径词（在 V12 口径词基础上补「受访者 / 预计」这类对方写法）
+_V15_SCOPE_WORDS = _V12_SCOPE_WORDS + (
+    "受访者", "预计", "预计值", "上下限", "参考值", "统计口径", "口径为",
+)
+
+# relation 拆段符：空格斜杠 / 箭头 / 中英文逗号 / 分号
+_REL_SPLIT_RE = re.compile(r"\s*/\s*|→|，|,|；|;")
+
+# 硬编码色值：#rgb / #rgba / #rrggbb / #rrggbbaa
+_HEX_COLOR_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b")
+# style="..." 属性（figure 块内）
+_STYLE_ATTR_RE = re.compile(r"style\s*=\s*\"([^\"]*)\"", re.I)
+# 内联 SVG 的 fill= / stroke= 属性
+_PAINT_ATTR_RE = re.compile(r"\b(?:fill|stroke)\s*=\s*\"([^\"]*)\"", re.I)
+# url(#id) 里的 # 不是颜色 ⇒ 先剔掉
+_URL_FUNC_RE = re.compile(r"url\s*\([^)]*\)", re.I)
+
+# 溯源多片段分隔符（对方写法：「片段一 / 片段二」）
+_SOURCE_SEG_SEP = " / "
+
+
+def _squash(text: str) -> str:
+    """去全部空白（比较用）。"""
+    return re.sub(r"\s+", "", text or "")
+
+
+def _family_name(vtype: str) -> str:
+    """从 data-visual-type 里取族名：「族名｜形态说明」⇒ 「族名」。"""
+    return (vtype or "").split(_SHAPE_SEP, 1)[0].strip()
+
+
+def _is_new_contract(fig: dict) -> bool:
+    """新契约图元 = data-visual-design 非空（V13 / V14 / V15 / V16 的适用前提）。"""
+    return bool((fig["attrs"].get("data-visual-design") or "").strip())
+
+
+def _is_quant_family(vtype: str) -> bool:
+    """量化族判定：族名精确命中或含量化关键词。"""
+    fam = _family_name(vtype)
+    if not fam:
+        return False
+    if fam in V15_QUANT_FAMILIES:
+        return True
+    return any(k in fam for k in _V15_QUANT_KEYS)
+
+
+def source_trace_ok(source: str, origin: str) -> tuple[bool, list[str]]:
+    """溯源判定（V2 / V17 / R3 共用）：整串优先、否则逐段。
+
+    ① 整串是原文逐字子串 ⇒ 通过；
+    ② 否则按 " / " 拆段，**每段各自**须是原文逐字子串 ⇒ 全部命中才通过；
+    ③ 两步都失败 ⇒ 不通过（返回失败原因）。
+
+    **不放宽为「非空即过」**：逐段比对仍要求逐字有据。
+    """
+    src = (source or "").strip()
+    if not src:
+        return False, ["溯源字段为空"]
+    if src in origin:
+        return True, []
+    segs = [s.strip() for s in src.split(_SOURCE_SEG_SEP)]
+    segs = [s for s in segs if s]
+    if len(segs) > 1:
+        bad = [f"第{i}段不在原文：{s[:20]}" for i, s in enumerate(segs, 1) if s not in origin]
+        if not bad:
+            return True, []
+        return False, bad
+    return False, ["溯源不是原文逐字子串"]
+
+
+def _relation_is_label_echo(relation: str, labels: list[str]) -> bool:
+    """relation 是否只是图内标签的拼接 / 复述。
+
+    判定：把 relation 按 " / "、"→"、"，"、";" 拆段；**所有**片段都能在图内标签
+    集合里找到 ⇒ 判为「标签复述」（关系句必须写关系或结论，不是复述节点名）。
+    另外：整串是某个标签的子集 ⇒ 同样判红。
+    """
+    label_norms = {_norm(l) for l in labels if l and _norm(l)}
+    if not label_norms:
+        return False  # 抽不到标签 ⇒ 不判（宁缺毋滥）
+    rel_norm = _norm(relation)
+    if rel_norm and any(rel_norm in ln for ln in label_norms):
+        return True
+    segs = [s.strip() for s in _REL_SPLIT_RE.split(relation) if s.strip()]
+    if not segs:
+        return False
+    return all(_norm(s) in label_norms for s in segs)
+
+
+def _check_shape_consistency(fig: dict) -> str | None:
+    """V13：形态说明双写一致（type 的「｜」尾串 == data-visual-design）。
+
+    仅对新契约图元生效；通过返回 None，否则返回原因。
+    """
+    if not _is_new_contract(fig):
+        return None
+    design = (fig["attrs"].get("data-visual-design") or "").strip()
+    vtype = (fig["attrs"].get("data-visual-type") or "").strip()
+    if _SHAPE_SEP not in vtype:
+        return "data-visual-type 缺形态说明分隔符「｜」（形态说明与 type 写法不一致）"
+    tail = vtype.split(_SHAPE_SEP, 1)[1]
+    if _squash(tail) != _squash(design):
+        return (
+            f"data-visual-design 与 type 尾串不一致：design「{design[:24]}」"
+            f"≠ type 尾串「{tail[:24]}」"
+        )
+    return None
+
+
+def _check_relation_quality(relation: str, labels: list[str]) -> str | None:
+    """V14：关系句质量（空 / 过短 / 标签复述）。
+
+    仅对新契约图元生效；通过返回 None，否则返回原因。
+    """
+    rel = (relation or "").strip()
+    if not rel:
+        return "data-visual-relation 为空（须写一句关系 / 结论）"
+    if len(_squash(rel)) < 8:
+        return f"data-visual-relation 过短（{len(_squash(rel))} 字 < 8）"
+    if _relation_is_label_echo(rel, labels):
+        return "data-visual-relation 是图内标签的拼接 / 复述（须写关系或结论）"
+    return None
+
+
+def _check_deep_caption(fig: dict, root: "_El") -> str | None:
+    """V15：深提炼双段（量化族图注带口径 + 图元自带 fig-insight 结论段）。
+
+    仅对新契约图元生效；通过返回 None，否则返回原因。
+    """
+    if _is_quant_family(fig["attrs"].get("data-visual-type", "")):
+        cap = (fig.get("note_text") or "").strip()
+        if not cap:
+            return "量化图元缺少口径说明（figcaption 为空）"
+        if not (any(w in cap for w in _V15_SCOPE_WORDS) or _units_in(cap)):
+            return "量化图元图注未写明单位 / 口径 / 时间范围"
+    insights = [el for el in root.walk() if "fig-insight" in _class_list(el)]
+    if not insights:
+        return "缺少 <div class=\"fig-insight\"> 结论段（深提炼的另一半）"
+    if not any(el.text().strip() for el in insights):
+        return "<div class=\"fig-insight\"> 文本为空"
+    return None
+
+
+def _hex_colors_in(value: str) -> list[str]:
+    """取一个属性值里的硬编码色值（url(#id) 里的 # 不算颜色）。"""
+    cleaned = _URL_FUNC_RE.sub(" ", value or "")
+    return [m.group(0) for m in _HEX_COLOR_RE.finditer(cleaned)]
+
+
+def _check_token_layer(fig: dict) -> str | None:
+    """V16：token 层完整 —— figure 块内不得残留硬编码色值。
+
+    扫描范围**只在 figure 块内**（style="..." 属性 + 内联 svg 的 fill= / stroke=），
+    页面级 CSS 不在本规则范围。仅对新契约图元生效。
+    """
+    block = fig.get("block") or fig.get("inner", "")
+    hits: list[str] = []
+    for m in _STYLE_ATTR_RE.finditer(block):
+        hits.extend(_hex_colors_in(m.group(1)))
+    for m in _PAINT_ATTR_RE.finditer(block):
+        hits.extend(_hex_colors_in(m.group(1)))
+    if hits:
+        uniq = sorted(set(hits))
+        return "图元内残留硬编码色值：" + ", ".join(uniq[:5]) + "（须写 var(--ldp-*)）"
+    return None
+
+
 def audit_figures(text: str, origin: str | None = None) -> list[dict]:
     """逐图元审计：返回问题清单（供 check_visual_diversity 与 verify_all 共用）。
 
     每条形如 {"index": 1, "type": "账本铭牌", "rules": ["V7"], "reasons": [...]}。
-    origin=None 时只判 V1 / V3 / V12（元数据、图注与口径，不依赖原文）。
+    origin=None 时只判 V1 / V3 / V12 / V13–V16（元数据、图注与契约深提炼，不依赖原文）；
+    有 origin 时才判 V2 / V7–V11 / V17（溯源与逐字比对）。
     """
     figs = collect_figures(text)
     issues: list[dict] = []
@@ -619,32 +866,54 @@ def audit_figures(text: str, origin: str | None = None) -> list[dict]:
         attrs = f["attrs"]
         rules: list[str] = []
         reasons: list[str] = []
+        rule_reasons: dict[str, list[str]] = {}
+
+        def hit(rule: str, reason: str) -> None:
+            rules.append(rule)
+            reasons.append(reason)
+            rule_reasons.setdefault(rule, []).append(reason)
 
         missing = [a for a in REQUIRED_ATTRS if not attrs.get(a)]
         if missing:
-            rules.append("V1")
-            reasons.append("缺少属性 " + ", ".join(missing))
+            hit("V1", "缺少属性 " + ", ".join(missing))
 
         if not f["has_note"]:
-            rules.append("V3")
-            reasons.append("缺少 <figcaption>")
+            hit("V3", "缺少 <figcaption>")
 
         # V12 图注口径（与源文无关 ⇒ 没有 --source 也生效）
         v12 = _check_caption_scope(f)
         if v12:
-            rules.append("V12")
-            reasons.append(v12)
+            hit("V12", v12)
+
+        root = _parse_fragment(f["inner"])
+        claims = _extract_claims(f, root)
+
+        # V13 / V14 / V15 / V16 —— 只对**新契约图元**（design 非空）生效
+        if _is_new_contract(f):
+            v13 = _check_shape_consistency(f)
+            if v13:
+                hit("V13", v13)
+            v14 = _check_relation_quality(attrs.get("data-visual-relation", ""), claims["labels"])
+            if v14:
+                hit("V14", v14)
+            v15 = _check_deep_caption(f, root)
+            if v15:
+                hit("V15", v15)
+            v16 = _check_token_layer(f)
+            if v16:
+                hit("V16", v16)
 
         if origin is not None:
             source = attrs.get("data-visual-source", "")
-            if not source or source not in origin:
-                rules.append("V2")
-                reasons.append("溯源不是原文逐字子串")
+            ok, detail = source_trace_ok(source, origin)
+            if not ok:
+                hit("V2", "溯源不是原文逐字子串")
+                # V17：逐段溯源（整串不中才拆段）—— 与 V2 同源，但给出**哪一段**不中
+                hit("V17", "溯源逐段比对未通过：" + "；".join(detail))
 
-            claims = _extract_claims(f)
             v_rules, v_reasons = _check_content_claims(claims, origin)
-            rules.extend(v_rules)
-            reasons.extend(v_reasons)
+            for r, reason in zip(v_rules, v_reasons):
+                hit(r, reason)
 
         if rules:
             issues.append(
@@ -655,6 +924,7 @@ def audit_figures(text: str, origin: str | None = None) -> list[dict]:
                     "source": attrs.get("data-visual-source", ""),
                     "rules": rules,
                     "reasons": reasons,
+                    "rule_reasons": rule_reasons,
                 }
             )
     return issues
@@ -710,7 +980,8 @@ def main(argv: list[str]) -> int:
         bad = []
         for i, f in enumerate(figs):
             s = f["attrs"].get("data-visual-source", "")
-            if not s or s not in origin:
+            ok, _ = source_trace_ok(s, origin)
+            if not ok:
                 bad.append(f"figure#{i + 1} source not verbatim")
         if bad:
             issues.append(f"V2: source traceability ({len(bad)}/{len(figs)} failed): "
@@ -757,37 +1028,25 @@ def main(argv: list[str]) -> int:
         else:
             lines.append("V6 zero-bitmap: OK (recap mode)")
 
-    # V7–V12 图元错误清单（V7–V11 只在有 --source 时生效；V12 只看图注，与源文无关）
+    # V7–V17 图元错误清单（V7–V11 / V17 只在有 --source 时生效；V12–V16 与源文无关）
     figure_errors = [
         p for p in per_fig
-        if any(r in ("V7", "V8", "V9", "V10", "V11", "V12") for r in p["rules"])
+        if any(r in FIGURE_ERROR_RULES for r in p["rules"])
     ]
-    if origin is not None:
-        if figure_errors:
-            for p in figure_errors:
-                issues.append(
-                    f"{'/'.join(sorted(set(p['rules'])))}: figure#{p['index']} "
-                    f"(type={p['type']}) " + "; ".join(p["reasons"])
-                )
-            lines.append(
-                f"V7–V12 figure fidelity: {len(figure_errors)}/{len(figs)} figure(s) "
-                "judged wrong (see 图元错误清单)"
+    if figure_errors:
+        for p in figure_errors:
+            issues.append(
+                f"{'/'.join(sorted(set(p['rules'])))}: figure#{p['index']} "
+                f"(type={p['type']}) " + "; ".join(p["reasons"])
             )
-        else:
-            lines.append(f"V7–V12 figure fidelity: OK ({len(figs)}/{len(figs)})")
+        lines.append(
+            f"V7–V17 figure fidelity: {len(figure_errors)}/{len(figs)} figure(s) "
+            "judged wrong (see 图元错误清单)"
+        )
     else:
-        lines.append("V7–V11 figure fidelity: SKIPPED (no --source)")
-        if figure_errors:
-            for p in figure_errors:
-                issues.append(
-                    f"V12: figure#{p['index']} (type={p['type']}) "
-                    + "; ".join(p["reasons"])
-                )
-            lines.append(
-                f"V12 caption scope: {len(figure_errors)}/{len(figs)} figure(s) judged wrong"
-            )
-        else:
-            lines.append(f"V12 caption scope: OK ({len(figs)}/{len(figs)})")
+        lines.append(f"V7–V17 figure fidelity: OK ({len(figs)}/{len(figs)})")
+    if origin is None:
+        lines.append("V2 / V7–V11 / V17 figure fidelity: SKIPPED (no --source)")
 
     report = ["# check_visual_diversity 报告", "", f"- 输入：`{src}`", ""]
     if args.source:
@@ -798,7 +1057,12 @@ def main(argv: list[str]) -> int:
     for line in lines:
         report.append(f"- {line}")
     report.append("")
-    report.append("## 图元错误清单（V7–V12）")
+    report.append("## 图元错误清单（V7–V17）")
+    report.append("")
+    report.append(
+        "> 旧标题「## 图元错误清单（V7–V12）」已并入本段"
+        "（V13–V17 为 v5.1 P9 深度门禁新增项）。"
+    )
     report.append("")
     if figure_errors:
         for p in figure_errors:

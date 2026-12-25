@@ -148,26 +148,48 @@
 > 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
 > 断言要**等滚动稳定/目标到位**，不要固定 sleep。
 
-## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12）· 12 项
+## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17）· 17 项
 
-> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69）。工具：`scripts/check_visual_diversity.py`。
-> V1–V12 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
+> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69、73–77）。工具：`scripts/check_visual_diversity.py`。
+> V1–V17 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
 
 - **V1 · 元数据完整性** —— 每个 `<figure>` 带齐 5 个 `data-visual-*` 属性（且非空），覆盖率 100%；
-- **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%；
+- **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%
+  （v5.1 P9：**整串优先**；整串不中才按 `" / "` 拆段，每段各自须是原文逐字子串 ⇒ 与 V17 / R3 同口径）；
 - **V3 · 图注覆盖率** —— 每个 `<figure>` 有 `<figcaption>`，覆盖率 100%；
 - **V4 · 类型多样性** —— 单一 `data-visual-type` 占比 ≤ 60%；
 - **V5 · id 唯一性** —— `data-visual-id` 无重复；
 - **V6 · 零位图** —— recap 路线下图元内不得出现 `<img>`，全文不得出现 Markdown 图片；
-- **V7 · 数值一致**（v4.33 P1 新增）—— 图元 `data` / 标题 / 图注里的**数字**必须在原文**逐字出现**（token 级比对，不做裸子串）；
+- **V7 · 数值一致**（v4.33 P1 新增）—— 图元 `data` / 标题 / 关系句里的**数字**必须在原文**逐字出现**（token 级比对，不做裸子串）；
+  **图注口径句与结论段 `fig-insight` 是分析性散文，不参与逐字比对**（v5.1 P9：只管图元**本体**）；
 - **V8 · 关系有据**（v4.33 P1 新增）—— 图元的节点 / 边 / 步骤标签必须在原文命中（归一化后比对；并列标签按 `·、,；/` 逐项拆开比对）；
 - **V9 · 引用归属**（v4.33 P1 新增）—— 图元里的归属（「— 某人」「某某认为/说/表示」）必须在原文命中；
 - **V10 · 标题图注与 data 一致**（v4.33 P1 新增）—— 标题 / 图注里的**总数型**数量词（「共 3 项」）必须等于图元实际条目数（序数「第 3 步」不判）；
 - **V11 · 单位口径一致**（v4.33 P1 新增）—— 图元里的计量单位（% / 元 / 万 / 亿 / 天 / 年 / 次 / 倍 …）必须在原文出现**同种单位**（原文用「万」而图元写「亿」⇒ 命中）；
 - **V12 · 图注口径**（v4.34 新增）—— **量化族**（实比柱 / 阶梯递进 / 账本铭牌）的图注必须写明口径（单位 / 时间范围 / 概数）；缺图注或无口径标记 ⇒ 命中。**只对量化族生效**：对照 / 叙事块没有单位语义，做成全族规则误伤面大。
+- **V13 · 形态说明一致**（v5.1 P9 新增）—— **只对新契约图元**（`data-visual-design` 非空）生效：
+  `data-visual-type` 含「｜」时 `data-visual-design` 必须等于「｜」之后的尾串（去空白后比较）；
+  `data-visual-type` **不含**「｜」⇒ 判红（形态说明与 type 写法不一致）；
+- **V14 · 关系句质量**（v5.1 P9 新增）—— **只对新契约图元**生效：`data-visual-relation` 为空 / 长度 < 8 字 /
+  是图内可见标签的**拼接或复述**（按 `" / "`、`"→"`、`"，"`、`";"` 拆段后**每段都是标签**）⇒ 判红；
+  真关系句（写关系或结论，如「价格从十几万一路降到约 3 万」）⇒ 放行；
+- **V15 · 深提炼双段**（v5.1 P9 新增）—— **只对新契约图元**生效：
+  ① **量化族**的 `<figcaption>` 必须带口径词（单位 / 时间 / 约 / 概数 / 口径 / 受访者 / 预计 / 区间 …）；
+  ② 图元内必须存在 `<div class="fig-insight">` 且其文本非空 ⇒ 否则判红；
+- **V16 · token 层完整**（v5.1 P9 新增）—— **只对新契约图元**生效：`<figure>` 块内的 `style="…"` 属性与
+  内联 `<svg>` 的 `fill=` / `stroke=` 属性值里不得出现 `#rgb` / `#rrggbb` 硬编码色值（须写 `var(--ldp-*)`）；
+  **扫描范围只在 figure 块内** —— 页面级 CSS 不在本规则范围；
+- **V17 · 溯源逐段**（v5.1 P9 新增）—— **对所有图元生效**：`data-visual-source` 先**整串**与原文比对；
+  整串不在原文时按 `" / "` 拆段，**每段各自**须是原文逐字子串；任一段不在 ⇒ 判红。
+  ⚠️ 原文本身含 `" / "` 时不得误拆 ⇒ **先整串、再拆段**，两步都失败才红。
+
+> **迁移原则（v5.1 P9）**：V13 / V14 / V15 / V16 只对**新契约图元**（`data-visual-design` 非空）生效
+> ⇒ 老图元（design 为空）、老产物与老夹具**不炸红**；V17 对所有图元生效，但它**只放宽不收紧**
+> （整串优先，整串不中才拆段逐段逐字）。
 
 ```bash
 python scripts/render_figures.py cleaned.md cleaned_fig.md --report tmp/fig_report.md
+# V13–V16 是契约类判据（与源文无关）⇒ 没有 --source 也生效；V2 / V7–V11 / V17 须带 --source
 python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --recap
 ```
 
@@ -182,10 +204,13 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
   每条带 `figure#N` + `id` + `type` + 命中规则 + 原因 + **溯源串 + 正文行号**（跨门禁溯源锚点）；
 - 处置口径：图元错误 ⇒ **丢图或修图**（重生成 / 改写图元），不回头改正文结论；
 - V7–V11 **只在提供了 `--source` 时生效**（没有原文就没有比对基准 ⇒ SKIPPED，与 V2 同口径）；**V12 只看图注，与源文无关 ⇒ 始终生效**；
-- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V12 判红退出码 1 —— 两套门禁各自独立。
+- v5.1 P9：**V13–V16 是契约类判据（与源文无关）⇒ 始终生效**（但只对新契约图元 `data-visual-design` 非空生效）；
+  **V17 与 V2 同口径（整串优先、否则逐段逐字）⇒ 须带 `--source`**；
+- 图元门禁自身的报告单列一段 `## 图元错误清单（V7–V17）`（v5.1 P9 起由 V7–V12 扩到 V17；旧标题锚点保留）；
+- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V17 判红退出码 1 —— 两套门禁各自独立。
 
 
-## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12）· 12 项
+## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径）· 12 项
 
 > recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
 > 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60、68、70–71。
@@ -195,6 +220,9 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - **R2 · 图元多样性** —— ≥1 个图元，且单一 `data-visual-type` 占比 ≤ 60%；
 - **R3 · 溯源有效性** —— 5 个 `data-visual-*` 属性齐备 + 有 `<figcaption>`，
   且 `data-visual-source` 是**原始长文**的逐字子串（覆盖率 100%）；
+  v5.1 P9 起为「**整串优先、否则逐段**」口径：整串是原文逐字子串 ⇒ 通过；整串不中才按 `" / "` 拆段，
+  **每段各自**须是原文逐字子串 ⇒ 任一段不中即判红（语义仍是「逐字有据」，**不放宽为「非空即过」**；
+  与 V2 / V17 同一判定实现，避免两套口径漂移）；
 - **R4 · 目录锚点** —— 目录里每个 href 都有对应 id，且全文 id 不重复；
 - **R5 · 单文件自包含** —— 无外部资源引用（`src`/`href`/`url()` → `//` 或 `http:`），且无 `<script>`；
 - **R6 · 骨架完整** —— kicker ≥1、唯一 H1、lede ≥1、PART ≥1、module ≥1；
@@ -220,6 +248,8 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 
 ```bash
 python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md
+# --spec 契约路线必须显式 --max-figures 20：默认上限 max(12, 密度下限) 会静默丢弃第 13 个图元 ⇒ R9 判红
+python scripts/render_figures.py recap.md recap_fig.md --spec tmp/recap_spec.json --max-figures 20 --report tmp/recap_fig_report.md
 python scripts/markdown_to_html.py recap_fig.md recap.html --recap
 python scripts/check_recap.py recap.html --source cleaned.md --input-md recap.md --report tmp/recap_report.md
 ```

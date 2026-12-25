@@ -1,0 +1,2386 @@
+{
+ "vt2": {
+  "path": "C:\\Temp\\vt2_frame.html",
+  "title": "磁悬浮装备企业：融资与政策成长账本",
+  "design_direction": "延续精密工业图鉴与设备铭牌风：冷灰蓝底叠极淡坐标网格，工业橙只用于关键数字、资金坎与核心结论；模块做成设备铭牌外壳（等宽编号眉栏、四角铆钉、虚线分隔），股权与政策做成行式账本铭牌卡。首屏以磁悬浮装置悬浮意象点题，价格三柱、融资里程碑、闭环机制、乐高式复用与数据流向图呼应硬科技主题，保留流贷滚动试算与首台套资格两个可操作 Demo。",
+  "css_var_count": 15,
+  "css_vars": {
+   "--page-bg": "#eef1f4",
+   "--surface": "#ffffff",
+   "--surface-2": "#f6f8fa",
+   "--text": "#1d2733",
+   "--muted": "#5a6b7d",
+   "--accent": "#e05d16",
+   "--accent-soft": "#fdeadd",
+   "--line": "#c5cfd9",
+   "--grid": "rgba(29,39,51,.045)",
+   "--ok": "#2e7d4f",
+   "--ok-soft": "#e4f2e9",
+   "--danger": "#c23a2b",
+   "--danger-soft": "#fbe6e2",
+   "--shadow": "0 1px 0 rgba(16,24,34,.03),0 10px 26px rgba(16,24,34,.07)",
+   "--page-gutter": "20px"
+  },
+  "module_count": 0,
+  "modules": [],
+  "figure_count": 19,
+  "figures": [
+   {
+    "idx": 1,
+    "id": "maglev-device",
+    "title": "磁悬浮装置悬浮示意",
+    "type": "机制示意插画｜底座与悬浮模块间以磁场弧线连接，模块缓慢浮动",
+    "family": "机制示意插画",
+    "design": "机制示意插画｜底座与悬浮模块间以磁场弧线连接，模块缓慢浮动",
+    "relation": "无接触悬浮正是让访谈发起人一见种草的东西",
+    "source": "我在他那儿看的那个磁悬浮，然后我就很感兴趣",
+    "source_verbatim": false,
+    "source_len": 21,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "float-g"
+    ],
+    "labels": [],
+    "label_count": 0
+   },
+   {
+    "idx": 2,
+    "id": "price-drop-chart",
+    "title": "磁悬浮每米价格三级降",
+    "type": "三柱阶梯图｜报价口径、当时实际成交与国产现价三柱对比，虚线箭头标出下行",
+    "family": "三柱阶梯图",
+    "design": "三柱阶梯图｜报价口径、当时实际成交与国产现价三柱对比，虚线箭头标出下行",
+    "relation": "上量与应用面扩大后，价格从十几万一路降到约 3 万",
+    "source": "他当时应该15万一 / 我们现在也就差不多3万左右 / 成本差不多有一半",
+    "source_verbatim": false,
+    "source_len": 36,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "40 万是当年销售的报价，15 万是受访时的口径修正，3 万是如今国产现价；成本约占一半（受访者口径）。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 3,
+    "id": "track-compare",
+    "title": "皮带线与磁悬浮线对比",
+    "type": "双景对比插画｜左固定皮带线、右悬浮模块线，各挂复用性结论短标签",
+    "family": "双景对比插画",
+    "design": "双景对比插画｜左固定皮带线、右悬浮模块线，各挂复用性结论短标签",
+    "relation": "皮带线专用卖不掉，磁悬浮像乐高一样可拼可复用、可二手交易",
+    "source": "过去我们是皮带线…它不能复用 / 就像模块一样它可以复用",
+    "source_verbatim": false,
+    "source_len": 28,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "发起人推荐的核心理由：旧生产线是卖不掉的专用资产，磁悬浮线是标准模块——他正是据此向科委推荐的。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 4,
+    "id": "venture-timeline",
+    "title": "离岗创业四段履历时间线",
+    "type": "刻度式横向时间线｜橙色年份节点按真实先后排列，末段回到学校",
+    "family": "刻度式横向时间线",
+    "design": "刻度式横向时间线｜橙色年份节点按真实先后排列，末段回到学校",
+    "relation": "机器人→长租公寓→新能源→养老→回学校，严格先后顺序",
+    "source": "14年特批离岗创业 / 16年长租公寓 / 又搞了两年养老 / 回学校",
+    "source_verbatim": false,
+    "source_len": 35,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "福赛特完成了股份化改造，他按约定放弃了股份——这段履历让他后来判定“每个行业都能做一点，但不至于特别跨行”。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 5,
+    "id": "rent-collapse-flow",
+    "title": "长租公寓模式崩塌因果图",
+    "type": "机制连线图｜上方模式框，两支破坏因素箭头汇入崩塌框，再落爆雷标签",
+    "family": "机制连线图",
+    "design": "机制连线图｜上方模式框，两支破坏因素箭头汇入崩塌框，再落爆雷标签",
+    "relation": "N+1 被叫停、国家队入场两头挤压，模式随之崩塌",
+    "source": "后来突然就叫停了 / 国家队又入场 / 青客崩了 / 蛋壳崩了",
+    "source_verbatim": false,
+    "source_len": 31,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "16 年旭辉投 10 亿做长租公寓，他们还做成民企第一单 REITs（浦江镇两栋楼）。但 N+1 被叫停、建行与上海地产等国家队抢进场，青客、蛋壳（都曾在美国上市）先后爆雷——18 年他判断退场，团队想坚持，他走了。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 6,
+    "id": "timing-compare",
+    "title": "养老太早与艾灸正当时的对照",
+    "type": "双卡对照组件｜左灰卡进太早亏大钱，右橙卡正当时挂三个关键大数",
+    "family": "双卡对照组件",
+    "design": "双卡对照组件｜左灰卡进太早亏大钱，右橙卡正当时挂三个关键大数",
+    "relation": "退休人群有钱愿养生之后进场才成立，太早与正当时差出一个时代",
+    "source": "那是亏大钱了…进的有点早了 / 2万家门店…一天是全中国有200万人进店",
+    "source_verbatim": false,
+    "source_len": 36,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "cmp-col bad",
+     "kn",
+     "cmp-col good",
+     "cmp"
+    ],
+    "labels": [
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "当年搞养老：太早"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "亏大钱"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "如今的艾灸企业：正当时"
+     },
+     {
+      "tag": "b",
+      "cls": "kn",
+      "text": "2 万家"
+     },
+     {
+      "tag": "b",
+      "cls": "kn",
+      "text": "100 亿"
+     },
+     {
+      "tag": "b",
+      "cls": "kn",
+      "text": "200 万人"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "退休人群有钱又愿养生之后，这门生意才成立。他由此感叹：做信息化、推新装备，都不能太早。"
+     }
+    ],
+    "label_count": 7
+   },
+   {
+    "idx": 7,
+    "id": "stage-loop",
+    "title": "硅片台闭环控制示意",
+    "type": "闭环机制图｜「走得准」与「看得准」双向闭环，下挂精度与振动要求",
+    "family": "闭环机制图",
+    "design": "闭环机制图｜「走得准」与「看得准」双向闭环，下挂精度与振动要求",
+    "relation": "光刻要准，硅片台运动与检测必须构成闭环，对振动和精度要求极高",
+    "source": "弄得准就必须下面要走得准 / 眼睛要看得准 / 它是一个闭环系统",
+    "source_verbatim": false,
+    "source_len": 32,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "光刻要准，硅片台既要走得准、又要看得准，两者闭环互校——对振动与精度的苛刻要求，正是磁悬浮技术不可替代的原因。当年国内智能制造近乎空白：机器人只有新松等少数几家，汇川也刚起步，富士康还在大量用人工。他判断自动化、智能化、无人化必然到来，于是出来创业。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 8,
+    "id": "startup-equity-plate",
+    "title": "创业启动与股权条款铭牌",
+    "type": "条款铭牌卡｜等宽字体行式账本，资金、股权、机制分段虚线分隔",
+    "family": "条款铭牌卡",
+    "design": "条款铭牌卡｜等宽字体行式账本，资金、股权、机制分段虚线分隔",
+    "relation": "小钱克制地花，股权结构一开始就把决策权理顺",
+    "source": "天使的就是投了大概有400万 / 每个月固定的薪资就税前5000块钱…拿5年",
+    "source_verbatim": false,
+    "source_len": 38,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "plate-title mono",
+     "led-src mono",
+     "kn",
+     "led-txt",
+     "ledger",
+     "plate"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "天使轮"
+     },
+     {
+      "tag": "b",
+      "cls": "kn",
+      "text": "400 万"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "10%"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "无回购条款"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "· 个人投资者 · 占约 股份 ·"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "团队"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "5000 元/月"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "5 年"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "固定薪资税前 ，拿了"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "自筹"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "四五百万"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "每人凑十几万，合计启动资金约"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "结构"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "有限合伙持股平台 · 创始人占多 · 同股同权 · 无 AB 股"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "机制"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "签一致行动人协议——过程可以有不同声音，决策不能"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "天使是认识创始人的个人投资者——“知道你是个干事的人”，所以没设回购条款。他判断制造业融资本来就晚于互联网，是借着天使投资的概念起来的东风。"
+     }
+    ],
+    "label_count": 17
+   },
+   {
+    "idx": 9,
+    "id": "funding-timeline",
+    "title": "融资轮次刻度时间线（含两道坎）",
+    "type": "竖排里程碑｜左侧年份刻度加橙点逐轮列金额，红点标出资金紧张阶段",
+    "family": "竖排里程碑",
+    "design": "竖排里程碑｜左侧年份刻度加橙点逐轮列金额，红点标出资金紧张阶段",
+    "relation": "天使后约四年才到 A 轮，两道坎分别靠追加天使与 A 轮接住，23 年估值约 30 亿",
+    "source": "A轮差不多在19 20年 / 23年是最后一轮，差不多在30个亿左右",
+    "source_verbatim": false,
+    "source_len": 34,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "年份为约数。B 轮起有两三家政府基金参与（占比不大），此前更多是个人私募与市场机构；23 年底改为股份有限公司，目前上市辅导中。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 10,
+    "id": "investor-tone-compare",
+    "title": "选股东的两条标准",
+    "type": "双卡对照组件｜左筛掉的互联网式快钱，右选进的长期陪跑股东",
+    "family": "双卡对照组件",
+    "design": "双卡对照组件｜左筛掉的互联网式快钱，右选进的长期陪跑股东",
+    "relation": "A 轮股东理念决定后续资本节奏，选错钱会逼企业动作变形",
+    "source": "互联网背景的…更激进一点 / 也不会说很激进要求你…动作就变形了",
+    "source_verbatim": false,
+    "source_len": 32,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "cmp-col bad",
+     "cmp-col good",
+     "cmp"
+    ],
+    "labels": [
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "筛掉的：互联网式快钱"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "动作变形"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "选进的：长期陪跑股东"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "追加过投资"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "如今这几家股东全部长期化。很多人公司在过程中被资本逼走样——他们认为这是大问题。"
+     }
+    ],
+    "label_count": 5
+   },
+   {
+    "idx": 11,
+    "id": "credit-steps",
+    "title": "银行授信规模阶梯",
+    "type": "阶梯图｜四格台阶示意授信从两三百万逐步升到几千万",
+    "family": "阶梯图",
+    "design": "阶梯图｜四格台阶示意授信从两三百万逐步升到几千万",
+    "relation": "授信随企业成长与银行关系逐步放大，多银行合计",
+    "source": "授信个两三百…后面又变成500万，后面又变成1000万，后面再到几千万",
+    "source_verbatim": false,
+    "source_len": 35,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "授信分散在开户行与业务行：开户行授信更大；资金流分散进出几家银行，按区域客户分设账户。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 12,
+    "id": "loan-rolling-demo",
+    "title": "流贷滚动压力试算（示例）",
+    "type": "交互试算组件｜切换是否叠加流贷，月度资金柱状图即时重绘并给出结论",
+    "family": "交互试算组件",
+    "design": "交互试算组件｜切换是否叠加流贷，月度资金柱状图即时重绘并给出结论",
+    "relation": "上半年集中交付借钱、年底回款归还，流贷把全年资金从负数抬回正数",
+    "source": "上半年有些项目比较集中…资金有压力，就要通过贷款承接这些项目",
+    "source_verbatim": false,
+    "source_len": 30,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "demo-title mono",
+     "on",
+     "seg",
+     "demo-head",
+     "mid",
+     "chart",
+     "months",
+     "legend",
+     "demo-out",
+     "demo-note",
+     "demo"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "demo-title mono",
+      "text": "LOAN ROLLING · 示例试算"
+     },
+     {
+      "tag": "button",
+      "cls": "on",
+      "text": "不叠流贷"
+     }
+    ],
+    "label_count": 2
+   },
+   {
+    "idx": 13,
+    "id": "policy-ledger",
+    "title": "已享受政策清单铭牌",
+    "type": "政策账本卡｜按来源分行列示已享受的政策与对应内容",
+    "family": "政策账本卡",
+    "design": "政策账本卡｜按来源分行列示已享受的政策与对应内容",
+    "relation": "研发、人才、工厂、税收多线政策共同支撑近 10 倍营收增长",
+    "source": "从22年开始业务快速增长…实现一个将近10倍的一个营收的一个增长",
+    "source_verbatim": false,
+    "source_len": 32,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "plate-title mono",
+     "led-src mono",
+     "led-txt",
+     "ledger",
+     "plate",
+     "insight"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "科委"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "科技小巨人"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "小巨人培育企业 → 今年申报正式的；张江园区高成长类支持（注册于大张江园区）"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "科委"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "揭榜挂帅"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "闵行区：磁悬浮传输装备核心技术攻关，去年获资金补助"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "经信委"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "首台套"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "：23 年获认定、两三百万财政支持；今年新系列再获首台套专项"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "经信委"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "国产替代"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "半导体领域研发专项（与高校联合攻关）"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "市级"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "工业上楼"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "项目：支持新工厂建设"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "人才"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "“万人计划”"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "创始人去年获国家；员工获市、区人才称号，配租房与安家补贴"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "税收"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "专精特新"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "高新技术企业 + 国家企业优惠；加计扣除等基本政策"
+     },
+     {
+      "tag": "span",
+      "cls": "led-src mono",
+      "text": "知产"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "30 余万"
+     },
+     {
+      "tag": "div",
+      "cls": "led-txt",
+      "text": "市里批约 知识产权海外布局项目"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "科委、经信委之外，市里曾专门批地建新工厂（园区对面）；科技管理干部学院已组织超 200 人次来现场教学（每批五六十到七八十人）。"
+     }
+    ],
+    "label_count": 25
+   },
+   {
+    "idx": 14,
+    "id": "first-unit-toggle",
+    "title": "首台套申请资格切换",
+    "type": "交互切换组件｜切换有无执行订单，即时显示申报资格结论",
+    "family": "交互切换组件",
+    "design": "交互切换组件｜切换有无执行订单，即时显示申报资格结论",
+    "relation": "首台套认定必须拿已有订单去申报，没有订单就拿不到",
+    "source": "拿已有已有的订单，你要去申请这个项目…否则你没有订单，拿首台套是拿不到的",
+    "source_verbatim": false,
+    "source_len": 36,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "demo-title mono",
+     "on",
+     "seg",
+     "demo-head",
+     "fu-t",
+     "fu-out ok",
+     "demo-note",
+     "demo"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "demo-title mono",
+      "text": "FIRST-UNIT CHECK · 资格判定"
+     },
+     {
+      "tag": "button",
+      "cls": "on",
+      "text": "已有执行订单"
+     },
+     {
+      "tag": "span",
+      "cls": "fu-t",
+      "text": "✔ 有资格申请"
+     },
+     {
+      "tag": "div",
+      "cls": "demo-note",
+      "text": "申报项目须以真实订单为配套，不能作假——这是企业自己的原话逻辑。"
+     }
+    ],
+    "label_count": 4
+   },
+   {
+    "idx": 15,
+    "id": "patent-plate",
+    "title": "专利数字铭牌与海外风险",
+    "type": "数字铭牌卡｜四个授权数字块下挂海外封展风险条",
+    "family": "数字铭牌卡",
+    "design": "数字铭牌卡｜四个授权数字块下挂海外封展风险条",
+    "relation": "海外是下一步突破点，PCT 布局先行；海外布展有被现场查封的真实风险",
+    "source": "授权的部分有一百零几项 / 今年申新申请了四十几项 / 现场就直接给你封了",
+    "source_verbatim": false,
+    "source_len": 37,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "plate-title mono",
+     "nv",
+     "nl",
+     "num-cell",
+     "num-strip",
+     "plate",
+     "risk"
+    ],
+    "labels": [
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "105+"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "授权发明专利"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "200+"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "申请中"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "近20"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "海外专利"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "40+"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "今年新申请 PCT"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "海外布展风险："
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "海外专利成本很高，但必须布局：海外销售是下一个突破点，没有海外专利布局，出去会很麻烦。"
+     }
+    ],
+    "label_count": 10
+   },
+   {
+    "idx": 16,
+    "id": "sys-experience",
+    "title": "申报系统顺堵对照",
+    "type": "双栏对照组件｜左列顺畅体验，右列申报堵点",
+    "family": "双栏对照组件",
+    "design": "双栏对照组件｜左列顺畅体验，右列申报堵点",
+    "relation": "系统集成与数据调取在减负，高企申报的内存瓶颈仍需缓解",
+    "source": "把这些系统全部集成起来…是一个比较减负的事情 / 它就是没有那么多内存",
+    "source_verbatim": false,
+    "source_len": 35,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "cmp-col",
+     "cmp"
+    ],
+    "labels": [
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "顺的：集成与调取"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "直接调取"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "堵的：高企内存墙"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "几十张"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "看不清"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "高企是国家级认定，材料天然重——“系统希望你展示更多”与企业端“传不上去”是天然矛盾；方向是继续扩容加材料瘦身。"
+     }
+    ],
+    "label_count": 6
+   },
+   {
+    "idx": 17,
+    "id": "market-map",
+    "title": "客户行业热度分组",
+    "type": "分组卡组件｜多用与少用两栏分组，下挂数字条与诉求条",
+    "family": "分组卡组件",
+    "design": "分组卡组件｜多用与少用两栏分组，下挂数字条与诉求条",
+    "relation": "新技术民企导入快，国企主导的行业更保守，希望政策推一把",
+    "source": "民营企业…导入也会比较快一点 / 像一些国有企业…就比较保守",
+    "source_verbatim": false,
+    "source_len": 30,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "cmp-col good",
+     "cmp-col",
+     "cmp",
+     "nv",
+     "nl",
+     "num-cell",
+     "num-strip",
+     "insight"
+    ],
+    "labels": [
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "用得多"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "用得少"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "5亿+"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "25 年销售额（预计）"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "+20%"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "今年预计增速"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "600-700"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "员工人数"
+     },
+     {
+      "tag": "div",
+      "cls": "nv",
+      "text": "10倍"
+     },
+     {
+      "tag": "div",
+      "cls": "nl",
+      "text": "近 3-5 年营收增长"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "市场应用推广"
+     },
+     {
+      "tag": "div",
+      "cls": "insight",
+      "text": "创始人最想要的一件事：支持——鼓励国企把新装备用起来，应用前景会更宽。制造业整体不景气，20% 增长背后也承受着压力。"
+     }
+    ],
+    "label_count": 12
+   },
+   {
+    "idx": 18,
+    "id": "factory-compare",
+    "title": "现在租楼与新工厂对比",
+    "type": "双卡对照组件｜左现状分散租楼，右规划一条线工业上楼",
+    "family": "双卡对照组件",
+    "design": "双卡对照组件｜左现状分散租楼，右规划一条线工业上楼",
+    "relation": "分散租楼拖车转运拖累效率，新工厂把整套工艺整合进一条线",
+    "source": "我们有五个地方…拿拖车拖来拖去 / 会把整个生产工艺流程整合起来",
+    "source_verbatim": false,
+    "source_len": 32,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "cmp-col",
+     "cmp-col good",
+     "cmp"
+    ],
+    "labels": [
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "现在：租约 2.5 万+ ㎡"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "5 栋楼"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "拖车地面转运"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "新工厂：投资超 10 亿（未来三年）"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "一条线"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "十倍业务"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "扩张节奏是“一步步来”：先 3 倍，再 3 倍，“一下子吃个胖子”不行。青浦的福赛特新厂房主体结构已封顶，双方可能找交叉合作。"
+     }
+    ],
+    "label_count": 7
+   },
+   {
+    "idx": 19,
+    "id": "sensor-data-flow",
+    "title": "定子数据基座流向",
+    "type": "机制连线图｜定子传感器汇入数据基座，再分流三个 AI 用途",
+    "family": "机制连线图",
+    "design": "机制连线图｜定子传感器汇入数据基座，再分流三个 AI 用途",
+    "relation": "装备自带海量传感数据，是做工业 AI 的天然优势",
+    "source": "定子上面其实是布满了这个传感器的…必须把这些数据用起来",
+    "source_verbatim": false,
+    "source_len": 27,
+    "svg": 1,
+    "table": 0,
+    "classes": [],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "大工厂的智能工厂、黑灯工厂需求逼着把数据用起来；每个行业的运动 know-how 各不相同，可以借 AI 深度挖掘——这是这家公司的护城河。"
+     }
+    ],
+    "label_count": 1
+   }
+  ],
+  "distinct_class_combos": 12,
+  "class_combos": [
+   [
+    "",
+    8
+   ],
+   [
+    "float-g",
+    1
+   ],
+   [
+    "cmp-col bad | kn | cmp-col good | cmp",
+    1
+   ],
+   [
+    "plate-title mono | led-src mono | kn | led-txt | ledger | plate",
+    1
+   ],
+   [
+    "cmp-col bad | cmp-col good | cmp",
+    1
+   ],
+   [
+    "demo-title mono | on | seg | demo-head | mid | chart | months | legend | demo-out | demo-note | demo",
+    1
+   ],
+   [
+    "plate-title mono | led-src mono | led-txt | ledger | plate | insight",
+    1
+   ],
+   [
+    "demo-title mono | on | seg | demo-head | fu-t | fu-out ok | demo-note | demo",
+    1
+   ],
+   [
+    "plate-title mono | nv | nl | num-cell | num-strip | plate | risk",
+    1
+   ],
+   [
+    "cmp-col | cmp",
+    1
+   ],
+   [
+    "cmp-col good | cmp-col | cmp | nv | nl | num-cell | num-strip | insight",
+    1
+   ],
+   [
+    "cmp-col | cmp-col good | cmp",
+    1
+   ]
+  ],
+  "family_dist": [
+   [
+    "双卡对照组件",
+    3
+   ],
+   [
+    "机制连线图",
+    2
+   ],
+   [
+    "机制示意插画",
+    1
+   ],
+   [
+    "三柱阶梯图",
+    1
+   ],
+   [
+    "双景对比插画",
+    1
+   ],
+   [
+    "刻度式横向时间线",
+    1
+   ],
+   [
+    "闭环机制图",
+    1
+   ],
+   [
+    "条款铭牌卡",
+    1
+   ],
+   [
+    "竖排里程碑",
+    1
+   ],
+   [
+    "阶梯图",
+    1
+   ],
+   [
+    "交互试算组件",
+    1
+   ],
+   [
+    "政策账本卡",
+    1
+   ],
+   [
+    "交互切换组件",
+    1
+   ],
+   [
+    "数字铭牌卡",
+    1
+   ],
+   [
+    "双栏对照组件",
+    1
+   ],
+   [
+    "分组卡组件",
+    1
+   ]
+  ]
+ },
+ "vt3": {
+  "path": "C:\\Temp\\vt3_frame.html",
+  "title": "机场照明巡检机器人合作洽谈纪要",
+  "design_direction": "",
+  "css_var_count": 20,
+  "css_vars": {
+   "--font": "-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",sans-serif",
+   "--page-bg": "#f2f5f9",
+   "--surface": "#ffffff",
+   "--surface-2": "#eef2f8",
+   "--text": "#1c2634",
+   "--muted": "#5a6a80",
+   "--accent": "#c96a08",
+   "--hl": "#a35606",
+   "--chip-on": "#ffffff",
+   "--steel": "#31688a",
+   "--ok": "#2e7d4f",
+   "--bad": "#b23f39",
+   "--tint-a": "rgba(201,106,8,.09)",
+   "--tint-b": "rgba(49,104,138,.10)",
+   "--tint-g": "rgba(46,125,79,.10)",
+   "--tint-r": "rgba(178,63,57,.09)",
+   "--line": "#dde5ee",
+   "--line-strong": "#b9c6d6",
+   "--fig-bg": "#f7f9fc",
+   "--fig-node": "#ffffff"
+  },
+  "module_count": 0,
+  "modules": [],
+  "figure_count": 16,
+  "figures": [
+   {
+    "idx": 1,
+    "id": "intranet-scope",
+    "title": "机场内网统一管控范围",
+    "type": "关系示意图",
+    "family": "关系示意图",
+    "design": "",
+    "relation": "无人机、人员与车辆定位、轨迹、照明后台与航班信息统一纳入机场内网受控，机器人规划接入",
+    "source": "无人机在内网全部受控；人员定位、车辆定位、车辆轨迹全部在内网完成",
+    "source_verbatim": false,
+    "source_len": 32,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "nB",
+     "sm",
+     "sx",
+     "nA",
+     "st",
+     "n0",
+     "nD",
+     "ln",
+     "lnd"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "照明控制后台"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "航班信息"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "跑道·机位分配"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "无人机管控"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "机场内网"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "防火墙 · 加密"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "人员定位"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "车辆定位与轨迹"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "巡检机器人"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "规划接入"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "候机区外网经多层加密接入、访问偏慢；内网设两道以上防火墙——这是安全协议的要求，不是没设防。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 2,
+    "id": "lamp-lifecycle",
+    "title": "灯具失效：预判模式与事后模式",
+    "type": "时间线对比图",
+    "family": "时间线对比图",
+    "design": "",
+    "relation": "系统提前数月预告失效并留出更换窗口，替代坏了才报的被动抢修",
+    "source": "我会判断这个灯提前几个月失效……不是坏了再告诉我，坏了再告诉我没有意义",
+    "source_verbatim": false,
+    "source_len": 35,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "st",
+     "ln",
+     "ndot",
+     "rdot",
+     "sm",
+     "sx",
+     "lnA",
+     "adot",
+     "sa"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "事后模式 · 坏了才报"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "灯具运行"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "损坏后才告警"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "被动抢修"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "照度已受影响"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "预判模式 · 系统自判寿命"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "灯具运行"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "提前数月预告失效"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "计划性更换"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "预留更换窗口"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "寿命判断由系统自动完成；「坏了再告诉我没有意义」——预判的价值在于为更换留出准备期。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 3,
+    "id": "sensor-necessity",
+    "title": "电气自检盲区与光谱仪补位",
+    "type": "机制对比图",
+    "family": "机制对比图",
+    "design": "",
+    "relation": "电压电流监测测不到光衰与毫安级颗粒故障，需第三方光谱仪判定色温与照度",
+    "source": "电压电流没有变化测不出来；颗粒坏了几个毫安的电流变化会被屏蔽掉",
+    "source_verbatim": false,
+    "source_len": 31,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "sx",
+     "n0",
+     "sm",
+     "ln",
+     "ah",
+     "nR",
+     "sr",
+     "nB",
+     "nG",
+     "sg"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "系统内置 · 电气自检"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "电压电流监测"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "光衰 · 颗粒失效"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "仅几 mA 级变化"
+     },
+     {
+      "tag": "text",
+      "cls": "sr",
+      "text": "测不出"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "第三方 · 光学检测"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "移动光谱仪"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "色温 + 照度"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "直接读出光输出"
+     },
+     {
+      "tag": "text",
+      "cls": "sg",
+      "text": "可判定故障"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "系统自身电流波动达几十 mA，几 mA 的故障信号会被掩盖；毫安级阈值判故障在逻辑上不成立。杆上固定光感只做「天黑亮灯」的整体控制。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 4,
+    "id": "inspection-loop",
+    "title": "巡检与自动调光闭环",
+    "type": "闭环流程图",
+    "family": "闭环流程图",
+    "design": "",
+    "relation": "机器人定期逐点位测照度，不合格触发后台自动调光并复测，全程无需人工",
+    "source": "每天或每周定期巡检，每个点位测地面照度，不合格就自动调整，不需要人调",
+    "source_verbatim": false,
+    "source_len": 34,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "n0",
+     "st",
+     "sx",
+     "nA",
+     "ln",
+     "ah",
+     "sa"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "定期出发"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "每日 / 每周"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "逐点位测照度"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "机位约 1㎡ 一个点"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "后台自动调光"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "无需人工"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "复测确认"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "合格 → 下一点位"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "照度闭环"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "全程无人工"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "发现问题靠机器人，解决问题靠系统——巡检是定期的，不追求实时反馈。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 5,
+    "id": "pudong-timeline",
+    "title": "浦东四期部署时间线",
+    "type": "流程时间线",
+    "family": "流程时间线",
+    "design": "",
+    "relation": "三期已建成，四期招投标完成，流程收尾后预计12月底开始灯系统部署",
+    "source": "招投标已全部完成，走完流程基本上12月底灯系统就开始部署",
+    "source_verbatim": false,
+    "source_len": 28,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "ln",
+     "lnAd",
+     "ndot",
+     "adot",
+     "sm",
+     "sw",
+     "sa",
+     "sx"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "一至三期已建成"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "四期招投标完成"
+     },
+     {
+      "tag": "text",
+      "cls": "sw",
+      "text": "现在"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "流程收尾中"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "预计12月底"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "灯系统开始部署"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "巡检机器人"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "补齐最终闭环"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "一至三期系统全部纳入四期控制（三期照明亦为该团队承建）；四期与樟宜五期并行，为当前两大项目。"
+     }
+    ],
+    "label_count": 9
+   },
+   {
+    "idx": 6,
+    "id": "robot-positioning",
+    "title": "巡检机器人双定位模式",
+    "type": "对比示意图",
+    "family": "对比示意图",
+    "design": "",
+    "relation": "有内网直接读取定点坐标；无网络时自主扫描建图，关键点贴标志点保证重启可定位",
+    "source": "有我的网络定位比较简单；樟宜机场没有网络定位，必须机器人自己去定位",
+    "source_verbatim": false,
+    "source_len": 33,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "panel",
+     "sb",
+     "lnT",
+     "lnd",
+     "bdot",
+     "sx",
+     "sm",
+     "sa",
+     "nA",
+     "scan",
+     "adot"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sb",
+      "text": "模式一 · 内网定位（有网络）"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "机器人"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "后台已有定点坐标"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "机器人直接读取"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "定位简单"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "模式二 · 自主定位（无网络，如樟宜）"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "首扫区域（较慢）"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "机器人"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "标志点"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "首次扫描建图（较慢）"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "之后按网格定位"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "初始点被挪动须重扫"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "关键位置贴标志点"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "宕机重启也能立即定位"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "军工等涉密场所完全禁网，物理定位是唯一方式；升级方向：直接导入机场地图并设首定位点，省去首扫。"
+     }
+    ],
+    "label_count": 15
+   },
+   {
+    "idx": 7,
+    "id": "robot-form",
+    "title": "巡检机型选择",
+    "type": "对比卡片",
+    "family": "对比卡片",
+    "design": "",
+    "relation": "四足为首选，轮足与轮式按场景选用，速度只需匹配定期巡检节奏",
+    "source": "四足机器人便宜本身也要用；定期巡检一个机位一两分钟测完没有问题",
+    "source_verbatim": false,
+    "source_len": 31,
+    "svg": 3,
+    "table": 0,
+    "classes": [
+     "ficon",
+     "pick",
+     "fcard f-a",
+     "fcard",
+     "fgrid"
+    ],
+    "labels": [
+     {
+      "tag": "i",
+      "cls": "pick",
+      "text": "首选"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "四足"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "轮足"
+     },
+     {
+      "tag": "h4",
+      "cls": "",
+      "text": "轮式"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "机场/港口地面平整度高，各形态均适用；巡检节奏宽松——每机位 1-2 分钟测完即可，无需毫秒级响应。"
+     }
+    ],
+    "label_count": 5
+   },
+   {
+    "idx": 8,
+    "id": "robot-payload",
+    "title": "机器人载荷与连接架构",
+    "type": "架构示意图",
+    "family": "架构示意图",
+    "design": "",
+    "relation": "光谱仪与通讯模块由机器人一体供电，模块间有线、对后台无线并协议打通",
+    "source": "设备加通讯模块就1kg；12伏3.3伏从机器人走；通讯模块和机器狗协议要打通",
+    "source_verbatim": false,
+    "source_len": 38,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "sx",
+     "nA",
+     "st",
+     "nB",
+     "ln",
+     "lnd",
+     "bdot",
+     "lnB",
+     "scan",
+     "lnBd",
+     "sb",
+     "sm"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "一体供电"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "光谱仪"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "12V · 机器人供电"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "通讯模块"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "3.3V · 无线回传"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "有线"
+     },
+     {
+      "tag": "text",
+      "cls": "sb",
+      "text": "无线"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "照明后台系统"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "协议与机器狗打通"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "协议打通后机器狗整机受控，指令几乎全无线"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "手持光谱仪时代的内置蓄电池取消，设备只保留通讯接口；两套无线模块不合算，统一走一套链路。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 9,
+    "id": "safety-interlock",
+    "title": "航班联动安全联锁与巡检频率",
+    "type": "联锁流程图",
+    "family": "联锁流程图",
+    "design": "",
+    "relation": "机位空闲方可巡检，在飞或占用跑道时禁止进入；人工月检实际半年一测",
+    "source": "一旦有航班在跑道或在飞状态机器人不可能进去；规定一个月测一次基本半年一测",
+    "source_verbatim": false,
+    "source_len": 36,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "nB",
+     "sm",
+     "ln",
+     "ah",
+     "n0",
+     "st",
+     "ahG",
+     "ahR",
+     "sg",
+     "sr",
+     "nG",
+     "sx",
+     "nR"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "航班信息（仅内网）"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "机位状态？"
+     },
+     {
+      "tag": "text",
+      "cls": "sg",
+      "text": "空闲"
+     },
+     {
+      "tag": "text",
+      "cls": "sr",
+      "text": "在飞 / 占用跑道"
+     },
+     {
+      "tag": "text",
+      "cls": "sg",
+      "text": "允许巡检"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "可随时检，不受人工频次限制"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "人工：规定月检 · 实际半年一测"
+     },
+     {
+      "tag": "text",
+      "cls": "sr",
+      "text": "禁止进入"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "航班在跑道或起飞状态"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "安全协议硬约束"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "巡检窗口由航班信息实时决定——这也是机器人巡检频次能高于人工的原因。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 10,
+    "id": "roles",
+    "title": "合作分工",
+    "type": "角色分工图",
+    "family": "角色分工图",
+    "design": "",
+    "relation": "田教授团队出技术，陈经理完成机器人本体，企业方供场景与系统，合伙公司推动技术转移",
+    "source": "陈经理这边把机器人完成……我和田老师有个合伙公司把技术变成技术转移",
+    "source_verbatim": false,
+    "source_len": 33,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "rhub",
+     "rtag",
+     "rname",
+     "rcard",
+     "rgrid"
+    ],
+    "labels": [
+     {
+      "tag": "div",
+      "cls": "rhub",
+      "text": "巡检机器人项目"
+     },
+     {
+      "tag": "div",
+      "cls": "rtag",
+      "text": "技术供给"
+     },
+     {
+      "tag": "div",
+      "cls": "rname",
+      "text": "田教授团队"
+     },
+     {
+      "tag": "div",
+      "cls": "rtag",
+      "text": "本体研制"
+     },
+     {
+      "tag": "div",
+      "cls": "rname",
+      "text": "陈经理"
+     },
+     {
+      "tag": "div",
+      "cls": "rtag",
+      "text": "场景与系统"
+     },
+     {
+      "tag": "div",
+      "cls": "rname",
+      "text": "企业方（胡总）"
+     },
+     {
+      "tag": "div",
+      "cls": "rtag",
+      "text": "转化载体"
+     },
+     {
+      "tag": "div",
+      "cls": "rname",
+      "text": "合伙公司"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "四方对应「技术—本体—场景—转化」四个环节，缺一不可。"
+     }
+    ],
+    "label_count": 10
+   },
+   {
+    "idx": 11,
+    "id": "next-steps",
+    "title": "落地方案推进步骤",
+    "type": "流程步骤",
+    "family": "流程步骤",
+    "design": "",
+    "relation": "提供巡检面积后选型机器狗并考虑轮班充电，出概要方案与预算并建群对接",
+    "source": "您提供大概巡检的面积，我选一个合适的机器狗……大概的方案和预算",
+    "source_verbatim": false,
+    "source_len": 31,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "snum",
+     "steps"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "snum",
+      "text": "1"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "企业提供巡检面积与需求"
+     },
+     {
+      "tag": "span",
+      "cls": "snum",
+      "text": "2"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "选型机器狗"
+     },
+     {
+      "tag": "span",
+      "cls": "snum",
+      "text": "3"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "输出概要方案 + 预算"
+     },
+     {
+      "tag": "span",
+      "cls": "snum",
+      "text": "4"
+     },
+     {
+      "tag": "b",
+      "cls": "",
+      "text": "建群对接"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "预算需覆盖研发投入；方案先求「对」，不追求详细。"
+     }
+    ],
+    "label_count": 9
+   },
+   {
+    "idx": 12,
+    "id": "market-fit",
+    "title": "量小面广：高校合作路线",
+    "type": "关系示意图",
+    "family": "关系示意图",
+    "design": "",
+    "relation": "应用面广但单机场仅两三台，适合高校科研突破后技术转移而非规模量产",
+    "source": "应用场景很广但量不可能大……跟高校合作最合适，高校先把它变成科研型突破型产品",
+    "source_verbatim": false,
+    "source_len": 38,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "nB",
+     "sb",
+     "sx",
+     "nA",
+     "sa",
+     "lnA",
+     "ahA",
+     "st"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "sb",
+      "text": "应用面广"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "全国机场均可推广"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "港口等场景可复用"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "新疆规划新建 12 个机场"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "单点量小"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "单机场最多 2-3 台封顶"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "需求存在但无法上量"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "不适合规模化产品路线"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "路线：高校先做科研型突破产品 → 技术转移落地"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "企业与田教授的合伙公司即为承接转移而设"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "广度与数量共同决定路线：先由高校做几台验证，成熟后再放大。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 13,
+    "id": "port-scenarios",
+    "title": "港口巡检对象与方式",
+    "type": "对照表",
+    "family": "对照表",
+    "design": "",
+    "relation": "廊道与翻车机房用机器人巡检，岸桥上部用无人机，运营数据与港口系统联动",
+    "source": "巡检廊道和翻车机房，岸桥用无人机飞进去检测；运营指令进入港口系统都知道",
+    "source_verbatim": false,
+    "source_len": 35,
+    "svg": 0,
+    "table": 1,
+    "classes": [
+     "ktable",
+     "table-wrap"
+    ],
+    "labels": [
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "上海港（洋山）一至五期照明均出自该团队（一、二期在飞乐时期，三至五期为现公司）；国外港口生态仍以 ABB、西门子为主，港口强弱电专家稀缺——企业正在补强的方向。"
+     }
+    ],
+    "label_count": 1
+   },
+   {
+    "idx": 14,
+    "id": "wind-turbine-compare",
+    "title": "垂直轴与水平轴风机对比",
+    "type": "对比图",
+    "family": "对比图",
+    "design": "",
+    "relation": "垂直轴抗风强适合港口台风环境，但发电率比水平轴低约30%",
+    "source": "水平轴抗风能力很差；垂直轴风能利用率低，低大概30%",
+    "source_verbatim": false,
+    "source_len": 26,
+    "svg": 1,
+    "table": 0,
+    "classes": [
+     "panel",
+     "ln",
+     "bdot",
+     "bl",
+     "st",
+     "sx",
+     "panelA",
+     "sm",
+     "bar1",
+     "sb",
+     "bar2",
+     "sa"
+    ],
+    "labels": [
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "水平轴"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "抗风差 · 台风天易吹断"
+     },
+     {
+      "tag": "text",
+      "cls": "st",
+      "text": "垂直轴（港口方案）"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "抗风强 · 台风天可靠"
+     },
+     {
+      "tag": "text",
+      "cls": "sx",
+      "text": "发电率对比（水平轴 = 100%）"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "水平轴"
+     },
+     {
+      "tag": "text",
+      "cls": "sb",
+      "text": "100%（基准）"
+     },
+     {
+      "tag": "text",
+      "cls": "sm",
+      "text": "垂直轴"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "≈70%"
+     },
+     {
+      "tag": "text",
+      "cls": "sa",
+      "text": "低约 30%"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "配套杆下储能、按波峰波谷调度；垂直轴刹车锁定后不偏航，抗风能力取决于灯杆本体——安全优先于 30% 的发电率损失。"
+     }
+    ],
+    "label_count": 11
+   },
+   {
+    "idx": 15,
+    "id": "funding-layers",
+    "title": "研发资金分层",
+    "type": "对比条形图",
+    "family": "对比条形图",
+    "design": "",
+    "relation": "千万级流向高校顶尖专家，百万级多给学校，上海二三十万级多直接给企业",
+    "source": "浙江一级项目1200万全是高校专家；上海二三十万的全是给企业",
+    "source_verbatim": false,
+    "source_len": 30,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "fb-tag",
+     "fb-head",
+     "fb-fill fb-f1",
+     "fb-track",
+     "fbar",
+     "fb-fill fb-f2",
+     "fb-fill fb-f3"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "fb-tag",
+      "text": "高校顶尖专家主导"
+     },
+     {
+      "tag": "span",
+      "cls": "fb-tag",
+      "text": "多给学校 · 要求产品价值"
+     },
+     {
+      "tag": "span",
+      "cls": "fb-tag",
+      "text": "多直接给企业"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "量级决定流向：千万级锚定高校顶尖团队，百万级校企绑定，小额直达企业。"
+     }
+    ],
+    "label_count": 4
+   },
+   {
+    "idx": 16,
+    "id": "unitree-timeline",
+    "title": "宇树参观时间线",
+    "type": "时间线",
+    "family": "时间线",
+    "design": "",
+    "relation": "2019年获推荐参观未去，2024年带学生前往，随后公司爆发",
+    "source": "19年田老师就让我去看看宇数……24年才带着学生去，人家就火了",
+    "source_verbatim": false,
+    "source_len": 31,
+    "svg": 0,
+    "table": 0,
+    "classes": [
+     "yr",
+     "utl"
+    ],
+    "labels": [
+     {
+      "tag": "span",
+      "cls": "yr",
+      "text": "2019"
+     },
+     {
+      "tag": "span",
+      "cls": "yr",
+      "text": "2024"
+     },
+     {
+      "tag": "span",
+      "cls": "yr",
+      "text": "此后"
+     },
+     {
+      "tag": "figcaption",
+      "cls": "",
+      "text": "同一项技术判断，前后差了五年——爆发发生在「看不上」之后。"
+     }
+    ],
+    "label_count": 4
+   }
+  ],
+  "distinct_class_combos": 16,
+  "class_combos": [
+   [
+    "nB | sm | sx | nA | st | n0 | nD | ln | lnd",
+    1
+   ],
+   [
+    "st | ln | ndot | rdot | sm | sx | lnA | adot | sa",
+    1
+   ],
+   [
+    "sx | n0 | sm | ln | ah | nR | sr | nB | nG | sg",
+    1
+   ],
+   [
+    "n0 | st | sx | nA | ln | ah | sa",
+    1
+   ],
+   [
+    "ln | lnAd | ndot | adot | sm | sw | sa | sx",
+    1
+   ],
+   [
+    "panel | sb | lnT | lnd | bdot | sx | sm | sa | nA | scan | adot",
+    1
+   ],
+   [
+    "ficon | pick | fcard f-a | fcard | fgrid",
+    1
+   ],
+   [
+    "sx | nA | st | nB | ln | lnd | bdot | lnB | scan | lnBd | sb | sm",
+    1
+   ],
+   [
+    "nB | sm | ln | ah | n0 | st | ahG | ahR | sg | sr | nG | sx | nR",
+    1
+   ],
+   [
+    "rhub | rtag | rname | rcard | rgrid",
+    1
+   ],
+   [
+    "snum | steps",
+    1
+   ],
+   [
+    "nB | sb | sx | nA | sa | lnA | ahA | st",
+    1
+   ],
+   [
+    "ktable | table-wrap",
+    1
+   ],
+   [
+    "panel | ln | bdot | bl | st | sx | panelA | sm | bar1 | sb | bar2 | sa",
+    1
+   ],
+   [
+    "fb-tag | fb-head | fb-fill fb-f1 | fb-track | fbar | fb-fill fb-f2 | fb-fill fb-f3",
+    1
+   ],
+   [
+    "yr | utl",
+    1
+   ]
+  ],
+  "family_dist": [
+   [
+    "关系示意图",
+    2
+   ],
+   [
+    "时间线对比图",
+    1
+   ],
+   [
+    "机制对比图",
+    1
+   ],
+   [
+    "闭环流程图",
+    1
+   ],
+   [
+    "流程时间线",
+    1
+   ],
+   [
+    "对比示意图",
+    1
+   ],
+   [
+    "对比卡片",
+    1
+   ],
+   [
+    "架构示意图",
+    1
+   ],
+   [
+    "联锁流程图",
+    1
+   ],
+   [
+    "角色分工图",
+    1
+   ],
+   [
+    "流程步骤",
+    1
+   ],
+   [
+    "对照表",
+    1
+   ],
+   [
+    "对比图",
+    1
+   ],
+   [
+    "对比条形图",
+    1
+   ],
+   [
+    "时间线",
+    1
+   ]
+  ]
+ }
+}
