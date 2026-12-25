@@ -124,6 +124,130 @@ h1, h2, h3, h4 { scroll-margin-top: 1rem; }
 .fig-narrative .qt { font-size: 1.02em; color: #2c3e50; }
 .fig-narrative .at { font-size: .85em; color: #7b8a9b; margin-top: .3em; }
 .fig-narrative .pt { font-size: .9em; color: #43556a; margin-top: .45em; border-top: 1px dashed #e6dcc0; padding-top: .4em; }
+/* --- 交互族（v4.29 P4-2 · references/figure-grammar.md §11）
+   纯 CSS 零脚本：折叠 = <details>；切换 = checkbox + label + :checked ~ 兄弟选择器；
+   提示 = :hover / :focus-within 气泡。
+   契约：不得出现 script 标签 / 内联事件 / javascript URL；
+   基础 CSS 不使用 has() 组合选择器，类名不复用 recap 的折叠类名
+   （长文路径 CSS 契约，见 tests/test_recap_pipeline.py）。 */
+.fig-inter { margin: .4em 0; }
+.fig-inter-fold { margin: .5em 0; border: 1px solid #dbe4ef; border-radius: 9px; background: #fff; padding: .1em .9em .6em; }
+.fig-inter-fold > summary { cursor: pointer; list-style: none; font-weight: 700; color: #003070; }
+.fig-inter-fold > summary::-webkit-details-marker { display: none; }
+.fig-inter-fold > summary::before { content: "\25B8"; display: inline-block; width: 1em; color: #1a4480; }
+.fig-inter-fold[open] > summary::before { content: "\25BE"; }
+.fig-inter-body { margin-top: .45em; }
+.fig-inter-item { border-top: 1px dashed #e6edf5; padding: .35em 0; }
+.fig-inter-item:first-child { border-top: 0; }
+.fig-inter-t { font-weight: 700; color: #003070; font-size: .95em; }
+.fig-inter-x { font-size: .9em; color: #43556a; line-height: 1.6; }
+.fig-inter-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; }
+.fig-inter-switch { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fig-inter-switch-label { cursor: pointer; font-size: .88rem; color: #1a4480; background: #eef4fb; border: 1px solid #d5e3f2; border-radius: 999px; padding: .2em .8em; }
+.fig-inter-switch:focus-visible + .fig-inter-switch-label { outline: 2px solid #1a4480; outline-offset: 2px; }
+.fig-inter-toggle .tg-off, .fig-inter-toggle .tg-on { font-size: .9em; color: #43556a; line-height: 1.6; }
+.fig-inter-toggle .tg-on { display: none; }
+.fig-inter-switch:checked ~ .tg-on { display: block; }
+.fig-inter-switch:checked ~ .tg-off { display: none; }
+.fig-inter-hint { display: flex; flex-wrap: wrap; gap: .5em; }
+.fig-inter-tip { position: relative; display: inline-block; cursor: help; border-bottom: 1px dotted #b8860b; color: #1a4480; font-size: .9em; }
+.fig-inter-tip-body { position: absolute; left: 0; bottom: 1.5em; z-index: 5; min-width: 12em; max-width: 22em; padding: .5em .7em; border: 1px solid #dbe4ef; border-radius: 8px; background: #fff; color: #2c3e50; font-size: .86em; line-height: 1.55; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
+.fig-inter-tip:hover .fig-inter-tip-body, .fig-inter-tip:focus-within .fig-inter-tip-body { opacity: 1; visibility: visible; }
+/* 打印：折叠内容强制展开、两态都显示、提示静态化（不依赖悬停） */
+@media print {
+  .fig-inter-fold > .fig-inter-body { display: block !important; content-visibility: visible; }
+  .fig-inter-switch { display: none !important; }
+  .fig-inter-toggle .tg-off, .fig-inter-toggle .tg-on { display: block !important; }
+  .fig-inter-tip-body { position: static; opacity: 1 !important; visibility: visible !important; margin-top: .3em; border-style: dashed; }
+}
+/* 窄屏：提示气泡改静态展开，切换控件换行 */
+@media (max-width: 560px) {
+  .fig-inter-hint { flex-direction: column; align-items: flex-start; }
+  .fig-inter-tip-body { position: static; opacity: 1; visibility: visible; margin-top: .25em; }
+  .fig-inter-toggle { flex-direction: column; align-items: flex-start; gap: .4em; }
+}
+/* --- 语义色角色体系（v4.34 P3 · G-05）----------------------------------------
+   5 个角色（主强调 / 次强调 / 正面 / 负面 / 中性弱化），每个角色一深一浅两档。
+   语义：同一篇里多个图元之间必须能分出「焦点 / 另一条线 / 好坏 / 辅助」，
+   否则所有图元长得一样（= G-05 未解）。新族每族至少用 2 个角色。 */
+:root {
+  --fig-accent: #1a4480;        /* 主强调：当前焦点 / 主结论 */
+  --fig-accent-soft: #eef4fb;   /* 主强调浅底 */
+  --fig-accent-2: #b8860b;      /* 次强调：另一条线 / 另一类信息 */
+  --fig-accent-2-soft: #fffdf5; /* 次强调浅底 */
+  --fig-ok: #2e7d4f;            /* 正面语义：通过 / 推荐 / 收益 */
+  --fig-ok-soft: #e8f4ec;       /* 正面浅底 */
+  --fig-bad: #c23a2b;           /* 负面语义：否决 / 风险 / 代价 */
+  --fig-bad-soft: #fbe9e5;      /* 负面浅底 */
+  --fig-muted: #5a6b7f;         /* 中性 / 弱化：辅助信息 */
+}
+/* --- v4.34 P3 新增 8 族（版式补齐 · gap-matrix G-11/12/13/14/15/17/18/19）--- */
+/* 阶梯递进（G-11） */
+.fig-stair { display: flex; align-items: flex-end; gap: .6em; }
+.fig-stair-step { flex: 1 1 0; min-width: 0; }
+.fig-stair-val { font-size: .86rem; font-weight: 700; color: var(--fig-accent-2); text-align: center; line-height: 1.4; }
+.fig-stair-track { height: 132px; display: flex; align-items: flex-end; margin-top: .25em; }
+.fig-stair-bar { background: var(--fig-accent); border-radius: 6px 6px 0 0; min-height: 8px; }
+.fig-stair-label { font-size: .82rem; color: var(--fig-muted); text-align: center; margin-top: .35em; }
+.fig-stair-note { font-size: .74rem; color: var(--fig-muted); text-align: center; opacity: .78; line-height: 1.5; }
+/* 闭环流程（G-12） */
+.fig-loop-node { fill: var(--fig-accent-soft); stroke: var(--fig-accent); stroke-width: 1.6; }
+.fig-loop-label { fill: var(--fig-accent); font-weight: 600; }
+.fig-loop-edge { stroke: var(--fig-accent); stroke-width: 2; fill: none; }
+.fig-loop-back { stroke: var(--fig-accent-2); stroke-width: 2.4; stroke-dasharray: 6 4; fill: none; }
+.fig-loop-elabel { fill: var(--fig-muted); font-size: 12px; }
+.fig-loop-badge { fill: var(--fig-ok); font-size: 12px; font-weight: 700; }
+/* 汇流机制（G-13） */
+.fig-conf-src { fill: var(--fig-accent-2-soft); stroke: var(--fig-accent-2); stroke-width: 1.6; }
+.fig-conf-label { fill: var(--fig-accent-2); font-weight: 600; }
+.fig-conf-sink { fill: var(--fig-accent); stroke: var(--fig-accent); stroke-width: 1.8; }
+.fig-conf-sink.ok { fill: var(--fig-ok); stroke: var(--fig-ok); }
+.fig-conf-sink.bad { fill: var(--fig-bad); stroke: var(--fig-bad); }
+.fig-conf-sink-label { fill: #ffffff; font-weight: 700; }
+.fig-conf-edge { stroke: var(--fig-accent); stroke-width: 2; fill: none; }
+.fig-conf-elabel { fill: var(--fig-muted); font-size: 12px; }
+/* 辐射拓扑（G-14） */
+.fig-hub-line { stroke: var(--fig-accent); stroke-width: 1.8; }
+.fig-hub-spoke { fill: var(--fig-accent-2-soft); stroke: var(--fig-accent-2); stroke-width: 1.6; }
+.fig-hub-spoke-label { fill: var(--fig-accent-2); font-weight: 600; }
+.fig-hub-tag { fill: var(--fig-muted); font-size: 11px; }
+.fig-hub-core { fill: var(--fig-accent); stroke: var(--fig-accent); stroke-width: 1.8; }
+.fig-hub-core-label { fill: #ffffff; font-weight: 700; }
+/* 卡片矩阵（G-15） */
+.fig-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .7em; }
+.fig-card { border: 1px solid var(--fig-accent); border-radius: 10px; padding: .7em .8em; background: var(--fig-accent-soft); }
+.fig-card-ico { display: inline-block; min-width: 1.6em; font-size: 1.15rem; color: var(--fig-accent-2); }
+.fig-card-title { font-weight: 700; font-size: .95em; color: var(--fig-accent); margin-top: .2em; }
+.fig-card-note { font-size: .84em; color: var(--fig-muted); margin-top: .25em; line-height: 1.6; }
+.fig-card.ok { border-color: var(--fig-ok); background: var(--fig-ok-soft); }
+.fig-card.ok .fig-card-title { color: var(--fig-ok); }
+.fig-card.bad { border-color: var(--fig-bad); background: var(--fig-bad-soft); }
+.fig-card.bad .fig-card-title { color: var(--fig-bad); }
+/* 实比柱（G-17 · 高度 = 数值真实比例） */
+.fig-rbars { display: flex; align-items: flex-end; justify-content: center; gap: 1.2em; padding: .4em 0 .2em; }
+.fig-rbar { flex: 0 1 150px; text-align: center; }
+.fig-rbar-val { font-size: .95rem; font-weight: 700; color: var(--fig-accent); }
+.fig-rbar-unit { font-size: .72rem; font-weight: 400; color: var(--fig-muted); margin-left: .15em; }
+.fig-rbar-track { height: 132px; display: flex; align-items: flex-end; margin: .3em 0 .2em; }
+.fig-rbar-fill { width: 100%; background: var(--fig-accent); border-radius: 6px 6px 0 0; min-height: 6px; }
+.fig-rbar.peak .fig-rbar-fill { background: var(--fig-accent-2); }
+.fig-rbar-label { font-size: .8rem; color: var(--fig-muted); line-height: 1.5; }
+/* 上下文块（G-18 · 宽块=重复上下文，窄块=新增输入） */
+.fig-ctxblocks { display: flex; gap: .4em; align-items: stretch; }
+.fig-ctxblock { flex: 0 1 auto; box-sizing: border-box; border: 1px solid var(--fig-accent-2); border-radius: 8px; padding: .5em .65em; background: var(--fig-accent-2-soft); }
+.fig-ctxblock.new { border-color: var(--fig-accent); background: var(--fig-accent-soft); }
+.fig-ctxblock-kind { display: block; font-size: .72rem; font-weight: 700; color: var(--fig-accent-2); }
+.fig-ctxblock.new .fig-ctxblock-kind { color: var(--fig-accent); }
+.fig-ctxblock-label { display: block; font-size: .86em; color: var(--fig-muted); margin-top: .15em; line-height: 1.55; }
+/* 路径链（G-19） */
+.fig-path-edge { stroke: var(--fig-accent); stroke-width: 2; fill: none; }
+.fig-path-item .fig-path-node { fill: var(--fig-accent-soft); stroke: var(--fig-accent); stroke-width: 1.6; }
+.fig-path-item .fig-path-label { fill: var(--fig-accent); font-weight: 600; }
+.fig-path-item.case .fig-path-node { fill: var(--fig-accent-2-soft); stroke: var(--fig-accent-2); }
+.fig-path-item.case .fig-path-label { fill: var(--fig-accent-2); }
+.fig-path-item.node .fig-path-node { fill: #ffffff; stroke: var(--fig-muted); stroke-width: 1.4; }
+.fig-path-item.node .fig-path-label { fill: var(--fig-muted); }
+.fig-path-kind { fill: var(--fig-muted); font-size: 11px; }
 """
 
 
@@ -186,6 +310,12 @@ body.recap {
   --rc-line2: #d0d8e0; --rc-muted: #5a6b7f; --rc-faint: #7b8a9b; --rc-code: #f4f4f4;
   --rc-th: #f0f4f8; --rc-bd: #cccccc; --rc-kicker: #eef4fb; --rc-kline: #d5e3f2;
   --rc-gold: #b8860b; --rc-goldbg: #fffdf5; --rc-goldline: #e6dcc0;
+  /* 图元语义色角色（G-05）· recap 亮色 */
+  --fig-accent: #1a4480; --fig-accent-soft: #eef4fb;
+  --fig-accent-2: #b8860b; --fig-accent-2-soft: #fffdf5;
+  --fig-ok: #2e7d4f; --fig-ok-soft: #e8f4ec;
+  --fig-bad: #c23a2b; --fig-bad-soft: #fbe9e5;
+  --fig-muted: #5a6b7f;
 }
 body.recap:has(.rc-theme-input:checked) {
   --rc-bg: #10161f; --rc-fg: #d7e3f0; --rc-h1: #a8c8f5; --rc-h2: #8fb8ef;
@@ -193,6 +323,12 @@ body.recap:has(.rc-theme-input:checked) {
   --rc-line2: #2a3949; --rc-muted: #9fb2c6; --rc-faint: #8496a8; --rc-code: #16202c;
   --rc-th: #1b2632; --rc-bd: #2a3949; --rc-kicker: #16202c; --rc-kline: #2a3949;
   --rc-gold: #d9b45a; --rc-goldbg: #201d13; --rc-goldline: #4a4128;
+  /* 图元语义色角色（G-05）· recap 暗色 */
+  --fig-accent: #8fb8ef; --fig-accent-soft: #16202c;
+  --fig-accent-2: #d9b45a; --fig-accent-2-soft: #201d13;
+  --fig-ok: #6cc08c; --fig-ok-soft: #14261c;
+  --fig-bad: #e08576; --fig-bad-soft: #2a1917;
+  --fig-muted: #9fb2c6;
 }
 body.recap { background: var(--rc-bg); color: var(--rc-fg); }
 body.recap h1 { color: var(--rc-h1); border-bottom-color: var(--rc-h1); }
@@ -233,6 +369,17 @@ body.recap details.fig-fold > summary::before { color: var(--rc-h2); }
 body.recap details.toc-fold > summary { color: var(--rc-h1); }
 body.recap .fig-toggle-label { color: var(--rc-h2); background: var(--rc-kicker); border-color: var(--rc-kline); }
 body.recap .rc-theme-btn { background: var(--rc-card); border-color: var(--rc-line); color: var(--rc-h2); }
+/* 交互族（v4.29 P4-2）暗色变量适配 */
+body.recap .fig-inter-fold { background: var(--rc-card); border-color: var(--rc-line); }
+body.recap .fig-inter-fold > summary { color: var(--rc-h1); }
+body.recap .fig-inter-fold > summary::before { color: var(--rc-h2); }
+body.recap .fig-inter-item { border-top-color: var(--rc-line); }
+body.recap .fig-inter-t { color: var(--rc-h1); }
+body.recap .fig-inter-x { color: var(--rc-muted); }
+body.recap .fig-inter-switch-label { color: var(--rc-h2); background: var(--rc-kicker); border-color: var(--rc-kline); }
+body.recap .fig-inter-toggle .tg-off, body.recap .fig-inter-toggle .tg-on { color: var(--rc-muted); }
+body.recap .fig-inter-tip { color: var(--rc-h2); border-bottom-color: var(--rc-gold); }
+body.recap .fig-inter-tip-body { background: var(--rc-card); border-color: var(--rc-line); color: var(--rc-fg); }
 """
 
 

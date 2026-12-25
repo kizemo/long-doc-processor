@@ -4,16 +4,24 @@
 Usage:
     python render_figures.py <input.md> <output.md> [--spec <spec.json>]
                              [--report <report.md>] [--replace] [--max-figures N]
+                             [--min-figures-per-800-chars P]
 
 两种输入模式：
-  1. 自动发现（默认）：扫描 Markdown 里的表格 / 有序列表 / 含年份段落，
-     按「宁缺毋滥」规则提升为 5 族图元（对照 / 账本铭牌 / 分层架构 / 流程 / 时间线）；
+  1. 自动发现（默认）：扫描 Markdown 里的表格 / 有序列表 / 无序列表 / 引用块 / 段落，
+     按「宁缺毋滥」规则提升为图元（对照 / 账本铭牌 / 分层架构 / 流程 / 时间线 /
+     叙事块 / 步骤卡 / 情境卡 …）；
   2. 显式契约（--spec）：按 references/figure-grammar.md 的 JSON 契约渲染
-     关系机制 / 叙事块 / 交互（交互在 P3 前置留空）。
+     关系机制 / 叙事块 / 交互 等全族。
+
+密度下限（v4.33 · P2-2）：
+  `--min-figures-per-800-chars P`（默认 800）——正文 N 字 ⇒ 图元数下限 ceil(N / P)。
+  达不到时**如实报告缺口**，绝不放宽溯源标准凑数；「补密度」只走**提高命中率**一条路。
 
 硬约束：
   - `data-visual-source` 必须是源 Markdown 的**逐字子串**，匹配不上就**不出图**；
-  - 每个图元必须带齐 5 个 data-visual-* 属性 + 一条图注（figcaption）。
+  - 每个图元必须带齐 5 个 data-visual-* 属性 + 一条图注（figcaption）；
+  - 交互族零脚本：只做纯 CSS 能做到的形态（无 <script> / 无 on*= / 无 javascript:）；
+  - 族没有 builder 时**跳过并写报告**，不抛异常、不中断整篇渲染（P4-1）。
 
 输出是 Markdown（figure 块以原始 HTML 形式插入），再交给 markdown_to_html.py 渲染。
 """
@@ -22,6 +30,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -48,6 +57,15 @@ FIG_TYPES = [
     "话术拆解",
     "情境卡",
     "分支卡",
+    # v4.34 P3 新增 8 族（版式补齐 · gap-matrix G-11/12/13/14/15/17/18/19）
+    "阶梯递进",
+    "闭环流程",
+    "汇流机制",
+    "辐射拓扑",
+    "卡片矩阵",
+    "实比柱",
+    "上下文块",
+    "路径链",
 ]
 
 # 各族的 data 契约必填字段
@@ -68,6 +86,15 @@ REQUIRED_DATA = {
     "话术拆解": ("rows",),
     "情境卡": ("chips",),
     "分支卡": ("cards",),
+    # v4.34 P3 新增 8 族
+    "阶梯递进": ("steps",),
+    "闭环流程": ("nodes", "edges"),
+    "汇流机制": ("nodes", "edges"),
+    "辐射拓扑": ("center", "spokes"),
+    "卡片矩阵": ("cards",),
+    "实比柱": ("bars",),
+    "上下文块": ("blocks",),
+    "路径链": ("path",),
 }
 
 DATA_ATTRS = (
@@ -90,6 +117,39 @@ _TIME_RE = re.compile(r"(\d{4}\s*年|\d{1,3}\s*岁)")
 _ARROW_RE = re.compile(r"(?:→|->|=>|⇒|➜|➡)")
 
 _STOP_PUNCT = "，。、；：,.;:!?！？)）」》"
+
+# 交互族支持的 kind（纯 CSS：折叠 / 切换 / 提示）——零脚本红线下的全部能力
+INTERACTIVE_KINDS = ("折叠", "切换", "提示")
+
+# 「标签：说明」形态（标签 2–16 字）——情境卡 / 账本铭牌 / 分层架构 共用
+_LABEL_COLON_RE = re.compile(r"^([^：:]{2,16})\s*[：:]\s*(.+)$", re.S)
+# 层式短标签（≤8 字，以「层 / 梯队 / 层级」收尾）——分层架构判定
+_LAYER_LABEL_RE = re.compile(r"^.{1,8}(?:梯队|层级|层)$")
+# 序号推进标记（流程族）
+_ORDER_RE = re.compile(r"首先|其次|再次|然后|接着|最后|接下来|第[一二三四五六七八九十]+步")
+# 对照句：A vs B
+_CMP_VS_RE = re.compile(
+    r"([^\s，。；：、,;:（）()【】\[\]]{2,12}?)\s*(?:vs\.?|对比)\s*([^\s，。；：、,;:（）()【】\[\]]{2,12})",
+    re.I,
+)
+# 对照句：A 与 B 的差别 / 区别 / 差异
+_CMP_DIFF_RE = re.compile(
+    r"([^\s，。；：、,;:（）()【】\[\]]{2,12}?)\s*[与和跟]\s*([^\s，。；：、,;:（）()【】\[\]]{2,12}?)\s*的?\s*"
+    r"(?:差别|区别|差异|不同点|不同)"
+)
+# 左 / 右 对照句（多栏裁定）
+_CMP_LR_RE = re.compile(r"左[侧边][^。；\n]{2,60}?[，,、]?\s*右[侧边]")
+# 圆圈序号（①②③…）
+_CIRCLED_RE = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩]")
+# 加粗要点：**要点**：说明（值到下一个 ** 或行尾为止，避免贪婪吃掉后续要点）
+_BOLD_COLON_RE = re.compile(r"\*\*([^*]{2,24}?)\*\*\s*[：:]\s*([^*\n]{1,120})")
+# 原始 HTML 块（<figure …> / <details …> / <svg …>）——不是散文，不参与字数与探测
+_RAW_HTML_RE = re.compile(r"^<[a-zA-Z][a-zA-Z0-9-]*")
+
+# 密度下限默认参数（Q12=A：每 800 字 ≥1 图元）
+DEFAULT_MIN_FIGURES_PER_CHARS = 800
+# --max-figures 未显式指定时的兜底上限
+DEFAULT_MAX_FIGURES = 12
 
 
 def esc(text: str) -> str:
@@ -525,6 +585,528 @@ def html_br(spec: dict) -> str:
     return "".join(parts)
 
 
+def html_interactive(spec: dict) -> str:
+    """交互族：纯 CSS 形态（折叠 / 切换 / 提示）——零脚本。
+
+    红线（check_recap.py R5/R8）：不得出现 <script> / on*= / javascript:。
+    本 builder 只用 <details>、<input type=checkbox>+<label>、:hover/:focus-within。
+    """
+    d = spec.get("data") or {}
+    kind = str(d.get("kind", "")).strip()
+    uid = slugify(spec.get("data-visual-id", "") or "fig")
+    if kind == "折叠":
+        return _inter_fold(spec, d, uid)
+    if kind == "切换":
+        return _inter_toggle(spec, d, uid)
+    if kind == "提示":
+        return _inter_hint(spec, d, uid)
+    return ""
+
+
+def _inter_fold(spec: dict, d: dict, uid: str) -> str:
+    """折叠：<details> + <summary>（原生 HTML，零 CSS 依赖也能用）。"""
+    summary = d.get("summary") or d.get("title") or spec.get("data-visual-title", "")
+    parts = ['<details class="fig-inter-fold">']
+    parts.append(f'<summary>{esc(summary)}</summary>')
+    parts.append('<div class="fig-inter-body">')
+    for item in d.get("items") or []:
+        if isinstance(item, dict):
+            title = item.get("title", "")
+            text = item.get("text", "")
+            inner = f'<div class="fig-inter-t">{esc(title)}</div>' if title else ""
+            if text:
+                inner += f'<div class="fig-inter-x">{esc(text)}</div>'
+        else:
+            inner = f'<div class="fig-inter-x">{esc(item)}</div>'
+        parts.append(f'<div class="fig-inter-item">{inner}</div>')
+    if d.get("content"):
+        parts.append(f'<div class="fig-inter-item"><div class="fig-inter-x">{esc(d["content"])}</div></div>')
+    parts.append("</div></details>")
+    return "".join(parts)
+
+
+def _inter_toggle(spec: dict, d: dict, uid: str) -> str:
+    """切换：checkbox + label + :checked ~ 兄弟选择器（无 JS、无 :has()）。"""
+    label = d.get("label") or d.get("title") or spec.get("data-visual-title", "")
+    off = d.get("off", "")
+    on = d.get("on", "")
+    cid = f"fig-inter-{uid}-switch"
+    parts = ['<div class="fig-inter fig-inter-toggle">']
+    parts.append(f'<input type="checkbox" id="{esc(cid)}" class="fig-inter-switch">')
+    parts.append(f'<label class="fig-inter-switch-label" for="{esc(cid)}">{esc(label)}</label>')
+    parts.append(f'<div class="tg-off">{esc(off)}</div>')
+    parts.append(f'<div class="tg-on">{esc(on)}</div>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _inter_hint(spec: dict, d: dict, uid: str) -> str:
+    """提示：:hover / :focus-within 展开的纯 CSS 气泡。"""
+    tips = d.get("tips") or []
+    parts = ['<div class="fig-inter fig-inter-hint">']
+    if not tips and d.get("label"):
+        tips = [{"label": d.get("label", ""), "text": d.get("text", "")}]
+    for tip in tips:
+        if not isinstance(tip, dict):
+            tip = {"label": str(tip), "text": ""}
+        label = tip.get("label", "")
+        text = tip.get("text", "")
+        parts.append(
+            f'<span class="fig-inter-tip" tabindex="0">{esc(label)}'
+            f'<span class="fig-inter-tip-body" role="note">{esc(text)}</span></span>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# v4.34 P3 新增 8 族（版式补齐 · gap-matrix G-11/12/13/14/15/17/18/19）
+#
+# 共同约束：
+#  · **零脚本 / 零位图**：只用 <div> / inline SVG / 内联 style，无 <script>、无 <img>；
+#  · **语义色角色**（G-05）：主强调 / 次强调 / 正面 / 负面 / 中性弱化，每族至少用 2 个角色；
+#  · **溯源逐字**：`data-visual-source` 由调用方给定，必须是源文逐字连续子串；
+#  · 几何比例只写进 **内联 style**（不写进正文）⇒ 不污染 V7「数值须在原文出现」判定。
+# ---------------------------------------------------------------------------
+
+# 中文数字（实比柱取值用）——「几」「两三」等模糊量一律判为**不可解析**
+_CN_DIGITS = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+              "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_UNITS = {"十": 10, "百": 100, "千": 1000}
+_CN_SCALE = {"万": 10 ** 4, "亿": 10 ** 8}
+_AR_NUM_RE = re.compile(r"^\s*[-+]?\d[\d,]*(?:\.\d+)?")
+_CN_NUM_RE = re.compile(r"^[零一二两三四五六七八九十百千万亿]+$")
+# 模糊量标记：出现即判「不可解析」（真实比例不能靠猜）
+_CN_FUZZY_TOKENS = ("几", "数", "余", "若干", "好几")
+# 连续两个「纯数字」字（两三 / 三五）⇒ 区间表述，不是确定值
+_CN_RANGE_RE = re.compile(r"[零一二两三四五六七八九][零一二两三四五六七八九]")
+
+# 上下文块的 kind → 图上标签（结构性图例，不描述内容）
+_CTX_KIND_LABEL = {"repeat": "重复上下文", "new": "新增输入"}
+# 路径链的 kind → 语义角色类名
+_PATH_KIND_CLASS = {
+    "case": "case", "案例": "case",
+    "res": "res", "资源": "res",
+    "node": "node", "节点": "node",
+}
+
+
+def parse_figure_number(value) -> float | None:
+    """把图元里的数值串解析成 float；**解析不出就返回 None**（宁缺毋滥，绝不猜）。"""
+    s = str(value or "").strip()
+    if not s:
+        return None
+    m = _AR_NUM_RE.match(s)
+    if m:
+        try:
+            num = float(m.group(0).replace(",", ""))
+        except ValueError:
+            return None
+        tail = s[m.end():].strip()
+        for scale in ("亿", "万", "千", "百"):
+            if tail.startswith(scale):
+                return num * _CN_SCALE[scale]
+        return num
+    if not _CN_NUM_RE.match(s):
+        return None
+    # 模糊量（几千万 / 两三百万 / 数十万）⇒ 一律不可解析：真实比例不能靠猜
+    if any(tok in s for tok in _CN_FUZZY_TOKENS) or _CN_RANGE_RE.search(s):
+        return None
+    total = 0.0
+    section = 0.0
+    digit = None
+    for ch in s:
+        if ch in _CN_DIGITS:
+            digit = _CN_DIGITS[ch]
+        elif ch in _CN_UNITS:
+            section += (digit if digit is not None else 1) * _CN_UNITS[ch]
+            digit = None
+        elif ch in _CN_SCALE:
+            section = (section + (digit or 0)) * _CN_SCALE[ch]
+            total += section
+            section = 0.0
+            digit = None
+        else:
+            return None
+    return total + section + (digit or 0)
+
+
+def _edge_pairs(edges):
+    """把 edges 统一成 (from, to, label) 三元组（容忍残缺条目）。"""
+    for edge in edges or []:
+        try:
+            a, b = edge[0], edge[1]
+        except Exception:
+            continue
+        yield a, b, (edge[2] if len(edge) > 2 else "")
+
+
+def _has_reciprocal(edges) -> bool:
+    """是否存在互为反向的一对边（闭环的最低证据）。"""
+    pairs = {(str(a), str(b)) for a, b, _ in _edge_pairs(edges)}
+    return any((b, a) in pairs for a, b in pairs)
+
+
+def _has_converging(nodes, edges) -> bool:
+    """是否存在「≥2 个不同来源汇入同一终点」（汇流机制的最低证据）。"""
+    ids = {str(n.get("id", "")) for n in nodes or []}
+    incoming: dict[str, set] = {}
+    for a, b, _ in _edge_pairs(edges):
+        if str(a) in ids and str(b) in ids:
+            incoming.setdefault(str(b), set()).add(str(a))
+    return any(len(v) >= 2 for v in incoming.values())
+
+
+def html_stair(spec: dict) -> str:
+    """阶梯递进：台阶由低到高、宽度递进（gap G-11）。"""
+    steps = spec["data"]["steps"]
+    n = max(1, len(steps))
+    parts = ['<div class="fig-stair">']
+    for i, s in enumerate(steps):
+        pct = (i + 1) / n * 100.0
+        parts.append('<div class="fig-stair-step">')
+        if s.get("value"):
+            parts.append(f'<div class="fig-stair-val">{esc(s["value"])}</div>')
+        parts.append(
+            '<div class="fig-stair-track">'
+            f'<div class="fig-stair-bar" style="height:{pct:.1f}%;width:{pct:.1f}%"></div>'
+            "</div>"
+        )
+        if s.get("label"):
+            parts.append(f'<div class="fig-stair-label">{esc(s["label"])}</div>')
+        if s.get("note"):
+            parts.append(f'<div class="fig-stair-note">{esc(s["note"])}</div>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_loop(spec: dict) -> str:
+    """闭环流程：节点 + 双向箭头 + 闭环标注（gap G-12）。"""
+    d = spec["data"]
+    nodes = d["nodes"]
+    edges = d["edges"]
+    n = max(1, len(nodes))
+    width, pad = 900, 120
+    span = (width - 2 * pad) / max(1, n - 1)
+    cy = 92
+    node_w, node_h = 118, 60
+    pos = {}
+    for i, nd in enumerate(nodes):
+        pos[str(nd.get("id", i))] = pad + i * span
+
+    out = [_svg_open(f"0 0 {width} 276", spec.get("data-visual-title") or "闭环流程")]
+    out.append(
+        "<defs>"
+        '<marker id="ldpArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
+        'orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1a4480"/></marker>'
+        '<marker id="ldpArrow2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
+        'orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#b8860b"/></marker>'
+        "</defs>"
+    )
+    # 边先画（压在节点框后面）
+    for a, b, label in _edge_pairs(edges):
+        x1, x2 = pos.get(str(a)), pos.get(str(b))
+        if x1 is None or x2 is None or x1 == x2:
+            continue
+        if x2 > x1:
+            out.append(
+                f'<path class="fig-loop-edge" d="M{x1 + node_w / 2:.1f} {cy} '
+                f'L{x2 - node_w / 2:.1f} {cy}" marker-end="url(#ldpArrow)"/>'
+            )
+            ly = cy - 16
+        else:
+            out.append(
+                f'<path class="fig-loop-back" d="M{x1 - node_w / 2:.1f} {cy} '
+                f'C{x1 - node_w / 2:.1f} 208,{x2:.1f} 208,{x2:.1f} {cy + node_h / 2:.1f}" '
+                'marker-end="url(#ldpArrow2)"/>'
+            )
+            ly = 222
+        if label:
+            mid = (x1 + x2) / 2
+            for j, ln in enumerate(_wrap(label, 12, max_lines=1)):
+                out.append(
+                    f'<text class="fig-loop-elabel" x="{mid:.1f}" y="{ly + j * 18}" '
+                    f'text-anchor="middle" font-size="12">{esc(ln)}</text>'
+                )
+    # 节点后画
+    for i, nd in enumerate(nodes):
+        x = pad + i * span
+        out.append(
+            f'<rect class="fig-loop-node" x="{x - node_w / 2:.1f}" y="{cy - node_h / 2:.1f}" '
+            f'width="{node_w}" height="{node_h}" rx="10"/>'
+        )
+        for j, ln in enumerate(_wrap(nd.get("label", ""), 8, max_lines=2)):
+            out.append(
+                f'<text class="fig-loop-label" x="{x:.1f}" y="{cy - 2 + j * 19}" '
+                f'text-anchor="middle" font-size="14">{esc(ln)}</text>'
+            )
+    out.append(
+        f'<text class="fig-loop-badge" x="{width / 2:.1f}" y="266" text-anchor="middle" '
+        'font-size="12">闭环</text>'
+    )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def html_confluence(spec: dict) -> str:
+    """汇流机制：多分支箭头汇入单一终点（gap G-13）。"""
+    d = spec["data"]
+    nodes = d["nodes"]
+    edges = d["edges"]
+    width, height = 900, 278
+    ids = [str(nd.get("id", i)) for i, nd in enumerate(nodes)]
+    incoming: dict[str, set] = {}
+    for a, b, _ in _edge_pairs(edges):
+        incoming.setdefault(str(b), set()).add(str(a))
+    sink_id = None
+    for nid in ids:
+        if len(incoming.get(nid, ())) >= 2:
+            sink_id = nid
+            break
+    if sink_id is None:
+        sink_id = ids[-1] if ids else None
+    sources = [nid for nid in ids if nid != sink_id]
+    pad = 112
+    top_y = 72
+    sink_y = 208
+    sx = width / 2
+    pos = {}
+    for i, nid in enumerate(sources):
+        pos[nid] = (pad + i * ((width - 2 * pad) / max(1, len(sources) - 1))) if len(sources) > 1 else sx
+    pos[sink_id] = sx
+    by_id = {str(nd.get("id", i)): nd for i, nd in enumerate(nodes)}
+
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("data-visual-title") or "汇流机制")]
+    out.append(
+        '<defs><marker id="ldpArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
+        'orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1a4480"/></marker></defs>'
+    )
+    for a, b, label in _edge_pairs(edges):
+        x1, x2 = pos.get(str(a)), pos.get(str(b))
+        if x1 is None or x2 is None or x1 == x2:
+            continue
+        if str(b) == str(sink_id):
+            out.append(
+                f'<path class="fig-conf-edge" d="M{x1:.1f} {top_y + 30:.1f} '
+                f'C{x1:.1f} 156,{x2:.1f} 156,{x2:.1f} {sink_y - 31:.1f}" '
+                'marker-end="url(#ldpArrow)"/>'
+            )
+            lx, ly = (x1 + x2) / 2, 132
+        else:
+            out.append(
+                f'<path class="fig-conf-edge" d="M{x1:.1f} {top_y - 30:.1f} '
+                f'C{x1:.1f} 18,{x2:.1f} 18,{x2:.1f} {top_y - 30:.1f}" '
+                'marker-end="url(#ldpArrow)"/>'
+            )
+            lx, ly = (x1 + x2) / 2, 16
+        if label:
+            for j, ln in enumerate(_wrap(label, 12, max_lines=1)):
+                out.append(
+                    f'<text class="fig-conf-elabel" x="{lx:.1f}" y="{ly + j * 18}" '
+                    f'text-anchor="middle" font-size="12">{esc(ln)}</text>'
+                )
+    for nid in sources:
+        x = pos[nid]
+        out.append(
+            f'<rect class="fig-conf-src" x="{x - 66:.1f}" y="{top_y - 30:.1f}" '
+            'width="132" height="60" rx="10"/>'
+        )
+        for j, ln in enumerate(_wrap(by_id[nid].get("label", ""), 8, max_lines=2)):
+            out.append(
+                f'<text class="fig-conf-label" x="{x:.1f}" y="{top_y - 2 + j * 19}" '
+                f'text-anchor="middle" font-size="14">{esc(ln)}</text>'
+            )
+    sink_node = by_id.get(sink_id) or {}
+    tone = sink_node.get("tone", "")
+    scls = "fig-conf-sink" + (f" {tone}" if tone in ("ok", "bad") else "")
+    out.append(
+        f'<rect class="{scls}" x="{sx - 84:.1f}" y="{sink_y - 31:.1f}" '
+        'width="168" height="62" rx="11"/>'
+    )
+    for j, ln in enumerate(_wrap(sink_node.get("label", ""), 9, max_lines=2)):
+        out.append(
+            f'<text class="fig-conf-sink-label" x="{sx:.1f}" y="{sink_y - 2 + j * 20}" '
+            f'text-anchor="middle" font-size="15">{esc(ln)}</text>'
+        )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def html_hub(spec: dict) -> str:
+    """辐射拓扑：中心 + 辐射叶 + 分层标签（gap G-14）。"""
+    d = spec["data"]
+    center = d.get("center") or {}
+    spokes = d.get("spokes") or []
+    width, height = 900, 400
+    cx, cy, r = 450, 190, 160
+    n = max(1, len(spokes))
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("data-visual-title") or "辐射拓扑")]
+    out.append(
+        '<defs><marker id="ldpArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
+        'orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1a4480"/></marker></defs>'
+    )
+    pts = []
+    for i in range(n):
+        ang = -math.pi / 2 + i * 2 * math.pi / n
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    for px, py in pts:
+        out.append(
+            f'<line class="fig-hub-line" x1="{cx:.1f}" y1="{cy:.1f}" '
+            f'x2="{px:.1f}" y2="{py:.1f}"/>'
+        )
+    for i, sp in enumerate(spokes):
+        px, py = pts[i]
+        w, h = 132, 56
+        out.append(
+            f'<rect class="fig-hub-spoke" x="{px - w / 2:.1f}" y="{py - h / 2:.1f}" '
+            f'width="{w}" height="{h}" rx="9"/>'
+        )
+        lines = _wrap(sp.get("label", ""), 9, max_lines=2)
+        tag = sp.get("tag")
+        # 标签与分层标签都放进框内 ⇒ 不会被辐射线压住
+        base = py - 14 if tag else py - (len(lines) - 1) * 8.5
+        for j, ln in enumerate(lines):
+            out.append(
+                f'<text class="fig-hub-spoke-label" x="{px:.1f}" y="{base + j * 17:.1f}" '
+                f'text-anchor="middle" font-size="13">{esc(ln)}</text>'
+            )
+        if tag:
+            out.append(
+                f'<text class="fig-hub-tag" x="{px:.1f}" y="{py + 20:.1f}" '
+                f'text-anchor="middle" font-size="11">{esc(tag)}</text>'
+            )
+    w, h = 176, 64
+    out.append(
+        f'<rect class="fig-hub-core" x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" '
+        f'width="{w}" height="{h}" rx="12"/>'
+    )
+    for j, ln in enumerate(_wrap(center.get("label", ""), 9, max_lines=2)):
+        out.append(
+            f'<text class="fig-hub-core-label" x="{cx:.1f}" y="{cy - 2 + j * 20}" '
+            f'text-anchor="middle" font-size="15">{esc(ln)}</text>'
+        )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def html_cards(spec: dict) -> str:
+    """卡片矩阵：网格卡片（适用性维度，gap G-15）。"""
+    cards = spec["data"]["cards"]
+    parts = ['<div class="fig-cards">']
+    for c in cards:
+        tone = c.get("tone", "")
+        cls = "fig-card" + (f" {tone}" if tone in ("ok", "bad") else "")
+        parts.append(f'<div class="{cls}">')
+        if c.get("icon"):
+            parts.append(f'<span class="fig-card-ico">{esc(c["icon"])}</span>')
+        if c.get("title"):
+            parts.append(f'<div class="fig-card-title">{esc(c["title"])}</div>')
+        if c.get("note"):
+            parts.append(f'<div class="fig-card-note">{esc(c["note"])}</div>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_rbar(spec: dict) -> str:
+    """实比柱：按**数值真实比例**定高度（gap G-17，补「比例柱」三档高度的短板）。"""
+    bars = spec["data"]["bars"]
+    vals = [parse_figure_number(b.get("value")) for b in bars]
+    peak = max([v for v in vals if v is not None] or [0.0]) or 1.0
+    parts = ['<div class="fig-rbars">']
+    for b, v in zip(bars, vals):
+        pct = max(6.0, ((v or 0.0) / peak) * 100.0)
+        cls = "fig-rbar" + (" peak" if (v is not None and v >= peak) else "")
+        parts.append(f'<div class="{cls}">')
+        value = str(b.get("value", ""))
+        unit = str(b.get("unit", "") or "")
+        parts.append(f'<div class="fig-rbar-val">{esc(value)}')
+        if unit and not value.endswith(unit):
+            parts.append(f'<span class="fig-rbar-unit">{esc(unit)}</span>')
+        parts.append("</div>")
+        parts.append(
+            '<div class="fig-rbar-track">'
+            f'<div class="fig-rbar-fill" style="height:{pct:.1f}%"></div>'
+            "</div>"
+        )
+        if b.get("label"):
+            parts.append(f'<div class="fig-rbar-label">{esc(b["label"])}</div>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_context(spec: dict) -> str:
+    """上下文块：宽块=重复上下文，窄块=新增输入（gap G-18）。"""
+    blocks = spec["data"]["blocks"]
+    ratios = []
+    total = 0.0
+    for b in blocks:
+        r = parse_figure_number(b.get("ratio"))
+        r = r if (r is not None and r > 0) else 1.0
+        ratios.append(r)
+        total += r
+    parts = ['<div class="fig-ctxblocks">']
+    for b, r in zip(blocks, ratios):
+        kind = b.get("kind") if b.get("kind") in ("repeat", "new") else "new"
+        pct = (r / total) * 100.0 if total else 0.0
+        parts.append(f'<div class="fig-ctxblock {kind}" style="width:{pct:.1f}%">')
+        parts.append(
+            '<span class="fig-ctxblock-kind">'
+            f'{esc(b.get("tag") or _CTX_KIND_LABEL[kind])}</span>'
+        )
+        if b.get("label"):
+            parts.append(f'<span class="fig-ctxblock-label">{esc(b["label"])}</span>')
+        parts.append("</div>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def html_path(spec: dict) -> str:
+    """路径链：链式节点 + 资源分叉（gap G-19）。"""
+    path = spec["data"]["path"]
+    n = max(1, len(path))
+    width, pad = 900, 120
+    span = (width - 2 * pad) / max(1, n - 1)
+    cy = 118
+    node_w, node_h = 138, 60
+    out = [_svg_open(f"0 0 {width} 202", spec.get("data-visual-title") or "路径链")]
+    out.append(
+        '<defs><marker id="ldpArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
+        'orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1a4480"/></marker></defs>'
+    )
+    for i in range(n - 1):
+        x1 = pad + i * span
+        x2 = pad + (i + 1) * span
+        out.append(
+            f'<path class="fig-path-edge" d="M{x1 + node_w / 2:.1f} {cy} '
+            f'L{x2 - node_w / 2:.1f} {cy}" marker-end="url(#ldpArrow)"/>'
+        )
+    for i, item in enumerate(path):
+        x = pad + i * span
+        kind = str(item.get("kind", "") or "")
+        kcls = _PATH_KIND_CLASS.get(kind, "res")
+        out.append(f'<g class="fig-path-item {kcls}">')
+        out.append(
+            f'<rect class="fig-path-node" x="{x - node_w / 2:.1f}" y="{cy - node_h / 2:.1f}" '
+            f'width="{node_w}" height="{node_h}" rx="10"/>'
+        )
+        for j, ln in enumerate(_wrap(item.get("label", ""), 9, max_lines=2)):
+            out.append(
+                f'<text class="fig-path-label" x="{x:.1f}" y="{cy - 2 + j * 18}" '
+                f'text-anchor="middle" font-size="13">{esc(ln)}</text>'
+            )
+        if kind:
+            out.append(
+                f'<text class="fig-path-kind" x="{x:.1f}" y="{cy - node_h / 2 - 12:.1f}" '
+                f'text-anchor="middle" font-size="11">{esc(kind)}</text>'
+            )
+        out.append("</g>")
+    out.append("</svg>")
+    return "".join(out)
+
+
 BUILDERS = {
     "时间线": svg_timeline,
     "流程": svg_flow,
@@ -533,6 +1115,7 @@ BUILDERS = {
     "账本铭牌": html_ledger,
     "分层架构": html_layers,
     "叙事块": html_narrative,
+    "交互": html_interactive,
     "配速条": html_pace,
     "并置对比": html_para,
     "多栏裁定": html_ms,
@@ -541,6 +1124,15 @@ BUILDERS = {
     "话术拆解": html_rev,
     "情境卡": html_ctx,
     "分支卡": html_br,
+    # v4.34 P3 新增 8 族
+    "阶梯递进": html_stair,
+    "闭环流程": html_loop,
+    "汇流机制": html_confluence,
+    "辐射拓扑": html_hub,
+    "卡片矩阵": html_cards,
+    "实比柱": html_rbar,
+    "上下文块": html_context,
+    "路径链": html_path,
 }
 
 
@@ -577,6 +1169,19 @@ def validate_spec(spec: dict) -> str:
             return "mechanism needs >= 2 nodes and >= 1 edge"
     if ftype == "叙事块" and not data["quote"].strip():
         return "narrative needs a quote"
+    if ftype == "交互":
+        kind = str(data.get("kind") or "").strip()
+        if kind not in INTERACTIVE_KINDS:
+            return f"interactive kind unsupported: {kind or '(空)'}"
+        if kind == "折叠":
+            if not (data.get("items") or data.get("content") or data.get("summary")):
+                return "interactive fold needs items/content/summary"
+        elif kind == "切换":
+            if not (data.get("off") and data.get("on")):
+                return "interactive toggle needs both off and on states"
+        elif kind == "提示":
+            if not (data.get("tips") or (data.get("label") and data.get("text"))):
+                return "interactive hint needs tips"
     # v4.33 新增 8 族的最小规模门槛
     if ftype == "配速条" and len(data["segments"]) < 2:
         return "pace needs >= 2 segments"
@@ -596,19 +1201,65 @@ def validate_spec(spec: dict) -> str:
         return "ctx needs >= 2 chips"
     if ftype == "分支卡" and len(data["cards"]) < 2:
         return "br needs >= 2 cards"
+    # v4.34 P3 新增 8 族的最小规模门槛 + 结构门槛
+    if ftype == "阶梯递进" and len(data["steps"]) < 3:
+        return "stair needs >= 3 steps"
+    if ftype == "闭环流程":
+        if len(data["nodes"]) < 2:
+            return "loop needs >= 2 nodes"
+        if not _has_reciprocal(data["edges"]):
+            return "loop needs a reciprocal edge pair（双向闭环）"
+    if ftype == "汇流机制":
+        if len(data["nodes"]) < 3:
+            return "confluence needs >= 3 nodes"
+        if not _has_converging(data["nodes"], data["edges"]):
+            return "confluence needs >= 2 sources converging into one target"
+    if ftype == "辐射拓扑":
+        if not (data.get("center") or {}).get("label"):
+            return "hub needs a center label"
+        if len(data.get("spokes") or []) < 3:
+            return "hub needs >= 3 spokes"
+    if ftype == "卡片矩阵" and len(data["cards"]) < 3:
+        return "cards needs >= 3 cards"
+    if ftype == "实比柱":
+        if len(data["bars"]) < 2:
+            return "rbar needs >= 2 bars"
+        for bar in data["bars"]:
+            if parse_figure_number(bar.get("value")) is None:
+                return "rbar needs numeric values（真实比例不能靠模糊量）"
+    if ftype == "上下文块":
+        if len(data["blocks"]) < 2:
+            return "ctxblock needs >= 2 blocks"
+        for blk in data["blocks"]:
+            if blk.get("kind") not in ("repeat", "new"):
+                return "ctxblock kind must be repeat/new"
+    if ftype == "路径链" and len(data["path"]) < 3:
+        return "path needs >= 3 nodes"
     return ""
 
 
 def render_figure(spec: dict) -> str:
-    """装配成完整的 <figure> 块（单行式可解析，块内无空行）。"""
-    ftype = spec["data-visual-type"]
-    builder = BUILDERS[ftype]
+    """装配成完整的 <figure> 块（单行式可解析，块内无空行）。
+
+    P4-1：**安全查表** —— 族没有 builder 时返回空串（不抛 KeyError、不中断整篇渲染）；
+    跳过原因由 build_output 写进 `--report`。
+    """
+    ftype = spec.get("data-visual-type", "")
+    builder = BUILDERS.get(ftype)
+    if builder is None:
+        return ""
     inner = builder(spec)
-    uid = slugify(spec["data-visual-id"])
+    uid = slugify(spec.get("data-visual-id", "") or "fig")
     inner = re.sub(r"ldpArrow2\b", f"ldpArrow2-{uid}", inner)
     inner = re.sub(r"ldpArrow\b", f"ldpArrow-{uid}", inner)
     attrs = " ".join(f'{a}="{esc(spec[a])}"' for a in DATA_ATTRS)
-    note = spec.get("note") or spec.get("data-visual-relation") or spec.get("data-visual-title")
+    # 图注回落链：caption → note → relation → title（caption 是可选新字段，向后兼容）
+    note = (
+        spec.get("caption")
+        or spec.get("note")
+        or spec.get("data-visual-relation")
+        or spec.get("data-visual-title")
+    )
     return (
         f'<figure class="figbox" {attrs}>'
         f"{inner}"
@@ -720,6 +1371,7 @@ def _detect_from_table(block: list[str], index: int) -> dict | None:
 
 
 def _detect_from_list(block: list[str], index: int) -> dict | None:
+    """有序列表 ⇒ 流程（带箭头）/ 分层架构（层式短标签）/ 步骤卡（兜底）。"""
     items: list[str] = []
     for line in block:
         m = re.match(r"^\s*\d+\.\s+(.*)$", line)
@@ -742,18 +1394,40 @@ def _detect_from_list(block: list[str], index: int) -> dict | None:
                 "data": {"steps": [{"label": s} for s in steps]},
                 "_anchor": index,
             }
-    # v4.33：无箭头 ⇒ 步骤卡（标题：说明 / 标题——说明）
-    cards = []
+    # 拆「标签：说明 / 标签——说明」
+    titles: list[str] = []
+    details: list[str] = []
     for body in items:
         title, detail = body, ""
-        m2 = re.match(r"^(.{2,24}?)\s*[：:]\s*(.+)$", body)
-        if m2:
+        m2 = _LABEL_COLON_RE.match(body)
+        if m2 and len(m2.group(1)) <= 24:
             title, detail = m2.group(1).strip(), m2.group(2).strip()
         else:
             m3 = re.match(r"^(.{2,24}?)\s*——\s*(.+)$", body)
             if m3:
                 title, detail = m3.group(1).strip(), m3.group(2).strip()
-        cards.append({"title": title[:40], "detail": detail[:90]})
+        titles.append(title)
+        details.append(detail)
+    # 分层架构：每条都是「层式短标签（≤8 字，以「层/梯队/层级」收尾）：说明」
+    if (
+        details
+        and all(details)
+        and all(_LAYER_LABEL_RE.match(t) for t in titles)
+        and len(titles) == len(items)
+    ):
+        layers = [{"name": t, "items": [d]} for t, d in zip(titles, details)]
+        return {
+            "data-visual-type": "分层架构",
+            "data-visual-title": titles[0],
+            "data-visual-relation": " / ".join(titles[:5]),
+            "data-visual-source": block[0].strip(),
+            "data": {"layers": layers},
+            "_anchor": index,
+        }
+    # v4.33：无箭头 ⇒ 步骤卡（标题：说明 / 标题——说明）
+    cards = [
+        {"title": t[:40], "detail": d[:90]} for t, d in zip(titles, details)
+    ]
     return {
         "data-visual-type": "步骤卡",
         "data-visual-title": "步骤",
@@ -764,31 +1438,137 @@ def _detect_from_list(block: list[str], index: int) -> dict | None:
     }
 
 
-def _detect_from_bullets(block: list[str], index: int) -> dict | None:
-    """v4.33：无序列表「标签：说明」⇒ 情境卡。"""
-    chips = []
+def _parse_bullet_items(block: list[str]) -> list[dict] | None:
+    """把 bullet 块拆成条目（支持多行条目：缩进续行并入上一条）。"""
+    items: list[dict] = []
     for line in block:
         m = re.match(r"^\s*[-*+]\s+(.*)$", line)
-        if not m:
+        if m:
+            items.append({"raw": line, "body": m.group(1).strip()})
+        elif items and line.strip():
+            # 多行条目：续行并入上一条（正文里「要点：说明」常折行）
+            items[-1]["raw"] += "\n" + line
+            items[-1]["body"] = (items[-1]["body"] + " " + line.strip()).strip()
+        else:
             return None
-        body = m.group(1).strip()
-        m2 = re.match(r"^([^：:]{2,16})\s*[：:]\s*(.+)$", body)
-        if not m2:
-            return None
-        chips.append({"label": m2.group(1).strip(), "text": m2.group(2).strip()[:70]})
-    if len(chips) < 3:
+    return items or None
+
+
+def _detect_from_bullets(
+    block: list[str], index: int, min_hits: int = 3, intro: str = ""
+) -> dict | None:
+    """无序列表 ⇒ 账本铭牌（指标：数值）/ 情境卡（标签：说明）/ 分支卡（纯清单）。
+
+    v4.33 旧行为：全部条目都是「标签：说明」且 ≥3 条 ⇒ 情境卡。
+    P2-3 放宽：**部分命中也用**（≥min_hits 条命中即可），未命中的条目不硬凑。
+    """
+    items = _parse_bullet_items(block)
+    if not items or len(items) < 2:
         return None
-    return {
-        "data-visual-type": "情境卡",
-        "data-visual-title": "情境",
-        "data-visual-relation": " / ".join(c["label"] for c in chips[:5]),
-        "data-visual-source": block[0].strip(),
-        "data": {"chips": chips},
-        "_anchor": index,
-    }
+    hits: list[dict] = []
+    num_hits: list[dict] = []
+    for it in items:
+        m2 = _LABEL_COLON_RE.match(it["body"])
+        if not m2:
+            continue
+        label, val = m2.group(1).strip(), m2.group(2).strip()
+        rec = {"raw": it["raw"], "label": label, "value": val}
+        hits.append(rec)
+        if _is_numberish(val):
+            num_hits.append(rec)
+    # 账本铭牌：全部条目都是「指标：数值」且 ≥3 条
+    if len(num_hits) == len(items) and len(num_hits) >= 3:
+        plaques = [{"value": h["value"], "label": h["label"], "note": ""} for h in num_hits]
+        return {
+            "data-visual-type": "账本铭牌",
+            "data-visual-title": intro or num_hits[0]["label"],
+            "data-visual-relation": " / ".join(h["label"] for h in num_hits[:5]),
+            "data-visual-source": num_hits[0]["raw"].splitlines()[0].strip(),
+            "data": {"plaques": plaques},
+            "_anchor": index,
+        }
+    # 情境卡：命中「标签：说明」的条目 ≥min_hits（部分命中亦可）
+    if len(hits) >= min_hits:
+        chips = [{"label": h["label"], "text": h["value"][:70]} for h in hits]
+        return {
+            "data-visual-type": "情境卡",
+            "data-visual-title": intro or "情境",
+            "data-visual-relation": " / ".join(c["label"] for c in chips[:5]),
+            "data-visual-source": hits[0]["raw"].splitlines()[0].strip(),
+            "data": {"chips": chips},
+            "_anchor": index,
+        }
+    # 分支卡：纯清单（无「标签：说明」形态）≥3 条 —— 并列选项，不伪造次序
+    if len(items) >= 3:
+        cards = []
+        for it in items:
+            title, desc = it["body"], ""
+            m2 = _LABEL_COLON_RE.match(it["body"])
+            if m2:
+                title, desc = m2.group(1).strip(), m2.group(2).strip()
+            cards.append({"title": title[:40], "desc": desc[:90]})
+        return {
+            "data-visual-type": "分支卡",
+            "data-visual-title": intro or "清单",
+            "data-visual-relation": " / ".join(c["title"] for c in cards[:5]),
+            "data-visual-source": items[0]["raw"].splitlines()[0].strip(),
+            "data": {"cards": cards},
+            "_anchor": index,
+        }
+    return None
 
 
-def _detect_from_paragraph(text: str, index: int) -> dict | None:
+def _head_snippet(text: str, limit: int = 60) -> str:
+    """取首段前 ≤limit 字符的前缀，且**尽量切在自然边界**（句读）。
+
+    v4.34 D3：写溯源串时硬截 60 字会把**半个词**带进图元
+    （recap 门禁 R11 判红；真实产物里出现过 7 处）。
+    ⇒ 规则：只在**首行内**切（绝不跨行 ⇒ 溯源串仍是原文的连续逐字子串），
+    且优先切在句读（。！？；：）后面；首行内没有可用句读就照旧截断（由 R11 兜底）。
+    """
+    s = (text or "").strip()
+    if "\n" in s[: limit + 1]:
+        return s[:limit]  # 跨行 ⇒ 保持原样（_verbatim_source 会退回整行）
+    if len(s) <= limit:
+        return s
+    head = s[:limit]
+    idx = max(head.rfind(ch) for ch in "。！？；：")
+    if idx >= 12:
+        return head[: idx + 1].strip()
+    return head
+
+
+def _verbatim_source(sentence: str, raw: list[str] | None) -> str:
+    """挑一个**在原文里逐字出现**的溯源串：优先句子本身，其次整段原文行。
+
+    红线（v4.29 修）：返回值必须是原文的**连续、逐字、未加工**子串 ⇒
+    **绝不返回跨行拼接串**（join 之后不再是原文子串：换行符不同 / 行不连续都会失配）。
+    兜底取 raw 里最长的一行原样（单行 ⇒ 必定是原文连续子串）。
+    """
+    s = (sentence or "").strip()
+    if not raw:
+        return s
+    joined = "\n".join(raw)
+    if s and s in joined:
+        return s
+    for ln in raw:
+        if s and s in ln:
+            return ln.strip()
+    return max(raw, key=len).strip()
+
+
+def _clauses(text: str) -> list[str]:
+    """把段落切成短句（句号/分号/换行/逗号级），每条都逐字来自原文。"""
+    out: list[str] = []
+    for part in re.split(r"[；;。！？!?\n]", text):
+        for sub in re.split(r"[，,]", part):
+            s = sub.strip()
+            if s:
+                out.append(s)
+    return out
+
+
+def _detect_from_paragraph(text: str, index: int, raw: list[str] | None = None) -> dict | None:
     marks = list(_TIME_RE.finditer(text))
     if len(marks) < 3:
         return None
@@ -809,79 +1589,454 @@ def _detect_from_paragraph(text: str, index: int) -> dict | None:
         "data-visual-type": "时间线",
         "data-visual-title": "时间线",
         "data-visual-relation": " -> ".join(n["time"] for n in nodes),
-        "data-visual-source": sentence,
+        "data-visual-source": _verbatim_source(sentence, raw),
         "data": {"nodes": nodes},
         "_anchor": index,
     }
 
 
-def detect_candidates(md: str) -> list[dict]:
-    """扫描 Markdown，返回图元候选（按出现顺序）。"""
-    lines = md.splitlines()
-    out: list[dict] = []
-    i = 0
-    para_start = None
-    para_buf: list[str] = []
+def _quote_source_line(block: list[str]) -> str:
+    """引用块的逐字溯源串：取**第一段非空正文行**（去掉 `> ` 前缀）。
 
-    def flush_para(end_idx: int) -> None:
-        nonlocal para_start, para_buf
-        if para_start is not None and para_buf:
-            text = " ".join(x.strip() for x in para_buf).strip()
-            spec = _detect_from_paragraph(text, para_start)
-            if spec:
-                out.append(spec)
-        para_start = None
-        para_buf = []
+    红线：溯源串必须是源文本里**连续、逐字、未加工**的子串。跨行拼接（join）
+    会破坏连续性 ⇒ 不用；取不到正文行就返回空串（宁缺毋滥 ⇒ 不出这个图元）。
+    """
+    for ln in block:
+        t = re.sub(r"^\s*>\s?", "", ln).strip()
+        if t:
+            return t
+    return ""
 
-    while i < len(lines):
-        line = lines[i]
-        stripped = line.strip()
-        if stripped.startswith("|"):
-            flush_para(i)
-            j = i
-            while j < len(lines) and lines[j].strip().startswith("|"):
-                j += 1
-            spec = _detect_from_table(lines[i:j], i)
-            if spec:
-                out.append(spec)
-            i = j
+
+def _detect_from_quote(block: list[str], index: int) -> dict | None:
+    """引用块（`>` 开头）⇒ 叙事块（引述 + 归属 + 要点）。
+
+    v4.34（红线·溯源逐字）：**编者批注块**（`> [!insight]` / `> [!quote]` /
+    `> [!note]` 等 `[!xxx]` 标记）是 recap 的语义标注层、属改写产物，**不是原文引述**
+    —— 它的正文不可能在原始长文里逐字出现。⇒ 整块跳过，不出图元
+    （宁缺毋滥 > 密度）。纯引述块（无 `[!...]` 标记）才产出叙事块。
+    """
+    if any(re.match(r"^\s*>\s*\[!", ln) for ln in block):
+        return None
+    texts = []
+    for line in block:
+        t = re.sub(r"^\s*>\s?", "", line).strip()
+        if t:
+            texts.append(t)
+    if not texts:
+        return None
+    attribution = ""
+    # 归属：末行形如「—— 王振」
+    if len(texts) >= 2:
+        m = re.match(r"^[—–\-]{1,2}\s*(\S.{0,19})$", texts[-1])
+        if m:
+            attribution = m.group(1).strip()
+            texts = texts[:-1]
+    quote = " ".join(texts)
+    if not attribution:
+        m = re.search(r"[—–]\s*([^\s，。；：、]{1,12})[。.]?$", quote)
+        if m:
+            attribution = m.group(1)
+            quote = quote[: m.start()].strip()
+    # 要点：块内形如「要点：…」「结论：…」的行
+    point = ""
+    for t in texts[1:]:
+        m2 = re.match(r"^(要点|结论|观点|小结|启示)\s*[：:]\s*(.+)$", t)
+        if m2:
+            point = m2.group(2).strip()
+            break
+    if len(quote) < 8:
+        return None
+    return {
+        "data-visual-type": "叙事块",
+        "data-visual-title": attribution or "引述",
+        "data-visual-relation": point or attribution or quote[:20],
+        "data-visual-source": _quote_source_line(block),
+        "data": {"quote": quote, "attribution": attribution, "point": point},
+        "_anchor": index,
+    }
+
+
+def _detect_from_ordinal(text: str, index: int, raw: list[str] | None = None) -> dict | None:
+    """段落里的「首先…其次…最后…」序号推进 ⇒ 流程。"""
+    marks: list[tuple[int, int]] = []
+    for m in _ORDER_RE.finditer(text):
+        s = m.start()
+        if s > 0 and text[s - 1] not in " 　，,。；;、\n":
+            continue  # 标记必须位于句首或分隔符之后（「最后悔」不算序号）
+        marks.append((s, m.end()))
+    if len(marks) < 3:
+        return None
+    steps: list[dict] = []
+    for i, (_s, e) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        body = text[e:end].strip(" 　，,。.、;；:：")
+        if len(body) < 2:
             continue
-        if re.match(r"^\s*\d+\.\s+", line):
-            flush_para(i)
-            j = i
-            while j < len(lines) and re.match(r"^\s*\d+\.\s+", lines[j]):
-                j += 1
-            spec = _detect_from_list(lines[i:j], i)
-            if spec:
-                out.append(spec)
-            i = j
+        steps.append({"label": body[:40]})
+    if len(steps) < 3:
+        return None
+    return {
+        "data-visual-type": "流程",
+        "data-visual-title": "流程",
+        "data-visual-relation": " -> ".join(s["label"][:12] for s in steps[:5]),
+        "data-visual-source": _verbatim_source(_head_snippet(text), raw),
+        "data": {"steps": steps},
+        "_anchor": index,
+    }
+
+
+def _detect_from_compare(text: str, index: int, raw: list[str] | None = None) -> dict | None:
+    """「A vs B / A 与 B 的差别」对照句 ⇒ 对照（各 ≥2 条）/ 多栏裁定（各 ≥1 条）。"""
+    m = _CMP_VS_RE.search(text) or _CMP_DIFF_RE.search(text)
+    if not m:
+        return None
+    a, b = m.group(1).strip(), m.group(2).strip()
+    pronouns = {"它", "他", "她", "这", "那", "此", "该", "其", "他们", "它们"}
+    if not a or not b or a == b or a in pronouns or b in pronouns:
+        return None
+    left: list[str] = []
+    right: list[str] = []
+    for c in _clauses(text):
+        ha, hb = a in c, b in c
+        if ha and hb:
             continue
-        if re.match(r"^\s*[-*+]\s+", line):
-            flush_para(i)
-            j = i
-            while j < len(lines) and re.match(r"^\s*[-*+]\s+", lines[j]):
-                j += 1
-            spec = _detect_from_bullets(lines[i:j], i)
-            if spec:
-                out.append(spec)
-            i = j
+        if ha or "前者" in c:
+            left.append(c)
+        elif hb or "后者" in c:
+            right.append(c)
+    source = _verbatim_source(_head_snippet(text), raw)
+    if len(left) >= 2 and len(right) >= 2:
+        return {
+            "data-visual-type": "对照",
+            "data-visual-title": f"{a} vs {b}",
+            "data-visual-relation": f"{a} / {b}",
+            "data-visual-source": source,
+            "data": {
+                "left": {"title": a, "items": left[:6]},
+                "right": {"title": b, "items": right[:6]},
+            },
+            "_anchor": index,
+        }
+    if left and right:
+        return {
+            "data-visual-type": "多栏裁定",
+            "data-visual-title": f"{a} vs {b}",
+            "data-visual-relation": f"{a} / {b}",
+            "data-visual-source": source,
+            "data": {
+                "left": {"tag": a, "items": left[:6]},
+                "right": {"tag": b, "items": right[:6]},
+            },
+            "_anchor": index,
+        }
+    return None
+
+
+def _detect_from_left_right(text: str, index: int, raw: list[str] | None = None) -> dict | None:
+    """「左侧是…，右侧是…」对照句 ⇒ 多栏裁定。"""
+    if not _CMP_LR_RE.search(text):
+        return None
+    left: list[str] = []
+    right: list[str] = []
+    for c in _clauses(text):
+        hl = bool(re.search(r"左[侧边]", c))
+        hr = bool(re.search(r"右[侧边]", c))
+        if hl and not hr:
+            left.append(c)
+        elif hr and not hl:
+            right.append(c)
+    if not left or not right:
+        return None
+    return {
+        "data-visual-type": "多栏裁定",
+        "data-visual-title": "左右对照",
+        "data-visual-relation": "左 / 右",
+        "data-visual-source": _verbatim_source(_head_snippet(text), raw),
+        "data": {
+            "left": {"tag": "左侧", "items": left[:6]},
+            "right": {"tag": "右侧", "items": right[:6]},
+        },
+        "_anchor": index,
+    }
+
+
+def _detect_from_circled(text: str, index: int, raw: list[str] | None = None) -> dict | None:
+    """段落里的「①②③」圆圈序号 ⇒ 步骤卡。"""
+    if not _CIRCLED_RE.search(text):
+        return None
+    parts = re.split(r"[①②③④⑤⑥⑦⑧⑨⑩]", text)
+    steps: list[dict] = []
+    for p in parts[1:]:
+        s = p.strip(" 　，,。.、;；:：")
+        if len(s) >= 2:
+            steps.append({"title": s[:40]})
+    if len(steps) < 3:
+        return None
+    return {
+        "data-visual-type": "步骤卡",
+        "data-visual-title": "步骤",
+        "data-visual-relation": " / ".join(s["title"][:12] for s in steps[:5]),
+        "data-visual-source": _verbatim_source(_head_snippet(text), raw),
+        "data": {"steps": steps},
+        "_anchor": index,
+    }
+
+
+def _detect_from_bold(text: str, index: int, raw: list[str] | None = None) -> dict | None:
+    """段落里的「**加粗要点**：说明」⇒ 情境卡（≥2 条）。"""
+    chips = []
+    for m in _BOLD_COLON_RE.finditer(text):
+        chips.append({"label": m.group(1).strip(), "text": m.group(2).strip()[:70]})
+    if len(chips) < 2:
+        return None
+    return {
+        "data-visual-type": "情境卡",
+        "data-visual-title": "要点",
+        "data-visual-relation": " / ".join(c["label"] for c in chips[:5]),
+        "data-visual-source": _verbatim_source(_head_snippet(text), raw),
+        "data": {"chips": chips},
+        "_anchor": index,
+    }
+
+
+def _detect_from_terms(text: str, index: int, raw: list[str] | None = None) -> dict | None:
+    """密度补齐档：段落里多行「术语：解释」⇒ 情境卡。"""
+    chips = []
+    for c in _clauses(text):
+        m = _LABEL_COLON_RE.match(c)
+        if m:
+            chips.append({"label": m.group(1).strip(), "text": m.group(2).strip()[:70]})
+    if len(chips) < 3:
+        return None
+    return {
+        "data-visual-type": "情境卡",
+        "data-visual-title": "术语",
+        "data-visual-relation": " / ".join(c["label"] for c in chips[:5]),
+        "data-visual-source": _verbatim_source(_head_snippet(text), raw),
+        "data": {"chips": chips},
+        "_anchor": index,
+    }
+
+
+def _detect_from_table_boost(block: list[str], index: int) -> dict | None:
+    """密度补齐档：恰好 2 行 2 列的表 ⇒ 对照（两侧各 2 条）。"""
+    header, body = _parse_table(block)
+    if len(body) != 2:
+        return None
+    cols = max(len(r) for r in body)
+    if cols != 2:
+        return None
+    left_items = [r[0] for r in body if r and r[0].strip()]
+    right_items = [r[1] for r in body if len(r) > 1 and r[1].strip()]
+    if len(left_items) < 2 or len(right_items) < 2:
+        return None
+    return {
+        "data-visual-type": "对照",
+        "data-visual-title": header[0] if header else "对照",
+        "data-visual-relation": "左右对照",
+        "data-visual-source": block[0].strip(),
+        "data": {
+            "left": {"title": header[0] if header else "", "items": left_items},
+            "right": {"title": header[1] if len(header) > 1 else "", "items": right_items},
+        },
+        "_anchor": index,
+    }
+
+
+def _is_raw_html(line: str) -> bool:
+    return bool(_RAW_HTML_RE.match(line.strip()))
+
+
+def _bullet_block_end(lines: list[str], start: int) -> int:
+    """无序列表块的结束行号（不含）：含缩进续行（多行条目）。"""
+    j = start
+    n = len(lines)
+    while j < n:
+        if re.match(r"^\s*[-*+]\s+", lines[j]):
+            j += 1
             continue
         if (
-            not stripped
-            or stripped.startswith("#")
-            or stripped.startswith(">")
-            or stripped.startswith("```")
-            or stripped.startswith("!")
-            or re.match(r"^\s*[-*+]\s+", line)
+            lines[j].strip()
+            and re.match(r"^\s{2,}\S", lines[j])
+            and not lines[j].strip().startswith("|")
+            and not _is_raw_html(lines[j])
         ):
-            flush_para(i)
+            j += 1  # 多行条目的续行
+            continue
+        break
+    return j
+
+
+def _next_is_figure(lines: list[str], j: int) -> bool:
+    """块后面（跳过空行）是不是已有图元 ⇒ 幂等保护（不重复出图）。"""
+    k = j
+    n = len(lines)
+    while k < n and not lines[k].strip():
+        k += 1
+    return k < n and lines[k].strip().startswith("<figure")
+
+
+def _iter_blocks(lines: list[str]) -> list[dict]:
+    """把 Markdown 切成块：表格 / 有序列表 / 无序列表 / 引用块 / 段落。"""
+    blocks: list[dict] = []
+    n = len(lines)
+    first_nonempty = next((i for i, l in enumerate(lines) if l.strip()), -1)
+    i = 0
+    while i < n:
+        s = lines[i].strip()
+        if not s:
             i += 1
             continue
-        if para_start is None:
-            para_start = i
-        para_buf.append(line)
-        i += 1
-    flush_para(len(lines))
+        if _is_raw_html(lines[i]):
+            i += 1
+            continue
+        if s.startswith("```"):
+            j = i + 1
+            while j < n and not lines[j].strip().startswith("```"):
+                j += 1
+            i = j + 1
+            continue
+        if s.startswith("|"):
+            j = i
+            while j < n and lines[j].strip().startswith("|"):
+                j += 1
+            kind = "table"
+        elif re.match(r"^\s*\d+\.\s+", lines[i]):
+            j = i
+            while j < n and re.match(r"^\s*\d+\.\s+", lines[j]):
+                j += 1
+            kind = "ol"
+        elif re.match(r"^\s*[-*+]\s+", lines[i]):
+            j = _bullet_block_end(lines, i)
+            kind = "ul"
+        elif s.startswith(">"):
+            j = i
+            while j < n and lines[j].strip().startswith(">"):
+                j += 1
+            kind = "quote"
+        elif s.startswith("#") or s.startswith("!"):
+            i += 1
+            continue
+        else:
+            j = i
+            while j < n:
+                t = lines[j].strip()
+                if (
+                    not t
+                    or t.startswith("|")
+                    or t.startswith(">")
+                    or t.startswith("#")
+                    or t.startswith("```")
+                    or t.startswith("!")
+                    or _is_raw_html(lines[j])
+                    or re.match(r"^\s*\d+\.\s+", lines[j])
+                    or re.match(r"^\s*[-*+]\s+", lines[j])
+                ):
+                    break
+                j += 1
+            kind = "para"
+        blocks.append(
+            {
+                "kind": kind,
+                "start": i,
+                "end": j,
+                "lines": lines[i:j],
+                "is_doc_head": (i == first_nonempty),
+                "has_figure": _next_is_figure(lines, j),
+            }
+        )
+        i = j
+    return blocks
+
+
+def _detect_block(blk: dict, boost: bool = False) -> dict | None:
+    """对一个块做探测（同一块只出一个图元）。"""
+    if blk.get("has_figure"):
+        return None  # 已有图元 ⇒ 幂等，不重复出图
+    kind = blk["kind"]
+    lines = blk["lines"]
+    if kind == "table":
+        spec = _detect_from_table(lines, blk["start"])
+        if spec is None and boost:
+            spec = _detect_from_table_boost(lines, blk["start"])
+        return spec
+    if kind == "ol":
+        return _detect_from_list(lines, blk["start"])
+    if kind == "ul":
+        intro = _leading_intro(blk.get("prev", ""), "")
+        return _detect_from_bullets(
+            lines, blk["start"], min_hits=2 if boost else 3, intro=intro
+        )
+    if kind == "quote":
+        if blk.get("is_doc_head"):
+            return None  # 文档首行的引用块 = recap 场景标签（kicker），不做图元
+        return _detect_from_quote(lines, blk["start"])
+    # 段落
+    text_flat = " ".join(x.strip() for x in lines).strip()
+    text_raw = "\n".join(lines)
+    spec = _detect_from_paragraph(text_flat, blk["start"], lines)
+    if spec:
+        return spec
+    spec = _detect_from_ordinal(text_flat, blk["start"], lines)
+    if spec:
+        return spec
+    spec = _detect_from_compare(text_raw, blk["start"], lines)
+    if spec:
+        return spec
+    spec = _detect_from_left_right(text_raw, blk["start"], lines)
+    if spec:
+        return spec
+    spec = _detect_from_circled(text_flat, blk["start"], lines)
+    if spec:
+        return spec
+    spec = _detect_from_bold(text_flat, blk["start"], lines)
+    if spec:
+        return spec
+    if boost:
+        spec = _detect_from_terms(text_raw, blk["start"], lines)
+        if spec:
+            return spec
+    return None
+
+
+def _leading_intro(prev: str, _unused: str = "") -> str:
+    """块前面紧邻的引导句（以「：」结尾）⇒ 图标题；没有就返回空串。"""
+    s = (prev or "").strip()
+    if not s or not s.endswith(("：", ":")):
+        return ""
+    if _is_raw_html(s) or s.startswith(("|", "#", ">", "-", "*", "+")):
+        return ""
+    return s.rstrip("：:").strip()
+
+
+def detect_candidates(
+    md: str, boost: bool = False, skip: set | None = None
+) -> list[dict]:
+    """扫描 Markdown，返回图元候选（按出现顺序）。
+
+    boost=True ⇒ 启用「密度补齐档」探测器（更弱的结构，仅在密度下限时启用）。
+    skip     ⇒ 已占用的块集合（(start, end)），补齐档不再重复认领。
+    """
+    lines = md.splitlines()
+    blocks = _iter_blocks(lines)
+    out: list[dict] = []
+    for blk in blocks:
+        if skip and (blk["start"], blk["end"]) in skip:
+            continue
+        # 给 ul 块补上「引导句」上下文
+        prev = ""
+        k = blk["start"] - 1
+        while k >= 0 and not lines[k].strip():
+            k -= 1
+        if k >= 0:
+            prev = lines[k]
+        blk["prev"] = prev
+        spec = _detect_block(blk, boost=boost)
+        if spec:
+            spec["_anchor"] = blk["start"]
+            spec["_end"] = blk["end"]
+            out.append(spec)
     out.sort(key=lambda s: s["_anchor"])
     for spec in out:
         spec["_auto"] = True
@@ -923,7 +2078,8 @@ def _source_in_md(source: str, md: str) -> bool:
 def _block_end(lines: list[str], start: int) -> int:
     """返回锚点所在块结束后的行号（不含）。
 
-    表格 / 有序列表 / 段落三种块；段落边界与 detect_candidates 的判定保持一致。
+    表格 / 有序列表 / 无序列表 / 引用块 / 段落五种块；
+    边界与 detect_candidates 的判定保持一致（含多行条目与原始 HTML 行）。
     """
     line = lines[start]
     if line.strip().startswith("|"):
@@ -937,8 +2093,10 @@ def _block_end(lines: list[str], start: int) -> int:
             j += 1
         return j
     if re.match(r"^\s*[-*+]\s+", line):
+        return _bullet_block_end(lines, start)
+    if line.strip().startswith(">"):
         j = start
-        while j < len(lines) and re.match(r"^\s*[-*+]\s+", lines[j]):
+        while j < len(lines) and lines[j].strip().startswith(">"):
             j += 1
         return j
     j = start
@@ -951,6 +2109,7 @@ def _block_end(lines: list[str], start: int) -> int:
             or s.startswith("```")
             or s.startswith("!")
             or s.startswith("|")
+            or _is_raw_html(lines[j])
             or re.match(r"^\s*[-*+]\s+", lines[j])
             or re.match(r"^\s*\d+\.\s+", lines[j])
         ):
@@ -994,7 +2153,19 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
                     for k in range(idx, end):
                         out.append(lines[k])
                 for spec in specs_here:
-                    out.append(render_figure(spec))
+                    html = render_figure(spec)
+                    if not html:
+                        report.append(
+                            {
+                                "id": spec.get("data-visual-id", ""),
+                                "status": "SKIP_NO_BUILDER",
+                                "reason": (
+                                    f"族 {spec.get('data-visual-type', '?')} 无 builder，已跳过"
+                                ),
+                            }
+                        )
+                        continue
+                    out.append(html)
                     report.append({"id": spec["data-visual-id"], "status": "OK"})
                 idx = end
                 continue
@@ -1002,7 +2173,20 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
                 src = str(spec.get("data-visual-source", "")).strip()
                 if not (replace and lines[idx].strip() == src):
                     out.append(lines[idx])
-                out.append(render_figure(spec))
+                html = render_figure(spec)
+                if not html:
+                    report.append(
+                        {
+                            "id": spec.get("data-visual-id", ""),
+                            "status": "SKIP_NO_BUILDER",
+                            "reason": (
+                                f"族 {spec.get('data-visual-type', '?')} 无 builder，已跳过"
+                            ),
+                        }
+                    )
+                    idx += 1
+                    continue
+                out.append(html)
                 report.append({"id": spec["data-visual-id"], "status": "OK"})
             idx += 1
             continue
@@ -1025,6 +2209,9 @@ def load_spec_file(path: Path, md: str) -> list[dict]:
             "data-visual-source": item.get("source", ""),
             "data": item.get("data", {}),
             "note": item.get("note", ""),
+            # caption 是可选字段（图注口径提示，如「单位：万元」），缺省时按
+            # caption -> note -> relation -> title 回落（向后兼容）
+            "caption": item.get("caption", ""),
         }
         anchor = item.get("anchor")
         if anchor:
@@ -1044,6 +2231,50 @@ def load_spec_file(path: Path, md: str) -> list[dict]:
     return specs
 
 
+def _count_figures(text: str) -> int:
+    """文本里的图元块数量（<figure ...>）。"""
+    return len(re.findall(r"<figure\b", text, re.I))
+
+
+def count_body_chars(md: str) -> int:
+    """正文字数：非空白字符数，剔除原始 HTML 行（含 <figure> 块行）与代码围栏内容。
+
+    口径唯一来源：门禁侧必须复用本函数（``render_figures.count_body_chars``），
+    否则密度下限与实际图元数不可比。
+    """
+    total = 0
+    in_fence = False
+    for line in md.splitlines():
+        s = line.strip()
+        if s.startswith("```") or s.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if _is_raw_html(line):
+            continue
+        total += sum(1 for ch in line if not ch.isspace())
+    return total
+
+
+def density_requirement(md: str, per_chars: int = DEFAULT_MIN_FIGURES_PER_CHARS) -> dict:
+    """长文图元密度下限：每 ``per_chars`` 个正文字符至少 1 个图元。
+
+    返回 ``{"chars", "per_chars", "required", "enabled"}``；
+    ``per_chars <= 0`` ⇒ 关闭检查（``required`` 为 0）。
+    """
+    chars = count_body_chars(md)
+    per = int(per_chars or 0)
+    if per <= 0:
+        return {"chars": chars, "per_chars": per, "required": 0, "enabled": False}
+    return {
+        "chars": chars,
+        "per_chars": per,
+        "required": math.ceil(chars / per),
+        "enabled": True,
+    }
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("input")
@@ -1051,7 +2282,18 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--spec", default="")
     ap.add_argument("--report", default="")
     ap.add_argument("--replace", action="store_true")
-    ap.add_argument("--max-figures", type=int, default=12)
+    ap.add_argument(
+        "--min-figures-per-800-chars",
+        type=int,
+        default=DEFAULT_MIN_FIGURES_PER_CHARS,
+        help="长文图元密度下限：每 N 个正文字符至少 1 个图元（N<=0 关闭检查）",
+    )
+    ap.add_argument(
+        "--max-figures",
+        type=int,
+        default=None,
+        help="生成图元上限；未显式指定时自动放宽为 max(12, 密度下限)",
+    )
     args = ap.parse_args(argv[1:])
 
     src = Path(args.input)
@@ -1060,35 +2302,68 @@ def main(argv: list[str]) -> int:
         return 2
     md = src.read_text(encoding="utf-8")
 
+    density = density_requirement(md, args.min_figures_per_800_chars)
+    existing = _count_figures(md)
+
     if args.spec:
-        specs = load_spec_file(Path(args.spec), md)
+        base_all = load_spec_file(Path(args.spec), md)
+        auto_mode = False
     else:
-        specs = detect_candidates(md)
+        base_all = detect_candidates(md)
+        auto_mode = True
 
     accepted_raw: list[dict] = []
     rejected: list[dict] = []
-    for spec in specs:
-        _fill_defaults(spec)
-        err = validate_spec(spec)
-        if err:
-            rejected.append({"id": spec.get("data-visual-id", "?"), "reason": err})
-            continue
-        if not _source_in_md(spec["data-visual-source"], md):
-            rejected.append(
-                {
-                    "id": spec.get("data-visual-id", "?"),
-                    "reason": "data-visual-source is not a verbatim substring of input",
-                }
-            )
-            continue
-        accepted_raw.append(spec)
 
-    accepted = _dedupe_ids(accepted_raw)[: args.max_figures]
-    for spec in accepted_raw[args.max_figures :]:
+    def _screen(cands: list[dict]) -> list[dict]:
+        ok: list[dict] = []
+        for spec in cands:
+            _fill_defaults(spec)
+            err = validate_spec(spec)
+            if err:
+                rejected.append({"id": spec.get("data-visual-id", "?"), "reason": err})
+                continue
+            if not _source_in_md(spec["data-visual-source"], md):
+                rejected.append(
+                    {
+                        "id": spec.get("data-visual-id", "?"),
+                        "reason": "data-visual-source is not a verbatim substring of input",
+                    }
+                )
+                continue
+            ok.append(spec)
+        return ok
+
+    accepted_raw = _screen(base_all)
+
+    # 密度补齐档：基础档不足下限时启用更弱的结构探测器
+    # （只提升命中率，不放宽溯源标准；已被基础档认领的块不再重复认领）
+    boost_used = 0
+    if auto_mode and density["enabled"] and density["required"] > 0:
+        need = density["required"] - existing - len(accepted_raw)
+        if need > 0:
+            claimed = {
+                (s["_anchor"], s["_end"])
+                for s in base_all
+                if "_anchor" in s and "_end" in s
+            }
+            extra = _screen(detect_candidates(md, boost=True, skip=claimed))
+            boost_used = len(extra)
+            accepted_raw.extend(extra)
+
+    # 上限：未显式指定 --max-figures ⇒ 自动放宽为 max(12, 密度下限)
+    if args.max_figures is None:
+        cap = max(DEFAULT_MAX_FIGURES, density["required"] if density["enabled"] else 0)
+        cap_note = f"自动 max({DEFAULT_MAX_FIGURES}, 密度下限)"
+    else:
+        cap = args.max_figures
+        cap_note = f"显式 {args.max_figures}"
+    accepted = _dedupe_ids(accepted_raw)[:cap]
+    for spec in accepted_raw[cap:]:
         rejected.append(
             {
                 "id": spec["data-visual-id"],
-                "reason": f"exceeds --max-figures ({args.max_figures})",
+                "reason": f"exceeds --max-figures ({cap})",
             }
         )
 
@@ -1097,20 +2372,53 @@ def main(argv: list[str]) -> int:
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(out_md, encoding="utf-8", newline="\n")
 
+    out_figs = _count_figures(out_md)
+    skipped = [item for item in placed if item.get("status") != "OK"]
+    ok_count = len(placed) - len(skipped)
+    gap = max(0, density["required"] - out_figs)
+
     if args.report:
         rep = ["# render_figures 报告", "", f"- 输入：`{src}`", f"- 输出：`{dst}`", ""]
-        rep.append(f"## 采纳（{len(placed)}）")
+        rep.append(f"## 采纳（{ok_count}）")
         rep.append("")
         for item in placed:
-            rep.append(f"- `{item['id']}` — OK")
+            if item.get("status") == "OK":
+                rep.append(f"- `{item['id']}` — OK")
+        rep.append("")
+        rep.append(f"## 跳过（{len(skipped)}）")
+        rep.append("")
+        for item in skipped:
+            rep.append(f"- `{item['id']}` — {item.get('status')}: {item.get('reason', '')}")
         rep.append("")
         rep.append(f"## 拒绝（{len(rejected)}）")
         rep.append("")
         for item in rejected:
             rep.append(f"- `{item['id']}` — {item['reason']}")
+        rep.append("")
+        rep.append("## 密度下限")
+        rep.append("")
+        if density["enabled"]:
+            rep.append(f"- 正文字数（剔除原始 HTML 行）：{density['chars']}")
+            rep.append(f"- 口径：每 {density['per_chars']} 字至少 1 个图元")
+            rep.append(f"- 下限：{density['required']}")
+        else:
+            rep.append("- 密度检查：已关闭（--min-figures-per-800-chars <= 0）")
+        rep.append(f"- 输入自带图元：{existing}")
+        rep.append(f"- 本次生成图元：{ok_count}（其中密度补齐档 {boost_used}）")
+        rep.append(f"- 输出图元合计：{out_figs}")
+        rep.append(f"- 上限：{cap}（{cap_note}）")
+        rep.append(f"- 缺口：{gap}" + ("（未达下限）" if gap else "（已达标）"))
         Path(args.report).write_text("\n".join(rep) + "\n", encoding="utf-8", newline="\n")
 
-    print(f"[OK] figures={len(placed)} rejected={len(rejected)} -> {dst}")
+    print(f"[OK] figures={ok_count} rejected={len(rejected)} -> {dst}")
+    if density["enabled"]:
+        print(
+            f"[INFO] density: chars={density['chars']} per={density['per_chars']} "
+            f"required={density['required']} existing={existing} "
+            f"generated={ok_count} total={out_figs} gap={gap} cap={cap} ({cap_note})"
+        )
+    else:
+        print("[INFO] density: disabled (--min-figures-per-800-chars <= 0)")
     return 0
 
 

@@ -43,7 +43,7 @@ def test_recap_pipeline_passes_all_gates(tmp_path: Path) -> None:
 
     r = run("check_recap.py", str(html), "--source", str(SOURCE_MD))
     assert r.returncode == 0, r.stdout + r.stderr
-    for tag in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"):
+    for tag in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9"):
         assert f"[OK] {tag}" in r.stdout, f"{tag} 未通过:\n{r.stdout}"
 
 
@@ -196,3 +196,159 @@ def test_check_recap_rejects_inline_event_and_js_url(tmp_path: Path) -> None:
     r = run("check_recap.py", str(html))
     assert r.returncode == 1
     assert "R8" in r.stdout, r.stdout
+
+
+# ---------------------------------------------------------------------------
+# v4.35 · F2：R12 流水线可复现（recap 必须能从骨架 md 端到端重建）
+# ---------------------------------------------------------------------------
+
+REPRO_SOURCE_MD = """\
+# 样例长文
+
+## 一、融资账本
+
+公司近三年的融资情况如下表所示，数据来源于公开披露。
+
+| 轮次 | 金额 | 领投方 |
+|---|---|---|
+| A 轮 | 3.2亿 | 某某产业基金 |
+| B 轮 | 8.5亿 | 某某资本 |
+| C 轮 | 15亿 | 战略投资方 |
+| 累计 | 26.7亿 | 三年合计 |
+
+## 二、转型路径
+
+真正的转折点不是钱，而是砍掉低毛利业务。
+
+## 三、巡检方式对照
+
+巡检方式的变化是整个转型里最见成效的一环。
+
+巡检方式的改造集中在记录与报表两处。
+
+| 传统做法 | 新做法 |
+|---|---|
+| 靠人力巡检 | 机器人自主巡检 |
+| 事后抢修 | 预测性维护 |
+| 分散记录 | 统一平台 |
+| 每月报表 | 实时看板 |
+"""
+
+REPRO_RECAP_MD = """\
+> 线下分享 · 实录整理
+
+# 样例标题
+
+这是一段导语。
+
+<!-- chips: 融资账本 | 巡检对照 -->
+
+## PART A · 第一部分
+
+### 融资账本
+
+公司近三年的融资情况如下表所示，数据来源于公开披露。
+
+| 轮次 | 金额 | 领投方 |
+|---|---|---|
+| A 轮 | 3.2亿 | 某某产业基金 |
+| B 轮 | 8.5亿 | 某某资本 |
+| C 轮 | 15亿 | 战略投资方 |
+| 累计 | 26.7亿 | 三年合计 |
+
+> [!quote] 真正的转折点不是钱，而是砍掉低毛利业务。
+
+### 巡检方式对照
+
+| 传统做法 | 新做法 |
+|---|---|
+| 靠人力巡检 | 机器人自主巡检 |
+| 事后抢修 | 预测性维护 |
+| 分散记录 | 统一平台 |
+| 每月报表 | 实时看板 |
+
+> [!quote] 巡检方式的变化是整个转型里最见成效的一环。
+"""
+
+# 只在原文里、**不在 recap 骨架里**的句子 ⇒ 用来构造「图元溯源串脱离骨架」的坏样本
+ONLY_IN_ORIGIN = "巡检方式的改造集中在记录与报表两处。"
+
+
+def _repro_build(tmp_path: Path, recap_md_text: str) -> tuple[Path, Path, Path]:
+    """按 recap 骨架走完整流水线，返回 (recap.md, origin.md, recap.html)。"""
+    md = tmp_path / "recap.md"
+    origin = tmp_path / "origin.md"
+    md.write_text(recap_md_text, encoding="utf-8")
+    origin.write_text(REPRO_SOURCE_MD, encoding="utf-8")
+
+    fig_md = tmp_path / "recap_fig.md"
+    html = tmp_path / "recap.html"
+    r = run("render_figures.py", str(md), str(fig_md), "--replace")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = run("markdown_to_html.py", str(fig_md), str(html), "--recap")
+    assert r.returncode == 0, r.stdout + r.stderr
+    return md, origin, html
+
+
+def test_r12_is_skipped_without_input_md(tmp_path: Path) -> None:
+    """不传 --input-md ⇒ R12 SKIPPED（向后兼容：不破坏既有基线）。"""
+    _, origin, html = _repro_build(tmp_path, REPRO_RECAP_MD)
+    r = run("check_recap.py", str(html), "--source", str(origin))
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "R12 pipeline reproducibility: SKIPPED" in r.stdout, r.stdout
+
+
+def test_r12_passes_for_reproducible_recap(tmp_path: Path) -> None:
+    """骨架 md 每个 module 有逐字引述块 + 图元溯源串 ∈ 骨架 ⇒ R12 全绿。"""
+    md, origin, html = _repro_build(tmp_path, REPRO_RECAP_MD)
+    r = run(
+        "check_recap.py", str(html), "--source", str(origin), "--input-md", str(md)
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "[OK] R12" in r.stdout, r.stdout
+
+
+def test_r12_rejects_module_without_quote_block(tmp_path: Path) -> None:
+    """module 少了 `> [!quote]` 引述块 ⇒ 判红。"""
+    recap_md = REPRO_RECAP_MD.replace(
+        "> [!quote] 巡检方式的变化是整个转型里最见成效的一环。\n", ""
+    )
+    md, origin, html = _repro_build(tmp_path, recap_md)
+    r = run(
+        "check_recap.py", str(html), "--source", str(origin), "--input-md", str(md)
+    )
+    assert r.returncode == 1, r.stdout
+    assert "R12" in r.stdout, r.stdout
+    assert "without a verbatim quote block" in r.stdout, r.stdout
+
+
+def test_r12_rejects_figure_source_outside_input_md(tmp_path: Path) -> None:
+    """图元溯源串只写在原文、没写进骨架 ⇒ 判红（复现性缺口）。"""
+    md, origin, html = _repro_build(tmp_path, REPRO_RECAP_MD)
+    text = html.read_text(encoding="utf-8")
+    marker = 'data-visual-source="'
+    i = text.index(marker)
+    j = text.index('"', i + len(marker))
+    html.write_text(
+        text[: i + len(marker)] + ONLY_IN_ORIGIN + text[j:], encoding="utf-8"
+    )
+    r = run(
+        "check_recap.py", str(html), "--source", str(origin), "--input-md", str(md)
+    )
+    assert r.returncode == 1, r.stdout
+    assert "R12" in r.stdout, r.stdout
+    assert "not verbatim in input md" in r.stdout, r.stdout
+
+
+def test_r12_rejects_quote_not_verbatim_in_origin(tmp_path: Path) -> None:
+    """引述块不是原文逐字 ⇒ 判红。"""
+    recap_md = REPRO_RECAP_MD.replace(
+        "真正的转折点不是钱，而是砍掉低毛利业务。", "这句话在原文中并不存在。"
+    )
+    md, origin, html = _repro_build(tmp_path, recap_md)
+    r = run(
+        "check_recap.py", str(html), "--source", str(origin), "--input-md", str(md)
+    )
+    assert r.returncode == 1, r.stdout
+    assert "R12" in r.stdout, r.stdout
+    assert "not verbatim in origin" in r.stdout, r.stdout

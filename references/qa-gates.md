@@ -148,17 +148,23 @@
 > 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
 > 断言要**等滚动稳定/目标到位**，不要固定 sleep。
 
-## Phase 3 · 图元质量（v4.28 P1 新增）· 6 项
+## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12）· 12 项
 
-> 规约 `VISUAL-*`（`references/规约清单.md` 54–56）。工具：`scripts/check_visual_diversity.py`。
-> 任一项不过 ⇒ 退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
+> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69）。工具：`scripts/check_visual_diversity.py`。
+> V1–V12 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
 
 - **V1 · 元数据完整性** —— 每个 `<figure>` 带齐 5 个 `data-visual-*` 属性（且非空），覆盖率 100%；
 - **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%；
 - **V3 · 图注覆盖率** —— 每个 `<figure>` 有 `<figcaption>`，覆盖率 100%；
 - **V4 · 类型多样性** —— 单一 `data-visual-type` 占比 ≤ 60%；
 - **V5 · id 唯一性** —— `data-visual-id` 无重复；
-- **V6 · 零位图** —— recap 路线下图元内不得出现 `<img>`，全文不得出现 Markdown 图片。
+- **V6 · 零位图** —— recap 路线下图元内不得出现 `<img>`，全文不得出现 Markdown 图片；
+- **V7 · 数值一致**（v4.33 P1 新增）—— 图元 `data` / 标题 / 图注里的**数字**必须在原文**逐字出现**（token 级比对，不做裸子串）；
+- **V8 · 关系有据**（v4.33 P1 新增）—— 图元的节点 / 边 / 步骤标签必须在原文命中（归一化后比对；并列标签按 `·、,；/` 逐项拆开比对）；
+- **V9 · 引用归属**（v4.33 P1 新增）—— 图元里的归属（「— 某人」「某某认为/说/表示」）必须在原文命中；
+- **V10 · 标题图注与 data 一致**（v4.33 P1 新增）—— 标题 / 图注里的**总数型**数量词（「共 3 项」）必须等于图元实际条目数（序数「第 3 步」不判）；
+- **V11 · 单位口径一致**（v4.33 P1 新增）—— 图元里的计量单位（% / 元 / 万 / 亿 / 天 / 年 / 次 / 倍 …）必须在原文出现**同种单位**（原文用「万」而图元写「亿」⇒ 命中）；
+- **V12 · 图注口径**（v4.34 新增）—— **量化族**（实比柱 / 阶梯递进 / 账本铭牌）的图注必须写明口径（单位 / 时间范围 / 概数）；缺图注或无口径标记 ⇒ 命中。**只对量化族生效**：对照 / 叙事块没有单位语义，做成全族规则误伤面大。
 
 ```bash
 python scripts/render_figures.py cleaned.md cleaned_fig.md --report tmp/fig_report.md
@@ -168,11 +174,21 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 > **宁缺毋滥**：匹配不上溯源的候选图元**不出图**（`render_figures.py` 自动丢弃并写进报告），
 > 而不是"差不多就算"。8 族枚举与自动发现判定优先级见 `references/figure-grammar.md` §10。
 
+### 图元错误清单与正文结论解耦（v4.33 P1 新增）
 
-## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8）· 8 项
+- **两张清单**：正文门禁（`scripts/verify_all.py` 的各规则 PASS/FAIL）与图元错误清单**分表**；
+- 图元错误**不计入**正文结论与退出码 —— 图元再差也不改「正文 PASS/FAIL」，退出码语义保持向后兼容；
+- 图元错误单列一段：`=== 图元错误清单（图元问题不计入正文结论）===`，
+  每条带 `figure#N` + `id` + `type` + 命中规则 + 原因 + **溯源串 + 正文行号**（跨门禁溯源锚点）；
+- 处置口径：图元错误 ⇒ **丢图或修图**（重生成 / 改写图元），不回头改正文结论；
+- V7–V11 **只在提供了 `--source` 时生效**（没有原文就没有比对基准 ⇒ SKIPPED，与 V2 同口径）；**V12 只看图注，与源文无关 ⇒ 始终生效**；
+- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V12 判红退出码 1 —— 两套门禁各自独立。
+
+
+## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12）· 12 项
 
 > recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
-> 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60。
+> 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60、68、70–71。
 > 工具：`scripts/check_recap.py <recap.html> --source <cleaned.md> [--report <report.md>]`，任一项不过 ⇒ 退出码 1。
 
 - **R1 · 零位图** —— 全文不得出现 `<img>`（recap 坚持矢量 / HTML 组件）；
@@ -185,12 +201,27 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - **R7 · 语义块密度** —— 单个 module 内洞察（`> [!insight]`）≤1、关键词（`**词**`）≤3；
 - **R8 · 零脚本纪律**（v4.31 P3 新增）—— 不得含内联事件属性（`onclick=` 等 `on*=`）、
   不得含 `javascript:` URL；交互只许走纯 CSS（`<details>` / `:checked` / `:has()`）。
-  R5 只挡 `<script>`，R8 挡「把脚本塞进属性」—— 两者合起来才是完整的零脚本约束。
+  R5 只挡 `<script>`，R8 挡「把脚本塞进属性」—— 两者合起来才是完整的零脚本约束；
+- **R9 · 图元密度**（v4.33 P2 新增）—— 每个 module 至少 1 个图元（缺图的 module 序号写进报告与退出码）；
+  与 R2 **独立判定**：R2 管「图元够不够多样」，R9 管「每个 module 有没有图」。
+- **R10 · 图元保真**（v4.34 D3 新增）—— 图元错误清单（V7–V11）必须**零命中**：
+  图元里的**数字 / 标签 / 归属 / 单位**都要能在原文逐字命中（复用 `check_visual_diversity` 的同一套判定）。
+  recap 允许改写**叙述**，但**不允许图元说原文没说的话** ⇒ 判红并点名 figure#N。
+- **R11 · 溯源边界**（v4.34 D3 新增）—— 溯源字段不得在句中截断：
+  长片段（≥40 字符）若在原文里的**每一处**出现都被词内字符紧接着切断 ⇒ 判红（典型：写源串时硬截 60 字）；
+  短引述（如「靠人力巡检」）是合法用法，不判。
+- **R12 · 流水线可复现**（v4.35 F2 新增）—— recap 必须能从「流水线输入骨架 md」端到端重建
+  （须传 `--input-md <recap.md>`；未传 ⇒ SKIPPED，向后兼容）：
+  ① 骨架 md 每个 `###` module 至少 1 个 `> [!quote]` **逐字引述块**；
+  ② 每个图元的 `data-visual-source` 必须是**骨架 md**的逐字子串（溯源串要写进骨架，
+     通常取本 module 引述块原句）⇒ 换机器重跑能复现同一张图；
+  ③ 每个引述块必须是**原始长文**的逐字子串（须带 `--source`）；
+  ④ HTML 的 module 数与骨架 md 一致，且每个 module 都渲染出 `<blockquote class="q">`。
 
 ```bash
 python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md
 python scripts/markdown_to_html.py recap_fig.md recap.html --recap
-python scripts/check_recap.py recap.html --source cleaned.md --report tmp/recap_report.md
+python scripts/check_recap.py recap.html --source cleaned.md --input-md recap.md --report tmp/recap_report.md
 ```
 
 > 骨架语法、两类产物的关系表与反模式见 `references/recap-spec.md`。

@@ -64,7 +64,7 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
 | ④ | chips | `<!-- chips: A \| B -->` | `.chips` / `.chip` | 可选 |
 | ⑤ | PART | `## PART X · 标题` | `.part` + `.part-no` + `.part-sub` | ≥1（门禁 R6） |
 | ⑥ | module | `### 标题` | `.module` | ≥1（门禁 R6） |
-| ⑦ | 引述 | `> [!quote] …` | `blockquote.q` | 与普通 `>` 区分 |
+| ⑦ | 引述 | `> [!quote] …` | `blockquote.q` | 与普通 `>` 区分；**每个 module ≥1 个**且逐字来自原文（门禁 R12） |
 | ⑧ | 旁注 | `> [!note] …` | `blockquote.dim` | 不得承载唯一信息量 |
 | ⑨ | 洞察 | `> [!insight] …` | `blockquote.ins` | 每 module ≤1（门禁 R7） |
 | ⑩ | 关键词 | `**词**` | `strong.k` | 每 module ≤3（门禁 R7） |
@@ -83,6 +83,22 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
 - **溯源硬约束**：`data-visual-source` 必须是**原始长文**（`cleaned.md`）的逐字子串 ——
   即 recap 里的图只能是「原话的可视化」，不能是「改写后的可视化」。
   机器校验在 `check_recap.py` 的 R3。
+- **标签逐字铁律（v4.34 · D3）**：图元里**看得见的字**（步骤名 / 层名 / 铭牌名 / 节点名 /
+  路径节点 / 卡片标题）同样是对原文的**断言**，必须能在原文逐字命中 ——
+  **禁止同义改写**（把「先完成单一动作」写成「明确动作」= 图元说错话）。
+  原文没有对应措辞 ⇒ **不要造这个词**：换成原文里的字，或**整张图不出**（宁缺毋滥优先于密度）。
+  机器校验：`check_visual_diversity.py` V8；recap 侧由 `check_recap.py` R10 转判红。
+- **溯源串要完整**：长溯源串（≥40 字符）不得被切到半个词（典型：写源串时硬截 60 字）。
+  机器校验：`check_recap.py` R11。
+- **流水线可复现契约（v4.35 · F2）** —— 「可复现」必须能被机器判定，不能靠人记得：
+  - 每个 module 至少 1 个 `> [!quote]` **逐字引述块** —— 引述块是 recap 骨架里的「原文锚点」；
+    没有它，这个 module 在骨架里就没有可回溯的原文；
+  - 每个图元的 `data-visual-source` 必须是**流水线输入骨架 md（recap.md）**的逐字子串 ——
+    即图的溯源串**必须写在骨架里**（通常取**本 module 引述块里的原句**），
+    这样「换机器重跑一遍」能复现出同一张图，而不是只能复现出同一堆字；
+  - 图元的溯源串同时 ∈ 原始长文（`cleaned.md`，R3）⇒ 一条串同时钉住「骨架」与「原文」；
+  - HTML 的 module 数必须与骨架 md 一致，且每个 module 都渲染出 `<blockquote class="q">`。
+  机器校验：`check_recap.py` 的 **R12**（须显式传 `--input-md`；未传 ⇒ SKIPPED）。
 
 ---
 
@@ -101,10 +117,16 @@ python scripts/render_figures.py recap.md recap_fig.md --replace --report recap_
 # ③ 渲染：recap 骨架 + 图元 → 单文件 HTML
 python scripts/markdown_to_html.py recap_fig.md recap.html --recap
 # ④ 独立门禁（不用 refine 的守恒门禁！）
-python scripts/check_recap.py recap.html --source $SRC --report recap_report.md
+#    --input-md 传入「流水线输入骨架」⇒ 额外启用 R12（流水线可复现）
+python scripts/check_recap.py recap.html --source $SRC --input-md recap.md --report recap_report.md
 ```
 
 产物：`recap.html` —— 单文件自包含（内嵌 CSS、零外链、零位图、零 `<script>`）。
+
+> ⚠️ **图元从哪来**：`render_figures.py --replace` 是从 **recap.md 的表格 / 列表**里提图元的 ——
+> 所以图元里的标签是什么词，取决于 **① 写 recap.md 时用了什么词**。
+> ④ 的 **R10** 会把「标签在原文无依据」的图元逐个点名（figure#N + 命中规则 + 原因），
+> 修法是回 recap.md 把标签换成原文里的字，或删掉那张图（宁缺毋滥）。
 
 > `markdown_to_html.py` 的 `--recap` 是**可选开关**，默认关闭；
 > 不带 `--recap` 时长文 `_final.html` 的输出**逐字节不变**（v4.30 已回归验证）。
@@ -123,6 +145,10 @@ python scripts/check_recap.py recap.html --source $SRC --report recap_report.md
 | R6 | 骨架完整 | kicker 缺失 / H1 ≠ 1 / lede 缺失 / PART 缺失 / module 缺失 |
 | R7 | 语义块密度 | 单个 module 内洞察 > 1 条，或关键词 > 3 处 |
 | R8 | 零脚本纪律 | 含内联事件属性（`onclick=` 等）或 `javascript:` URL |
+| R9 | 图元密度 | 某个 module 内没有图元 |
+| R10 | 图元保真 | 图元错误清单（V7–V11）有命中：数字 / 标签 / 归属 / 单位与原文不符 |
+| R11 | 溯源边界 | 长溯源串（≥40 字符）在原文里被词内字符切断（截到半个词） |
+| R12 | 流水线可复现 | 骨架 md 有 module 缺 `> [!quote]` 引述块 / 图元 `data-visual-source` 不是骨架 md 的逐字子串 / 引述块不是原文逐字 / HTML 的 module 数与骨架 md 不一致（须传 `--input-md`；未传 ⇒ SKIPPED） |
 
 任一项不过 ⇒ 退出码 1。完整定义见 `references/qa-gates.md`「Phase 4 · recap 产物」。
 
@@ -193,6 +219,7 @@ python scripts/check_recap.py recap.html --source $SRC --report recap_report.md
 | module | 长文的 `###` 小节 | 允许合并/重排 |
 | 引述 / 旁注 / 洞察 | 长文正文句 | **原话必须逐字**，不得改写 |
 | 图元 | 长文的表格 / 列表 / 年份段 | 溯源字段必须是原文逐字子串 |
+| 图元溯源串 | **recap 骨架（recap.md）里的原文片段**（通常取本 module 引述块原句） | 必须是骨架 md 的逐字子串（R12）⇒ 同一张图可被复现 |
 
 ---
 
@@ -203,9 +230,13 @@ python scripts/check_recap.py recap.html --source $SRC --report recap_report.md
 | 拿 `verify_all.py` 的守恒门禁卡 recap | 守恒 = 零丢失；recap = 提炼。二者语义冲突，会把 recap 逼回长文 |
 | recap 里放位图 / 外链图片 | 破坏「单文件自包含 + 零位图」，分享时挂图 |
 | 图元的 `data-visual-source` 写成「概括句」 | 溯源字段一旦变成装饰，图元就退化成凭空发挥 |
+| 图元标签写成「概括词」而不是原文词 | 标签是读者看到的**断言**；同义改写 = 图元说错话（R10 判红） |
+| 溯源串硬截断到半个词 | 截断的溯源串不完整，也可能把半个词带进图元（R11 判红） |
 | recap 用 `<script>` 或内联事件做交互 | R5 判红（禁 `<script>`）、R8 判红（禁 `onclick=` / `javascript:`）；P3 走纯 CSS |
 | 直接改 `markdown_to_html.py` 的默认渲染行为去适配 recap | 会污染长文 `_final.html`；recap 必须是**开关隔离**的独立路径 |
 | 一个 recap 里全是同类型图 | 触发 R2；8 族的意义是按表达价值选族 |
+| 图元溯源串只保证「在 cleaned.md 里逐字」 | 那只钉住了**原文**，没钉住**骨架** —— 换机器重跑流水线时，骨架里没有这句就复现不出同一张图（R12） |
+| module 只有正文、没有 `> [!quote]` 引述块 | 该 module 在骨架里没有原文锚点 ⇒ 无法端到端复现（R12） |
 
 ---
 

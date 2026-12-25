@@ -2,7 +2,8 @@
 """check_recap.py — v4.30：recap 产物的**独立门禁**。
 
 Usage:
-    python check_recap.py <recap.html> --source <origin.md> [--report <report.md>]
+    python check_recap.py <recap.html> --source <origin.md> [--input-md <recap.md>]
+                            [--report <report.md>]
 
 为什么要有独立门禁（而不是复用 refine 的守恒门禁）：
     recap 是**提炼**产物 —— 允许删减、允许改写叙述，因此与 v4.26「六重守恒
@@ -22,6 +23,19 @@ R6. 骨架完整     —— kicker / 唯一 H1 / lede / PART / module 五者齐�
 R7. 语义块密度   —— 每个 module 内洞察 ≤1 条、关键词 ≤3 处；
 R8. 零脚本纪律   —— 不得含内联事件属性（onclick= 等）、不得含 javascript: URL
                     （v4.31 · P3 走纯 CSS 交互：<details> / :checked / :has()）。
+R9. 图元密度     —— 每个 module 至少 1 个图元（v4.33 · P2-1）；
+                    缺图的 module 序号写进报告（与 R2 独立判定）。
+R10. 图元保真     —— 图元错误清单（V7–V11）必须零命中（v4.34 · D3）：
+                    图元里的数字 / 标签 / 归属 / 单位都要能在原文逐字命中；
+                    recap 允许改写叙述，但**不允许图元说原文没说的话**。
+R11. 溯源边界     —— 溯源字段不得在句中截断（v4.34 · D3）：
+                    长片段（≥40 字符）若在原文里的每一处出现都被词内字符切断 ⇒ 判红。
+R12. 流水线可复现 —— recap 必须能从「流水线输入骨架 md」端到端重建（v4.35 · F2）：
+                    ① 输入 md 每个 module 至少 1 个 `> [!quote]` 逐字引述块；
+                    ② 每个图元的 data-visual-source 必须是**输入 md**的逐字子串；
+                    ③ 每个引述块必须是**原始长文**的逐字子串（须带 --source）；
+                    ④ HTML 的 module 数与输入 md 一致，且每个 module 都渲染出引述块。
+                    未传 --input-md ⇒ SKIPPED（向后兼容，既有基线不受影响）。
 
 任一项不过 ⇒ 退出码 1。
 """
@@ -31,11 +45,17 @@ import argparse
 import re
 import sys
 from collections import Counter
+from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from check_visual_diversity import MAX_TYPE_RATIO, REQUIRED_ATTRS, collect_figures  # noqa: E402
+from check_visual_diversity import (  # noqa: E402
+    MAX_TYPE_RATIO,
+    REQUIRED_ATTRS,
+    audit_figures,
+    collect_figures,
+)
 
 ID_RE = re.compile(r'\bid="([^"]+)"', re.I)
 TOC_HREF_RE = re.compile(r'<div class="toc">.*?</div>', re.S | re.I)
@@ -59,6 +79,16 @@ KW_RE = re.compile(r'<strong class="k">', re.I)
 MAX_INSIGHT_PER_MODULE = 1
 MAX_KEYWORD_PER_MODULE = 3
 
+# ---------------------------------------------------------------------------
+# v4.34 · D3：R10（图元保真）与 R11（溯源边界）的判定参数
+# ---------------------------------------------------------------------------
+# 图元错误清单里参与「保真」判定的规则（V12 只看图注口径，由图元门禁自查）
+FIDELITY_RULES = ("V7", "V8", "V9", "V10", "V11")
+# 长溯源片段（≥40 字符）才算「可能被截断」—— 短引述（如「靠人力巡检」）是合法用法。
+MIN_LONG_SOURCE = 40
+# 词内字符：汉字 / 字母 / 数字 ⇒ 切片停在这里说明切到了半个词。
+WORD_CHAR_RE = re.compile(r"[\u4e00-\u9fff0-9A-Za-z]")
+
 
 def split_modules(html: str) -> list[str]:
     """按 h3.module 切段：返回每段 module 的 HTML（含标题本身）。"""
@@ -69,10 +99,195 @@ def split_modules(html: str) -> list[str]:
     return [html[bounds[i] : bounds[i + 1]] for i in range(len(idxs))]
 
 
+def figure_fidelity_errors(text: str, origin: str) -> list[str]:
+    """R10：图元错误清单（V7–V11）必须零命中。
+
+    「图元说错话」在 recap 上同样判红 —— recap 允许改写**叙述**，
+    但图元里的数字 / 标签 / 归属 / 单位仍须能在原文逐字命中：
+    图元不是编辑的概括，是对原文结构的**断言**。
+    判定复用 check_visual_diversity 的同一套实现（避免两套口径漂移）。
+    """
+    out: list[str] = []
+    for p in audit_figures(text, origin):
+        rules = sorted({r for r in p["rules"] if r in FIDELITY_RULES})
+        if rules:
+            out.append(
+                f"figure#{p['index']} (type={p['type']}) {'/'.join(rules)}: "
+                + "; ".join(p["reasons"])
+            )
+    return out
+
+
+def source_truncation_errors(figs: list[dict], origin: str) -> list[str]:
+    """R11：溯源字段不得在句中截断。
+
+    判据：长片段（≥MIN_LONG_SOURCE 字符）在原文里的**每一处**出现都**从词中间被切断**
+    （片段末字是词内字符，且紧接着的原文也是词内字符）⇒ 这个溯源串切到了半个词。
+    短片段不判 —— 「靠人力巡检」这类短引述是合法用法；
+    片段切在标点处（末字是标点）也不判 —— 那是干净的边界。
+    """
+    out: list[str] = []
+    for i, f in enumerate(figs, 1):
+        s = (f["attrs"].get("data-visual-source", "") or "").strip()
+        if len(s) < MIN_LONG_SOURCE:
+            continue
+        positions = [m.start() for m in re.finditer(re.escape(s), origin)]
+        if not positions:
+            continue  # 不在原文里 ⇒ R3 负责报，这里不重复
+        if all(
+            p + len(s) < len(origin)
+            and WORD_CHAR_RE.match(s[-1])
+            and WORD_CHAR_RE.match(origin[p + len(s)])
+            for p in positions
+        ):
+            out.append(f"figure#{i} …{s[-10:]}")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# v4.35 · F2：R12（流水线可复现）的解析参数与判定
+# ---------------------------------------------------------------------------
+# recap 骨架 md 里的 module = 一级 `###` 标题；引述块 = `> [!quote] …`
+MODULE_HEAD_RE = re.compile(r"^###\s+(.+?)\s*$", re.M)
+CALLOUT_MARK_RE = re.compile(r"^\[!(quote|note|insight)\]\s*(.*)$", re.I)
+# 引述行里的 markdown 强调 / 代码标记不是「内容」⇒ 比对逐字前先剥掉
+MD_MARK_RE = re.compile(r"\*\*|\*|`")
+QUOTE_HTML_RE = re.compile(r'<blockquote class="q">', re.I)
+
+
+def _clean_quote_line(s: str) -> str:
+    return MD_MARK_RE.sub("", s).strip()
+
+
+def extract_quote_texts(chunk: str) -> list[list[str]]:
+    """抽出 chunk 内所有 `> [!quote]` 引述块的内容（按行保留逐字原文）。
+
+    口径与 `markdown_to_html.py` 的 CALLOUT_RE 对齐：
+    `> [!quote] 正文` ⇒ 正文即引述内容；无标记的续行并入同一引述块；
+    `[!note]` / `[!insight]` 是另一种块，不算引述。
+    """
+    blocks: list[list[str]] = []
+    cur: list[str] | None = None
+    for line in chunk.splitlines():
+        if not line.startswith("> "):
+            if cur is not None:
+                blocks.append(cur)
+                cur = None
+            continue
+        body = line[2:]
+        m = CALLOUT_MARK_RE.match(body)
+        if m:
+            if cur is not None:
+                blocks.append(cur)
+            cur = [m.group(2)] if m.group(1).lower() == "quote" else None
+        elif cur is not None:
+            cur.append(body)
+    if cur is not None:
+        blocks.append(cur)
+    out: list[list[str]] = []
+    for b in blocks:
+        cleaned = [_clean_quote_line(x) for x in b]
+        cleaned = [x for x in cleaned if x]
+        if cleaned:
+            out.append(cleaned)
+    return out
+
+
+def parse_input_modules(md_text: str) -> list[dict]:
+    """把 recap 骨架 md 切成 module：{title, quotes: [[逐字行, …], …]}。"""
+    heads = [(m.start(), m.group(1).strip()) for m in MODULE_HEAD_RE.finditer(md_text)]
+    mods: list[dict] = []
+    for i, (pos, title) in enumerate(heads):
+        end = heads[i + 1][0] if i + 1 < len(heads) else len(md_text)
+        chunk = md_text[pos:end]
+        mods.append({"title": title, "quotes": extract_quote_texts(chunk)})
+    return mods
+
+
+def r12_reproducibility_errors(
+    html: str, input_md: str, origin: str | None
+) -> tuple[list[str], list[str]]:
+    """R12：recap 必须能从「流水线输入骨架 md」端到端重建。
+
+    返回 (issues, notes)：issues 非空 ⇒ 判红。
+    """
+    issues: list[str] = []
+    notes: list[str] = []
+    mods = parse_input_modules(input_md)
+    if not mods:
+        return (
+            ["R12: input md contains no '###' module — pipeline reproducibility cannot be verified"],
+            notes,
+        )
+
+    # ① 每个 module 至少 1 个逐字引述块
+    bare = [f"module#{i}「{m['title']}」" for i, m in enumerate(mods, 1) if not m["quotes"]]
+    if bare:
+        issues.append(
+            f"R12: modules without a verbatim quote block ({len(bare)}/{len(mods)}): "
+            + ", ".join(bare[:6])
+        )
+    else:
+        notes.append(f"R12 quote blocks: OK ({len(mods)}/{len(mods)} modules carry a quote)")
+
+    # ② 每个图元的 data-visual-source 必须是输入 md 的逐字子串
+    figs = collect_figures(html)
+    bad_src = []
+    for i, f in enumerate(figs, 1):
+        s = (f["attrs"].get("data-visual-source", "") or "").strip()
+        if not s or (s not in input_md and unescape(s) not in input_md):
+            bad_src.append(f"figure#{i}")
+    if bad_src:
+        issues.append(
+            f"R12: figure source not verbatim in input md ({len(bad_src)}/{len(figs)}): "
+            + ", ".join(bad_src[:6])
+        )
+    elif figs:
+        notes.append(f"R12 figure source: OK ({len(figs)}/{len(figs)} verbatim in input md)")
+
+    # ③ 每个引述块必须是原始长文的逐字子串（须带 --source）
+    if origin is not None:
+        off = []
+        for i, m in enumerate(mods, 1):
+            for q in m["quotes"]:
+                for line in q:
+                    if line not in origin:
+                        off.append(f"module#{i}「{m['title']}」…{line[:14]}")
+        if off:
+            issues.append(
+                f"R12: quote block not verbatim in origin ({len(off)}): " + "; ".join(off[:6])
+            )
+        else:
+            notes.append("R12 quote verbatim in origin: OK")
+    else:
+        notes.append("R12 quote verbatim in origin: SKIPPED (no --source)")
+
+    # ④ HTML 的 module 数与输入 md 一致，且每个 module 都渲染出引述块
+    html_mods = split_modules(html)
+    if len(html_mods) != len(mods):
+        issues.append(
+            f"R12: module count mismatch (html={len(html_mods)}, input md={len(mods)}) "
+            "— this HTML was not built from this input md"
+        )
+    else:
+        notes.append(f"R12 module alignment: OK ({len(mods)} modules)")
+    no_q = [f"module#{i}" for i, m in enumerate(html_mods, 1) if not QUOTE_HTML_RE.search(m)]
+    if no_q:
+        issues.append(
+            f"R12: modules rendered without a quote block ({len(no_q)}): " + ", ".join(no_q[:6])
+        )
+    else:
+        notes.append(
+            f"R12 quote rendering: OK ({len(html_mods)}/{len(html_mods)} modules render a quote)"
+        )
+    return issues, notes
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("input")
     ap.add_argument("--source", default="")
+    ap.add_argument("--input-md", default="")
     ap.add_argument("--report", default="")
     args = ap.parse_args(argv[1:])
 
@@ -89,6 +304,15 @@ def main(argv: list[str]) -> int:
             print(f"[FAIL] source not found: {p}")
             return 2
         origin = p.read_text(encoding="utf-8", errors="replace")
+
+    # v4.35 · F2：流水线输入骨架（不传 ⇒ R12 SKIPPED，向后兼容）
+    input_md_text = None
+    if args.input_md:
+        p = Path(args.input_md)
+        if not p.exists():
+            print(f"[FAIL] input-md not found: {p}")
+            return 2
+        input_md_text = p.read_text(encoding="utf-8", errors="replace")
 
     issues: list[str] = []
     lines: list[str] = []
@@ -223,9 +447,55 @@ def main(argv: list[str]) -> int:
         if not over_ins and not over_kw:
             lines.append(f"R7 semantic density: OK ({len(modules)} modules)")
 
+    # R9 图元密度（v4.33 · P2-1）—— 每个 module 至少 1 个图元
+    # （与 R2 **独立判定**：R2 管「图元够不够多样」，R9 管「每个 module 有没有图」）
+    if modules:
+        bare_modules = [i for i, mod in enumerate(modules, 1) if "<figure" not in mod.lower()]
+        if bare_modules:
+            issues.append(
+                "R9: modules without any figure: "
+                + ", ".join(f"module#{i}" for i in bare_modules[:10])
+            )
+        else:
+            lines.append(
+                f"R9 figure density: OK ({len(modules)}/{len(modules)} modules have a figure)"
+            )
+
+    # R10 图元保真（v4.34 · D3）—— 图元错误清单（V7–V11）必须零命中
+    if origin is not None:
+        fidelity = figure_fidelity_errors(text, origin)
+        if fidelity:
+            issues.extend(f"R10: figure fidelity: {f}" for f in fidelity)
+        else:
+            lines.append(f"R10 figure fidelity: OK ({len(figs)} figures, V7–V11 zero hits)")
+    else:
+        lines.append("R10 figure fidelity: SKIPPED (no --source)")
+
+    # R11 溯源边界（v4.34 · D3）—— 溯源串不得切到半个词
+    if origin is not None:
+        cut = source_truncation_errors(figs, origin)
+        if cut:
+            issues.append(
+                f"R11: source truncated mid-word ({len(cut)}): " + "; ".join(cut[:5])
+            )
+        else:
+            lines.append("R11 source boundary: OK (no mid-word truncation)")
+    else:
+        lines.append("R11 source boundary: SKIPPED (no --source)")
+
+    # R12 流水线可复现（v4.35 · F2）—— recap 必须能从输入骨架 md 端到端重建
+    if input_md_text is not None:
+        r12_issues, r12_notes = r12_reproducibility_errors(text, input_md_text, origin)
+        issues.extend(r12_issues)
+        lines.extend(r12_notes)
+    else:
+        lines.append("R12 pipeline reproducibility: SKIPPED (no --input-md)")
+
     report = ["# check_recap 报告", "", f"- 输入：`{src}`", ""]
     if args.source:
         report.append(f"- 溯源基准：`{args.source}`")
+    if args.input_md:
+        report.append(f"- 流水线输入骨架：`{args.input_md}`")
     report += ["", "## 明细", ""]
     report += [f"- {line}" for line in lines]
     report += ["", "## 结论", ""]

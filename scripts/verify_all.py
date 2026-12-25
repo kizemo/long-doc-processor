@@ -51,6 +51,10 @@ from heading_numbering import check_numbering  # noqa: E402
 
 import yaml
 
+# 图元审计（P1-1 · 门禁解耦）——
+# 图元问题**不计入正文结论**，只收进「丢图清单」段落（人工决定丢图还是修图）。
+from check_visual_diversity import audit_figures  # noqa: E402
+
 
 # 标题正则
 _H2_RE = re.compile(r'^##\s+(.+?)$', re.MULTILINE)
@@ -589,6 +593,51 @@ def verify_heading_number_form(md_path: Path) -> RuleResult:
     )
 
 
+# 图元错误收集（P1-1 · 门禁解耦）------------------------------
+# 图元问题**不计入正文结论** —— 只收进「丢图清单」段落，
+# 由人决定「丢图」还是「修图」；正文/守恒类规则的 PASS/FAIL 不受影响。
+# ---------------------------------------------------------------------------
+
+FIG_BLOCK_RE = re.compile(r"<figure\b.*?</figure>", re.S | re.I)
+
+
+def _find_origin_line(origin: str, source: str) -> int:
+    """溯源串在**正文**（去掉图元块后的正文）里的行号 —— 跨门禁溯源的锚点。
+
+    图元清单里的每个条目都带这个行号 ⇒ 同一个来源串能在图元清单与正文清单之间对上，
+    链路不丢（正文门禁的问题落在哪一行，图元错误就指回哪一行）。
+    """
+    needle = (source or "").strip().splitlines()
+    needle = needle[0].strip() if needle else ""
+    if not needle:
+        return 0
+    for i, line in enumerate(origin.splitlines(), 1):
+        if needle in line:
+            return i
+    return 0
+
+
+def collect_figure_errors(md_path: Path) -> list[dict]:
+    """收集该文件里的图元错误（V1–V3 元数据/图注 + V7–V11 断言）。
+
+    溯源基准 = **去掉全部 <figure> 块后的正文** —— 图元不得用自己的内容给自己作证。
+    返回 [{'index': N, 'id': ..., 'type': ..., 'source': ..., 'rules': [...],
+    'reasons': [...], 'origin_line': N}, ...]。
+    """
+    content = read_file_safely(md_path)
+    if "<figure" not in content.lower():
+        return []
+    origin = FIG_BLOCK_RE.sub("", content)
+    try:
+        issues = audit_figures(content, origin)
+    except Exception as e:  # 门禁不得因图元解析异常而崩
+        issues = [{"index": 0, "id": "", "type": "?", "source": "",
+                   "rules": ["AUDIT"], "reasons": [f"EXCEPTION: {e}"]}]
+    for issue in issues:
+        issue["origin_line"] = _find_origin_line(origin, issue.get("source", ""))
+    return issues
+
+
 # 规则注册表 ----------------------------------------------------
 
 RULES: list[tuple[str, Callable]] = [
@@ -666,6 +715,8 @@ def main() -> int:
     fm_pass = 0
     fm_fail: list[tuple[Path, str]] = []
     all_results: dict[str, list[tuple[Path, RuleResult]]] = {name: [] for name, _ in RULES}
+    # 图元错误单独收集（不参与 any_fail —— 正文结论不被图元问题带偏）
+    figure_errors: list[tuple[Path, dict]] = []
 
     for md in md_files:
         if md.parent == base:
@@ -673,6 +724,8 @@ def main() -> int:
         results = verify_file(md)
         for result in results:
             all_results[result.name].append((md, result))
+        for issue in collect_figure_errors(md):
+            figure_errors.append((md, issue))
 
     # 输出汇总
     print("=== 各规则通过情况 ===")
@@ -688,6 +741,26 @@ def main() -> int:
                 print(f"    - {md.name}: {r.message}")
                 for d in r.details[:3]:
                     print(f"        {d[:100]}")
+
+    # 图元错误清单（P1-1 · 与正文门禁**解耦**）—— 单独一张清单，不混进正文规则表
+    print("\n=== 图元错误清单（图元问题不计入正文结论）===")
+    if not figure_errors:
+        print("- 无（未发现图元错误）")
+    else:
+        for md, issue in figure_errors:
+            line = issue.get("origin_line", 0)
+            where = f"正文L{line}" if line else "正文未命中"
+            src = (issue.get("source", "") or "").replace("\n", " ")[:40]
+            print(
+                f"- {md.name}: figure#{issue['index']}"
+                f"（id={issue.get('id') or '-'} type={issue['type']}）命中 "
+                f"{'、'.join(sorted(set(issue['rules'])))}：" + "；".join(issue["reasons"])
+                + f"｜溯源「{src}」→ {where}"
+            )
+        print(
+            f"\n（{len(figure_errors)} 个图元被判错 —— **不改变**上面的 PASS/FAIL 结论；"
+            f"这些图元应当丢图或修图。溯源串 + 正文行号 = 跨门禁溯源锚点）"
+        )
 
     # 总体 PASS 判定:任何 FAIL 即返回 1
     any_fail = any(
