@@ -119,3 +119,12 @@ python scripts\_appso_extract.py
    - 已验证：recap 渲染在服务端；客户端有独立的 `voiceRecap` 读取属性；常量池无明文 HTTP 端点/请求体。
    - 未验证：**请求构造（URL/头/body）、提示文案原文、分享图生成参数** — 静态字符串无法还原，需**动态抓包**（运行客户端 → 发起一次录音笔总结 → 代理观察 HTTPS）或继续按 Dart AOT 符号交叉定位。本步未执行动态抓包，也未据此编造任何端点。
 
+## 7. P5 动态抓包（第一轮 · 2026-12-26）
+
+> 授权：用户选择「授权动态抓包」。完整结论见 `docs/evidence/p5-dynamic-capture-2026-12-26.md`。
+
+- **已打通链路**：hosts（临时）+ 本地 TLS 中继（mitmproxy 根 CA 签发叶子证书）成功解密渲染进程流量，**客户端接受该证书（未见证书固定）**；已还原 hosts/DNS/进程。
+- **已抓到（请求构造）**：外发走 WebSocket 隧道（`GET /`、`Upgrade: websocket`、`Sec-WebSocket-Protocol: wxws_pb`、`User-Agent: WebSocket++/0.8.1`，上游 `101 Switching Protocols`，目标主机 `sh.wetype.weixin.qq.com`）；业务请求以二进制 WS 帧内嵌 HTTP 风格请求：路径出现 `/oauth_pubkey_v2`、`/api_v2`、`/timestamp`；请求头含 `Kb-Uin`、`Kb-CmdId`、`Kb-SubCmdId`、`Kb-OsType`、`Kb-Version`、`Kb-SystemVersion`、`Kb-PackageType`、`Use_DebugNet`、`Kb-TimeStamp`、`Kb-BodyMd5`、`Kb-TraceId`、`Kb-TaskId`、`Kb-Scene`、`Kb-Sign`、`Content-Type: application/octet-stream`；响应头含 `Kb-BodyMd5`、`Kb-TraceId`、`Kb-Sign`、`Kb-BackTimeCost` 等。
+- **未取得（未编造）**：AI 录音笔动作请求、提示文案原文、分享图生成参数。原因：抓包时主机锁屏（LogonUI 17:11:36 启动，SendInput/GetCursorPos 被拒），无法注入输入点击 WeType 入口。
+- **下一步**：解锁屏幕后重开 hosts+中继并触发一次「AI 录音笔」总结，对比 `/api_v2` 的 `Kb-CmdId`/`Kb-SubCmdId` 定位 recap 请求。
+
