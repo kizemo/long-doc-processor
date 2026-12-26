@@ -102,3 +102,20 @@ Get-ChildItem 'C:\Program Files\Tencent\WeType' -Recurse -File |
 python scripts\_appso_extract.py
 ```
 
+## 6. P5 静态探针第二轮（2026-12-26）
+
+> 授权范围：只读静态分析，不运行客户端、不抓包（动态抓包需单独确认）。
+
+1. **`_appso_extract.txt`（78,857 行）全量检索**：
+   - `/cgi-bin`：0 命中；`*.qq.com` 明文域名仅 2 条（`dashboard.oss.weread.woa.com`、`download.z.weixin.qq.com`，均非录音笔接口）；另有文章页 CDN `wxkeyboardcms-1258476243.file.myqcloud.com`。
+   - Dart 符号新增证据：`get:voiceRecap`（与 `voiceSmartSummary` 分开的读取属性）、`get:voiceSmartSummary` / `setVoiceSmartSummary` / `updateVoiceSmartSummary`、`voice_smart_summary`、`voice_summary`、`voice_summary_available`。
+   - 功能开关文案：「语音输入记录的采集依赖此开关」「语音采集增强」「请确认已更新原生程序且当前系统支持录音笔」。
+   - 「转成一张排版后的图片…」「输入想要润色和排版的内容…」「图片正在生成中…」「图片生成失败」四句在中文常量池相邻（第 3136 / 3171 / 3172 行附近），印证图片由服务端生成、客户端只发起与展示。
+2. **原生 EXE 与资源**：
+   - `wetype_renderer.exe` 含动作/埋点 id `wt_pc_app_action_open_recording_summary` / `wt_pc_app_action_close_recording_summary`。
+   - `wetype_server.exe`（C++）的 `Network` / `Report` 模块走 IPC 转发，字符串里**未见** recap 专用 URL。
+   - `flutter_assets` 下 JSON/YAML/TXT/XML **0 命中** summary/recap/smart。
+3. **结论与边界（已验证 vs 未验证）**：
+   - 已验证：recap 渲染在服务端；客户端有独立的 `voiceRecap` 读取属性；常量池无明文 HTTP 端点/请求体。
+   - 未验证：**请求构造（URL/头/body）、提示文案原文、分享图生成参数** — 静态字符串无法还原，需**动态抓包**（运行客户端 → 发起一次录音笔总结 → 代理观察 HTTPS）或继续按 Dart AOT 符号交叉定位。本步未执行动态抓包，也未据此编造任何端点。
+

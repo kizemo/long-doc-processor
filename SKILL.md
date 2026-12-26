@@ -2,13 +2,33 @@
 name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
-  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序
-  version: 4.33.0
+  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态
+  version: 5.2.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v4.33
+# long-doc-processor v5.2
+
+> **v5.1 / v5.2 重大变更**（2026-12-25「P9 图示表达力 v5.1 + 逐图定制 v5.2」沉淀）：
+> v4.33 把图族从 8 族扩到 16 族；v5.1 P9 再把**深提炼 + 逐图定制**做到契约层，v5.2 K/L 补齐
+> **逐图主题、图号交叉引用、交互族形态**。门禁现状：`check_visual_diversity.py` **V1–V18**、
+> `check_recap.py` **R1–R12**。
+>
+> 1. **新增 `references/figure-contract.md`**（契约 v2）：`data-visual-type` 承载「族名｜形态说明」（全角竖线），
+>    另出 `data-visual-design`（形态说明尾串）；`sources` 多段引述用 `" / "` 连接；`insight` 结论段。
+> 2. **新增 8 族图元**（`scripts/render_figures.py`，**共 24 族**）：阶梯递进 / 闭环流程 / 汇流机制 /
+>    辐射拓扑 / 卡片矩阵 / 实比柱 / 上下文块 / 路径链；形态变体（shape 驱动）与主题 token
+>    （`default` / `industrial` / `aviation` / `warm`）落生成侧。
+> 3. **门禁扩面**：`check_visual_diversity.py` 新增 **V13–V17**（v5.1 P9；V13–V16 只对
+>    `data-visual-design` 非空的新契约图元生效，V17 溯源逐段对所有图元生效且只放宽不收紧）；
+>    v5.2 K 新增 **V18 图号交叉引用**（仅当文档存在编号图元）；V4 类型多样性**改按族名统计**
+>    （`data-visual-type` 拆「｜」取族名前缀）。
+> 4. **v5.2 K/L 逐图定制**：逐图 `theme` → `figure` 加 `ldp-theme-<名>` 类；图号 `fig-N` +
+>    `a.fig-ref` 交叉引用；交互族按 shape 驱动**标签页 / 翻面 / 清单**三种纯 CSS 形态（零脚本不变）。
+> 5. **recap 门禁补齐**：`check_recap.py` **R1–R12**（R3 与 V2/V17 同口径：整串优先、否则按 `" / "` 拆段逐字）。
+> 6. **回归测试**：`tests/test_figure_depth_gates.py` / `test_figure_depth_theme.py` /
+>    `test_figure_interactive_variants.py` / `test_figure_ref_theme.py`。
 
 > **v4.33 重大变更**（2026-12-18「图形表达力 · 对标 AI 录音笔 recap」沉淀）：
 > v4.32 修的是"门禁盲区"；本轮修的是**用户直接看得到的差距** —— 整篇文章的配图
@@ -794,7 +814,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/safe_replacements_2.json` | v4.x 增量(2026-09-28) | 配 post_pass_terms.py |
 | `scripts/utils.py` | v4.x 增量(2026-09-28) | 跨脚本共用 |
 | `scripts/verify_all.py` | v4.32 增量(2026-12-18,**18 条规则**,新增 `HEADING_NUMBER_FORM`) | 自跑 |
-| `scripts/render_figures.py` | v4.33 增量(2026-12-18,**16 族图元**,新增 8 族：配速条/并置对比/多栏裁定/比例柱/步骤卡/话术拆解/情境卡/分支卡) | `tests/test_figure_families.py`(10 例通过) |
+| `scripts/render_figures.py` | v5.2 增量(2026-12-25,**24 族图元**：16 族基础 + v5.1 P9 新增 8 族 阶梯递进/闭环流程/汇流机制/辐射拓扑/卡片矩阵/实比柱/上下文块/路径链；契约 v2 的「族名｜形态说明」+ 主题 token + 逐图主题 + 图号编号) | `tests/test_figure_families.py` / `test_figure_depth_gates.py` / `test_figure_depth_theme.py` / `test_figure_interactive_variants.py` / `test_figure_ref_theme.py` |
 | `scripts/_crop_insert_frames.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 3) | `tests/test_crop_insert.py` |
 | `scripts/_stage1_score.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 1) | `tests/test_crop_insert.py` |
 | `scripts/_stage2_decide.py` | v4.x 增量(2026-09-29,Phase 1.8 Stage 2) | `tests/test_crop_insert.py` |
@@ -804,8 +824,8 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/check_html_anchors.py` | v4.27 新增(2026-12-09,HTML 锚点静态检查) | 自跑 + 项目实测 + 坏样本判红 |
 | `scripts/edge_interactive_check.mjs` | v4.27 新增(2026-12-09,Edge CDP 真实点击验收) | 自跑 + 项目实测(9/9 通过) |
 | `scripts/render_figures.py` | v4.29 新增(2026-12-15,图元生成：表格/列表/年份段落 → 8 族图元, source 逐字匹配不上就不出图) | 自跑 + 样例实测(5/5 图元) |
-| `scripts/check_visual_diversity.py` | v4.29 新增(2026-12-15,图元质量门禁：溯源/图注/类型多样性/零位图) | 自跑 + 坏样本判红 |
-| `scripts/check_recap.py` | v4.30 新增(2026-12-15,recap 独立门禁 R1–R7：零位图/多样性/溯源/锚点/自包含/骨架/密度) | 自跑 + 样例实测(7/7 通过) |
+| `scripts/check_visual_diversity.py` | v5.2 增量(2026-12-25,图元质量门禁 **V1–V18**：V4 类型多样性**按族名统计**（拆「｜」取前缀）；v5.1 补 V13–V17；v5.2 补 V18 图号交叉引用) | `tests/test_figure_depth_gates.py` / `test_figure_ref_theme.py` 等 |
+| `scripts/check_recap.py` | v5.2 增量(2026-12-25,recap 独立门禁 **R1–R12**：零位图/多样性/溯源(R3 整串优先、否则逐段)/锚点/自包含/骨架/密度/R8 零脚本/R9 图元密度/R10 图元保真/R11 溯源边界/R12 流水线可复现) | `tests/test_recap_pipeline.py` / `test_recap_fidelity_gates.py` |
 | `scripts/heading_numbering.py` | v4.32 新增(2026-12-18,标题编号公共工具：R1/R2 互斥剥离 + 形态校验) | `tests/test_heading_numbering.py`(21 例通过) |
 
 ### ⚠️ SKILL 描述但**未实现**的脚本(18 个,LLM 兜底)
@@ -954,7 +974,7 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 ## v4.30 新增 Gotchas（8 条）
 
 - **recap 不是长文的缩写版**（v4.30 新增）：recap 是**重排 + 图元化 + 语义化**后的独立产物，骨架固定为 kicker → hero H1 → lede → chips → PART → module（`references/recap-spec.md` §2）。把长文删几段当 recap ⇒ 读者仍要逐段扫，recap 失去意义。
-- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R7），与长文门禁互不干涉。
+- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R12），与长文门禁互不干涉。
 - **别改长文的默认渲染行为去适配 recap**（v4.30 新增）：`markdown_to_html.py` 的 `--recap` 是**可选开关**，默认关闭；v4.30 已回归验证「不带 `--recap` 时输出逐字节不变」。改默认路径会污染 `_final.html`。
 - **recap 的图只能画「原话」**（v4.30 新增）：`data-visual-source` 必须是**原始长文**的逐字子串（`check_recap.py` R3）。LLM 重排时顺手「润色」句子 ⇒ 溯源失效，recap 变成二次创作。
 - **recap 必须单文件自包含 + 零位图**（v4.30 新增）：零 `<img>`、零 `<script>`、零外链资源（R1 / R5）。「图文并茂」靠矢量 / HTML 组件，不靠位图；插一张外链配图会让分享立刻挂图。
@@ -974,6 +994,14 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **图形表达力的差距不在"有没有图"，在"图族 + 版式密度"**（v4.33 新增）：用户拿参考样例一比就嫌"差距很大"，多半不是图太少，而是**每张图承载的信息量太低** —— 一张只有 3 个圆点的"流程图"扛不住一段有层次的讲解。对照口径：参考样本 4 页 / 58 figure / 27 inline SVG / 100% 带 `data-visual-*`，类名密集（`tl-item` `ms-col` `cbar` `pace-bar` `br-card` `para-vs`…）。v4.33 补 8 族**卡片化 + 语义色 + 高密度**版式（配速条 / 并置对比 / 多栏裁定 / 比例柱 / 步骤卡 / 话术拆解 / 情境卡 / 分支卡）。**判据**：每张图能不能一屏读完、能不能替掉一段说明文字。
 - **新图族默认只走显式 `--spec`，自动发现要挑"形态明确"的块**（v4.33 新增）：自动发现只能吃**形态歧义小**的源块 —— 有序列表（无箭头 ⇒ 步骤卡）、「标签：说明」无序列表（⇒ 情境卡）。像"配速条""多栏裁定""话术拆解"这类**语义强依赖上下文**的族，自动发现会把普通段落误判成图 ⇒ 一律显式契约。新增族时先想清楚：**自动发现还是契约产出**。
 - **`--spec` 图元不靠 `anchor` 字段也能落地**（v4.33 新增）：找不到 `anchor` ⇒ 自动回退到「`source` 逐字子串所在行」；两者都落不到 ⇒ 该图元**跳过并写进报告**（`SKIP_NO_ANCHOR`），**不崩溃**。同一段落里放多个图元互不吞掉（正文默认保留）。写契约时 `source` 必须是源文**逐字子串**，这是唯一的兜底定位依据。
+
+## v5.1 / v5.2 新增 Gotchas（5 条）
+
+- **`data-visual-type` 新契约是「族名｜形态说明」，分族统计必须先拆全角「｜」**（v5.2 新增）：形态变体不另立族；`check_visual_diversity.py` V4 已改为按族名前缀统计，文档/脚本里凡按 `data-visual-type` 分组的地方一律同口径（`split_shape()`）。
+- **V13–V16 只对新契约图元生效、V17 只放宽不收紧**（v5.1 新增）：V13–V16 只在 `data-visual-design` 非空时判定；V17（溯源逐段）对所有图元生效，但「整串命中即通过，整串不中才按 `" / "` 拆段逐段逐字」⇒ 老产物不炸红。别把「放宽」误读成「可以分段编造」——每段仍须是原文逐字子串。
+- **V18 只在存在编号图元时生效**（v5.2 新增）：文档没有 `data-figure-number` ⇒ `V18 figure refs: SKIPPED (no numbered figures)`；正文「图N」只链接已存在的号，不编造引用。
+- **R3 与 V2/V17 同口径**（v5.1 新增）：`check_recap.py` R3 不再是「整串必须逐字」，而是整串优先、否则按 `" / "` 拆段逐段逐字；与图元门禁共用同一判定实现，避免两套口径漂移。
+- **交互族逐图定制形态由 shape 驱动且仍零脚本**（v5.2 新增）：`交互` 族的 `data-visual-design` 命中关键词 ⇒ 标签页 / 翻面 / 清单三种纯 CSS 形态；不得为此引入 `<script>` 或内联事件（R5 + R8）。
 
 ## v4.32 新增 Gotchas（5 条）
 

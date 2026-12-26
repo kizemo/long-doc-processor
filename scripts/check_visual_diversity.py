@@ -1130,15 +1130,18 @@ def main(argv: list[str]) -> int:
     else:
         lines.append(f"V3 caption coverage: OK ({len(figs)}/{len(figs)})")
 
-    # V4 类型多样性
-    types = Counter(f["attrs"].get("data-visual-type", "?") for f in figs)
-    total = sum(types.values())
-    over = [(t, c) for t, c in types.items() if c / total > MAX_TYPE_RATIO]
+    # V4 类型多样性（v5.2：按族名统计 —— 新契约 data-visual-type 为「族名｜形态说明」，形态变体不另立族）
+    families = Counter(
+        (f["attrs"].get("data-visual-type", "?") or "?").split("｜")[0].strip() or "?"
+        for f in figs
+    )
+    total = sum(families.values())
+    over = [(t, c) for t, c in families.items() if c / total > MAX_TYPE_RATIO]
     if over:
         detail = ", ".join(f"{t}={c}/{total}" for t, c in over)
         issues.append(f"V4: single visual type exceeds {int(MAX_TYPE_RATIO * 100)}%: {detail}")
     else:
-        lines.append("V4 type diversity: OK (" + ", ".join(f"{t}={c}" for t, c in types.items()) + ")")
+        lines.append("V4 type diversity: OK (" + ", ".join(f"{t}={c}" for t, c in families.items()) + ")")
 
     # V5 id 唯一性
     ids = [f["attrs"].get("data-visual-id", "") for f in figs]
