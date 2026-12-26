@@ -930,6 +930,124 @@ def audit_figures(text: str, origin: str | None = None) -> list[dict]:
     return issues
 
 
+# ---------------------------------------------------------------------------
+# V18 图号引用一致性（文档级，v5.2 K2）
+# ---------------------------------------------------------------------------
+
+_FIG_NUM_RE = re.compile(r'data-figure-number="(\d+)"', re.I)
+_FIG_ID_RE = re.compile(r'\bid="fig-(\d+)"', re.I)
+_FIG_TAG_RE = re.compile(r"<[^>]+>")
+_REF_LINK_RE = re.compile(r'href="#fig-(\d+)"', re.I)
+_TEXT_REF_RE = re.compile(r"图\s*(\d+)")
+_REF_SKIP_TAGS = ("a", "code", "pre", "script", "style", "svg", "figure")
+
+
+def audit_figure_refs(text: str) -> tuple[list[str], list[str]]:
+    """V18 图号引用一致性（文档级）。返回 (issues, detail_lines)。
+
+    仅当文档里存在**编号图元**（``data-figure-number`` / ``id="fig-N"``）时生效；
+    老产物（无编号）直接豁免。规则：
+
+    1. 编号图元按文档序必须是连续 1..M，且 ``data-figure-number`` 与
+       ``id="fig-N"`` 一致；一旦有编号，所有图元都必须编号（不许混编）；
+    2. 正文链接 ``href="#fig-N"`` 必须指向存在的编号图；
+    3. 正文（非链接 / 非图元 / 非代码）里出现的「图N」必须指向存在的编号图；
+    4. 每个编号图至少被正文引用一次（图号不能是孤儿）。
+    """
+    figs = list(FIG_RE.finditer(text))
+    entries: list[tuple[int, int | None, int | None]] = []
+    for pos, m in enumerate(figs, 1):
+        opening = m.group(1)
+        nm = _FIG_NUM_RE.search(opening)
+        im = _FIG_ID_RE.search(opening)
+        entries.append(
+            (pos, int(nm.group(1)) if nm else None, int(im.group(1)) if im else None)
+        )
+    numbered = [e for e in entries if e[1] is not None or e[2] is not None]
+    if not numbered:
+        return [], ["V18 figure refs: SKIPPED (no numbered figures)"]
+
+    issues: list[str] = []
+    unnumbered = [pos for pos, n, i in entries if n is None and i is None]
+    if unnumbered:
+        issues.append(
+            "V18: 存在未编号图元 "
+            + ", ".join(f"figure#{p}" for p in unnumbered)
+            + "（编号模式要求全部图元编号）"
+        )
+    seq: list[int] = []
+    for pos, n, i in entries:
+        if n is None and i is None:
+            continue
+        if n is None or i is None:
+            issues.append(
+                f"V18: figure#{pos} 编号属性不完整（data-figure-number={n}, id={i}）"
+            )
+            continue
+        if n != i:
+            issues.append(
+                f"V18: figure#{pos} 编号不一致（data-figure-number={n} vs id=fig-{i}）"
+            )
+        seq.append(n)
+    if seq and seq != list(range(1, len(seq) + 1)):
+        issues.append(f"V18: 图号不是按文档序连续 1..{len(seq)}：{seq}")
+    valid = set(seq)
+
+    body = FIG_RE.sub("", text)
+    refs: list[int] = []
+    plain: list[int] = []
+    depth = {t: 0 for t in _REF_SKIP_TAGS}
+    in_ref_link = False
+    pos = 0
+    for m in _FIG_TAG_RE.finditer(body):
+        seg = body[pos:m.start()]
+        if seg and not any(depth.values()) and not in_ref_link:
+            plain.extend(int(x) for x in _TEXT_REF_RE.findall(seg))
+        tag = m.group(0)
+        tm = re.match(r"<\s*(/?)\s*([a-zA-Z][a-zA-Z0-9-]*)", tag)
+        if tm:
+            closing, name = tm.group(1) == "/", tm.group(2).lower()
+            if name == "a":
+                if closing:
+                    in_ref_link = False
+                else:
+                    hm = _REF_LINK_RE.search(tag)
+                    if hm:
+                        refs.append(int(hm.group(1)))
+                        in_ref_link = True
+            elif name in depth:
+                if closing:
+                    depth[name] = max(0, depth[name] - 1)
+                elif not tag.rstrip().endswith("/>"):
+                    depth[name] += 1
+        pos = m.end()
+    seg = body[pos:]
+    if seg and not any(depth.values()) and not in_ref_link:
+        plain.extend(int(x) for x in _TEXT_REF_RE.findall(seg))
+
+    dangling_links = sorted({n for n in refs if n not in valid})
+    if dangling_links:
+        issues.append(
+            "V18: 正文链接指向不存在的图号：" + ", ".join(f"图{n}" for n in dangling_links)
+        )
+    dangling_plain = sorted({n for n in plain if n not in valid})
+    if dangling_plain:
+        issues.append(
+            "V18: 正文出现未编号的图号（悬空引用）："
+            + ", ".join(f"图{n}" for n in dangling_plain)
+        )
+    unreferenced = sorted(valid - set(refs))
+    if unreferenced:
+        issues.append(
+            "V18: 编号图元未被正文引用：" + ", ".join(f"图{n}" for n in unreferenced)
+        )
+    if issues:
+        return issues, [f"V18 figure refs: FAIL ({len(issues)} issue(s), {len(refs)} refs)"]
+    return [], [
+        f"V18 figure refs: OK ({len(valid)}/{len(entries)} numbered, {len(refs)} refs)"
+    ]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("input")
@@ -1047,6 +1165,11 @@ def main(argv: list[str]) -> int:
         lines.append(f"V7–V17 figure fidelity: OK ({len(figs)}/{len(figs)})")
     if origin is None:
         lines.append("V2 / V7–V11 / V17 figure fidelity: SKIPPED (no --source)")
+
+    # V18 图号引用一致性（文档级；仅对存在编号图元的文档生效，老产物豁免）
+    v18_issues, v18_lines = audit_figure_refs(text)
+    issues.extend(v18_issues)
+    lines.extend(v18_lines)
 
     report = ["# check_visual_diversity 报告", "", f"- 输入：`{src}`", ""]
     if args.source:

@@ -604,6 +604,7 @@ G-10/G-16/G-20/G-26/G-27 可由既有族变形实现，优先级低于 8 个新�
 | `insight` | 结论段（深提炼）：**分析性散文**，可改写 | `<div class="fig-insight">` |
 | `theme` | 逐图主题预设名 | figure 级 `ldp-theme-*` 作用域 |
 | 顶层 `theme` | 整篇主题预设名 | 写入输出 md 的 YAML frontmatter |
+| 顶层 `number_figures` | 布尔（默认 false） | 开启后按输出顺序给图元编号 `id="fig-N"` + `data-figure-number="N"` |
 | 顶层 `design_direction` | 设计方向文案（≤200 字） | `<meta name="design-direction" content="…">` |
 
 - 图注回落链：`caption` → `note` → `relation` → `title`，**只输出一份**（不重复渲染两段）。
@@ -689,6 +690,35 @@ YAML frontmatter → `markdown_to_html.py` 读 frontmatter（CLI `--theme` / `--
 | V15 | 新契约图元 | 必须有非空 `fig-insight`；量化族图注必须带口径词 |
 | V16 | 新契约图元 | figure 块内 `style` / `fill` / `stroke` **不得**有 `#rgb` `#rrggbb` |
 | V17 | 全部图元 | 溯源整串逐字优先，否则按 `" / "` 拆段、每段各自逐字 |
+| V18 | 编号图元（开启 number_figures） | 文档级六条：编号连续/id-属性一致/不混编/无悬空链接/无悬空「图N」/每图至少被引用一次；无编号图元 SKIPPED |
 
 老图元（无 shape）**不受 V13–V16 约束**：其 SVG 保留原硬编码色值，输出逐字不变。
+
+
+### 18.5 逐图主题与图号交叉引用（v5.2 K1/K2 · 生成侧 + 门禁侧）
+
+**K1 逐图主题**：契约 figure 级 `theme` 落成 `figure.ldp-theme-<名>` 类（CSS 已预留
+`:is(body.ldp-theme-*, figure.ldp-theme-*)` 作用域，逐图优先级更高）。
+- 空串合法（继承整篇）；`default` 合法但不加类（回落到整篇）；非空非 default 必须属于 `THEME_NAMES`
+  （`default` / `industrial` / `aviation` / `warm`），否则 `validate_spec` 返回 `unknown theme: <值>`。
+- 渲染时未知 theme 忽略（不加类）—— 正常路径已被 `validate_spec` 拦掉。
+
+**K2 图号交叉引用**（默认关闭 · opt-in）：
+- 开启方式：CLI `--number-figures`，或契约顶层 `"number_figures": true`。关闭时输出**逐字不变**。
+- 开启后：`render_figures.py` 的 `build_output()` 按**输出顺序**给每个成功渲染的图元计数
+  （被 `replace` / 丢弃的图不占号），产出 `id="fig-N" data-figure-number="N"`（N 从 1 起）。
+- 图号徽标走 CSS：`.figbox[data-figure-number]::before { content: "图" attr(data-figure-number); ... }`
+  （放在 CSS 生成，不写进正文文本，避免污染逐字门禁）。
+- 正文链接：`markdown_to_html.py` 的 `link_figure_refs()` 仅在页面存在 `data-figure-number` 时生效，
+  遍历标签段（跳过 `a`/`code`/`pre`/`script`/`style`/`svg`/`figure` 内部），把「图N」替换为
+  `<a class="fig-ref" href="#fig-N">图N</a>`，**只链接已存在的号**；未编号页原样返回。
+- 门禁 **V18**（`check_visual_diversity.py` · 文档级，与源文无关 ⇒ 始终生效）：
+  - 页面无编号图元 ⇒ SKIPPED（`V18 figure refs: SKIPPED (no numbered figures)`），老产物不炸红；
+  - 否则六条：①不得混编（有编号图元时全文档图元都必须编号）；②`id="fig-N"` 与 `data-figure-number`
+    成对且一致；③文档序连续 `1..M`；④`href="#fig-N"` 不得悬空；⑤非链接 / 非图元 / 非代码文本里
+    的「图N」不得悬空；⑥每个编号图至少被正文引用一次；
+  - OK 行格式：`V18 figure refs: OK ({m}/{n} numbered, {k} refs)`；V18 不并入
+    `## 图元错误清单（V7–V17）` 报告段，只进门禁 `issues` 与输出行。
+- 实测（真实交付物 v438）：13 图 `id="fig-1..13"` + 13 处 `a.fig-ref`，V18 `OK (13/13 numbered, 13 refs)`，
+  R1–R12 与 V1–V17 全绿；逐图 theme 未用于该交付物（保持整篇 industrial），K1 由单测覆盖。
 

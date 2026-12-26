@@ -148,10 +148,10 @@
 > 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
 > 断言要**等滚动稳定/目标到位**，不要固定 sleep。
 
-## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17）· 17 项
+## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17 · v5.2 K 补 V18）· 18 项
 
-> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69、73–77）。工具：`scripts/check_visual_diversity.py`。
-> V1–V17 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
+> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69、73–78）。工具：`scripts/check_visual_diversity.py`。
+> V1–V18 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
 
 - **V1 · 元数据完整性** —— 每个 `<figure>` 带齐 5 个 `data-visual-*` 属性（且非空），覆盖率 100%；
 - **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%
@@ -182,14 +182,22 @@
 - **V17 · 溯源逐段**（v5.1 P9 新增）—— **对所有图元生效**：`data-visual-source` 先**整串**与原文比对；
   整串不在原文时按 `" / "` 拆段，**每段各自**须是原文逐字子串；任一段不在 ⇒ 判红。
   ⚠️ 原文本身含 `" / "` 时不得误拆 ⇒ **先整串、再拆段**，两步都失败才红。
+- **V18 · 图号交叉引用**（v5.2 K 新增 · 文档级）—— **仅当文档内存在编号图元**（带 `data-figure-number`）时生效：
+  ① 不得混编（有编号图元时全文档图元都必须编号）；
+  ② 每个编号图必须同时有 `id="fig-N"` 与 `data-figure-number="N"` 且两者一致；
+  ③ 文档序连续 `1..M`；
+  ④ `href="#fig-N"` 不得指向不存在的图；
+  ⑤ 正文（非链接 / 非图元 / 非代码）里的「图N」不得悬空；
+  ⑥ 每个编号图至少被正文引用一次；违者判红（计入 `issues`）。
+  无编号图元 ⇒ `V18 figure refs: SKIPPED (no numbered figures)`（老产物不炸红）；OK 行 `V18 figure refs: OK (m/n numbered, k refs)`。
 
 > **迁移原则（v5.1 P9）**：V13 / V14 / V15 / V16 只对**新契约图元**（`data-visual-design` 非空）生效
 > ⇒ 老图元（design 为空）、老产物与老夹具**不炸红**；V17 对所有图元生效，但它**只放宽不收紧**
-> （整串优先，整串不中才拆段逐段逐字）。
+> （整串优先，整串不中才拆段逐段逐字）；V18（v5.2 K）只在存在编号图元时生效，无编号的老产物 SKIPPED。
 
 ```bash
 python scripts/render_figures.py cleaned.md cleaned_fig.md --report tmp/fig_report.md
-# V13–V16 是契约类判据（与源文无关）⇒ 没有 --source 也生效；V2 / V7–V11 / V17 须带 --source
+# V13–V16 / V18 与源文无关 ⇒ 没有 --source 也生效；V2 / V7–V11 / V17 须带 --source
 python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --recap
 ```
 
@@ -206,8 +214,10 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - V7–V11 **只在提供了 `--source` 时生效**（没有原文就没有比对基准 ⇒ SKIPPED，与 V2 同口径）；**V12 只看图注，与源文无关 ⇒ 始终生效**；
 - v5.1 P9：**V13–V16 是契约类判据（与源文无关）⇒ 始终生效**（但只对新契约图元 `data-visual-design` 非空生效）；
   **V17 与 V2 同口径（整串优先、否则逐段逐字）⇒ 须带 `--source`**；
+- v5.2 K：**V18 只看文档自身（编号 / 链接 / 文本引用），与源文无关 ⇒ 始终生效**（仅当存在编号图元）；
+  V18 不并入 `## 图元错误清单（V7–V17）` 报告段，只在门禁输出的 `V18 figure refs:` 行单列；
 - 图元门禁自身的报告单列一段 `## 图元错误清单（V7–V17）`（v5.1 P9 起由 V7–V12 扩到 V17；旧标题锚点保留）；
-- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V17 判红退出码 1 —— 两套门禁各自独立。
+- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V18 判红退出码 1 —— 两套门禁各自独立。
 
 
 ## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径）· 12 项

@@ -50,6 +50,11 @@ h1, h2, h3, h4 { scroll-margin-top: 1rem; }
 /* --- 图元（v4.28 P1 · references/figure-grammar.md）---
    颜色一律走 P9 L0 主题 token 层（--ldp-*）⇒ 换主题只改 token，不改版式。 */
 .figbox { margin: 1.6em 0; padding: 1em 1.1em; border: 1px solid var(--ldp-line); border-radius: 10px; background: var(--ldp-surface-2); }
+/* v5.2 K2：图号徽标（CSS 生成，不写进正文逐字口径）+ 正文图号引用链接 */
+.figbox[data-figure-number] { position: relative; }
+.figbox[data-figure-number]::before { content: "图" attr(data-figure-number); position: absolute; top: .55em; right: .7em; padding: .04em .55em; border: 1px solid var(--ldp-line-accent); border-radius: 999px; background: var(--ldp-accent-soft); color: var(--ldp-accent-strong); font-size: .74rem; font-weight: 700; line-height: 1.6; }
+a.fig-ref { color: var(--ldp-accent-strong); font-weight: 600; text-decoration: none; border-bottom: 1px dashed var(--ldp-accent); }
+a.fig-ref:hover { border-bottom-style: solid; }
 .figbox .figsvg { width: 100%; height: auto; display: block; }
 .fig-note { margin-top: .7em; font-size: .86em; color: var(--ldp-muted); border-top: 1px dashed var(--ldp-line); padding-top: .5em; }
 /* fig-insight / fig-note 是**分析性散文**（口径句 / 结论句），不是逐字标签载体 */
@@ -640,6 +645,55 @@ def render_inline(text: str, recap: bool = False) -> str:
     return text
 
 
+_FIG_TAG_RE = re.compile(r"<[^>]+>")
+_FIG_REF_TEXT_RE = re.compile(r"图(\d+)")
+_REF_SKIP_TAGS = ("a", "code", "pre", "script", "style", "svg", "figure")
+
+
+def _link_fig_text(text: str, nums: set[int]) -> str:
+    def repl(m: re.Match) -> str:
+        n = int(m.group(1))
+        if n in nums:
+            return f'<a class="fig-ref" href="#fig-{n}">图{n}</a>'
+        return m.group(0)
+
+    return _FIG_REF_TEXT_RE.sub(repl, text)
+
+
+def link_figure_refs(body: str) -> str:
+    """v5.2 K2：把正文里的「图N」转成指向编号图元的锚链接。
+
+    仅当 body 里存在编号图元（``data-figure-number``）时生效；否则逐字返回。
+    跳过 <a>/<code>/<pre>/<script>/<style>/<svg>/<figure> 内部文本，且只链接
+    实际存在的图号（悬空号留给 V18 门禁报红，不在这里静默改写）。
+    """
+    nums = {int(n) for n in re.findall(r'data-figure-number="(\d+)"', body)}
+    if not nums:
+        return body
+    out: list[str] = []
+    depth = {t: 0 for t in _REF_SKIP_TAGS}
+    pos = 0
+    for m in _FIG_TAG_RE.finditer(body):
+        seg = body[pos : m.start()]
+        if seg:
+            out.append(seg if any(depth.values()) else _link_fig_text(seg, nums))
+        tag = m.group(0)
+        out.append(tag)
+        tm = re.match(r"<\s*(/?)\s*([a-zA-Z][a-zA-Z0-9-]*)", tag)
+        if tm:
+            closing, name = tm.group(1) == "/", tm.group(2).lower()
+            if name in depth:
+                if closing:
+                    depth[name] = max(0, depth[name] - 1)
+                elif not tag.rstrip().endswith("/>"):
+                    depth[name] += 1
+        pos = m.end()
+    tail = body[pos:]
+    if tail:
+        out.append(tail if any(depth.values()) else _link_fig_text(tail, nums))
+    return "".join(out)
+
+
 def render_table(lines: list[str], start: int, recap: bool = False) -> tuple[str, int]:
     """渲染 Markdown 表格块。返回 HTML 与结束行索引。"""
     rows = []
@@ -959,6 +1013,7 @@ def render(
             '<label class="rc-theme-btn" for="rc-theme" title="切换明暗"></label>',
         )
         body = "\n".join(parts)
+        body = link_figure_refs(body)
         head_css = CSS + RECAP_CSS
         body_cls = f' class="recap{theme_cls}"'
     else:
@@ -967,6 +1022,7 @@ def render(
         body_cls = f' class="{theme_cls.strip()}"' if theme_cls.strip() else ""
         if toc_html:
             body = toc_html + body
+        body = link_figure_refs(body)
     meta_tag = ""
     if design_direction:
         meta_tag = (

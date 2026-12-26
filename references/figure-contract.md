@@ -17,8 +17,9 @@
 
 ```jsonc
 {
-  "theme": "industrial",                    // 主题预设：industrial | aviation | warm | default
+  "theme": "industrial",                    // 整篇主题预设：industrial | aviation | warm | default
   "design_direction": "整篇的设计方向一句话（≤200 字）",   // 可选，输出为 <meta name="design-direction">
+  "number_figures": true,                   // 可选（默认 false）：图元按输出顺序编号 fig-N，正文「图N」自动链成锚点
   "figures": [
     {
       "id": "venture-timeline",             // slug，唯一；正文可用「图N」引用
@@ -29,6 +30,7 @@
       "labels": ["14年特批离岗创业", "16年长租公寓"],        // 图上可见文字，逐字有据
       "sources": ["14年特批离岗创业", "16年长租公寓"],       // 逐字原话片段数组，每段各自是原文子串
       "caption": "年份为受访者口述的约数。",                  // 口径句
+      "theme": "warm",                      // 可选：逐图主题（空串或 default = 继承整篇；取值同顶层）
       "insight": "四段跨行经历让他后来判定「每个行业都能做一点，但不至于特别跨行」。",
       "anchor": "### 模块标题"                                // 该图归属的正文模块（决定插入位置）
     }
@@ -39,6 +41,7 @@
 **渲染映射**（W1 已实现 / 待实现）：
 `shape` → `data-visual-type` 的「｜」尾串 + `data-visual-design`；`caption`/`note` → `<figcaption class="fig-note">`；
 `insight` → `<div class="fig-insight">`；`sources` → `data-visual-source`（用 `" / "` 连接，每段各自逐字）。
+图号（v5.2 K2，需 `number_figures: true` 或 `--number-figures`）：`<figure id="fig-N" data-figure-number="N">`，正文「图N」→ `<a class="fig-ref" href="#fig-N">图N</a>`（只链接已存在的号）；逐图 `theme`（v5.2 K1）→ `figure` 加 `ldp-theme-<名>` 类（空 / `default` 不加）。
 
 ---
 
@@ -106,7 +109,7 @@
 
 ---
 
-## 5. 提交前自检（12 条）
+## 5. 提交前自检（14 条）
 
 1. 每个 `###` 模块 ≥1 图；`anchor` 与正文模块标题一致。
 2. 图元数 ≥ `ceil(总字数/800)`。
@@ -120,6 +123,9 @@
 10. `theme` 在四套预设内；`design_direction` ≤200 字。
 11. 产出 HTML 的 figure 块内**无硬编码颜色**（V16 会判红）。
 12. 渲染后 `check_recap.py` / `check_visual_diversity.py` 双绿、退出码 0。
+13. 逐图 `theme` 只能是空串 / `default` / 四套预设之一（其它值 `validate_spec` 报 `unknown theme`）。
+14. 开启 `number_figures` 时：所有图元按输出顺序连续编号 `fig-1..fig-M`（不许混编未编号图）；
+    正文每个「图N」都能解析到已有图，且每个编号图至少被引用一次（V18 判红）。
 
 ---
 
@@ -135,5 +141,6 @@
 | V15 | 深提炼双段 | `caption` 有口径 + `insight` 非空 |
 | V16 | token 层 | 颜色全部走 `var(--ldp-*)` |
 | §17 标签逐字铁律 | 图元本体标签 | `labels` 逐字；**无据即不出** |
+| V18 | 图号交叉引用（仅编号图元） | `number_figures` 开启 ⇒ id/data-figure-number 一致且连续、无悬空「图N」、每图至少被引用一次 |
 
 > 红线不变：溯源逐字、标签逐字、不伪造关系、宁缺毋滥、recap 零脚本。

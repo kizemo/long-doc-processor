@@ -1576,6 +1576,10 @@ def validate_spec(spec: dict) -> str:
     for attr in DATA_ATTRS:
         if not spec.get(attr):
             return f"missing {attr}"
+    # v5.2 K1：逐图主题必须是 THEME_NAMES 里的预设名（空 = 继承整篇/默认）
+    theme = str(spec.get("theme") or "").strip()
+    if theme and theme not in THEME_NAMES:
+        return f"unknown theme: {theme}"
     ftype, _design = split_shape(spec.get("data-visual-type", ""))
     if ftype not in FIG_TYPES:
         return f"unknown type: {spec.get('data-visual-type', '')}"
@@ -1696,6 +1700,15 @@ def render_figure(spec: dict) -> str:
         # 新契约图元：SVG 走 token 层 + 变体包裹层（版式差异可观察）
         inner = _tokenize_paint(inner)
         inner = f'<div class="fig-v-{esc(variant)}">{inner}</div>'
+    # v5.2 K1：逐图主题（figure 级 token 预设作用域；缺省 / default ⇒ 不加 class）
+    theme = str(spec.get("theme") or "").strip()
+    theme_cls = f" ldp-theme-{theme}" if theme in THEME_NAMES and theme != "default" else ""
+    # v5.2 K2：图号（仅编号模式注入 _number；缺省不输出，旧产物逐字不变）
+    number = spec.get("_number")
+    num_attrs = ""
+    if number:
+        n = int(number)
+        num_attrs = f' id="fig-{n}" data-figure-number="{n}"'
     attrs = " ".join(f'{a}="{esc(spec[a])}"' for a in DATA_ATTRS)
     # design 是**额外属性**（不进 DATA_ATTRS：老图元的 5 属性校验不能被撑破）
     attrs += f' data-visual-design="{esc(design)}"'
@@ -1711,7 +1724,7 @@ def render_figure(spec: dict) -> str:
     insight = str(spec.get("insight") or "").strip()
     insight_html = f'<div class="fig-insight">{esc(insight)}</div>' if insight else ""
     return (
-        f'<figure class="figbox" {attrs}>'
+        f'<figure class="figbox{theme_cls}"{num_attrs} {attrs}>'
         f"{inner}"
         f"{insight_html}"
         f'<figcaption class="fig-note">{esc(note)}</figcaption>'
@@ -2614,7 +2627,9 @@ def _block_end(lines: list[str], start: int) -> int:
     return j
 
 
-def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[dict]]:
+def build_output(
+    md: str, specs: list[dict], replace: bool, number_figures: bool = False
+) -> tuple[str, list[dict]]:
     """把图元块插入到源块**之后**（replace=True 则替换整个源块）。
 
     两种锚定模式：
@@ -2622,6 +2637,9 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
       · 显式 ``--spec`` ⇒ 锚点 = 源句所在行，插入在该行之后；
         正文默认保留（仅当整行内容与源句完全一致且开了 ``--replace`` 时才移除），
         这样同一段里的多个图元不会互相吞掉。
+
+    v5.2 K2：``number_figures=True`` 时按**输出顺序**给成功渲染的图元编号 1..M
+    （``id="fig-N"`` + ``data-figure-number="N"``）；缺省 False ⇒ 旧输出逐字不变。
     """
     lines = md.splitlines()
     report: list[dict] = []
@@ -2639,6 +2657,20 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
             continue
         by_anchor.setdefault(anchor, []).append(spec)
 
+    _counter = [0]
+
+    def _render(spec: dict) -> str:
+        """渲染单个图元；编号模式按输出顺序占号（仅成功渲染者占号）。"""
+        if not number_figures:
+            return render_figure(spec)
+        n = _counter[0] + 1
+        numbered = dict(spec)
+        numbered["_number"] = n
+        html = render_figure(numbered)
+        if html:
+            _counter[0] = n
+        return html
+
     idx = 0
     while idx < len(lines):
         specs_here = by_anchor.get(idx)
@@ -2649,7 +2681,7 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
                     for k in range(idx, end):
                         out.append(lines[k])
                 for spec in specs_here:
-                    html = render_figure(spec)
+                    html = _render(spec)
                     if not html:
                         report.append(
                             {
@@ -2669,7 +2701,7 @@ def build_output(md: str, specs: list[dict], replace: bool) -> tuple[str, list[d
                 src = str(spec.get("data-visual-source", "")).strip()
                 if not (replace and lines[idx].strip() == src):
                     out.append(lines[idx])
-                html = render_figure(spec)
+                html = _render(spec)
                 if not html:
                     report.append(
                         {
@@ -2766,10 +2798,11 @@ def load_spec_document(path: Path, md: str) -> tuple[list[dict], dict]:
         meta = {
             "theme": str(raw.get("theme") or "").strip(),
             "design_direction": str(raw.get("design_direction") or "").strip(),
+            "number_figures": bool(raw.get("number_figures")),
         }
     else:
         items = raw or []
-        meta = {"theme": "", "design_direction": ""}
+        meta = {"theme": "", "design_direction": "", "number_figures": False}
     return _build_specs(items, md), meta
 
 
@@ -2851,6 +2884,11 @@ def main(argv: list[str]) -> int:
         default=None,
         help="生成图元上限；未显式指定时自动放宽为 max(12, 密度下限)",
     )
+    ap.add_argument(
+        "--number-figures",
+        action="store_true",
+        help="图元按输出顺序编号（id=fig-N / data-figure-number=N），供正文「图N」互链",
+    )
     args = ap.parse_args(argv[1:])
 
     src = Path(args.input)
@@ -2931,7 +2969,8 @@ def main(argv: list[str]) -> int:
             }
         )
 
-    out_md, placed = build_output(md, accepted, args.replace)
+    numbering = bool(args.number_figures or spec_meta.get("number_figures"))
+    out_md, placed = build_output(md, accepted, args.replace, number_figures=numbering)
     out_md = _inject_meta_frontmatter(out_md, spec_meta)
     dst = Path(args.output)
     dst.parent.mkdir(parents=True, exist_ok=True)
