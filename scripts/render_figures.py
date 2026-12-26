@@ -162,6 +162,15 @@ SHAPE_VARIANTS: dict[str, tuple[tuple[tuple[str, ...], str], ...]] = {
     "辐射拓扑": (
         (("卡",), "card"),
     ),
+    # G-48：交互族逐图定制（shape 形态说明 → 纯 CSS 新形态）
+    "交互": (
+        (("标签页", "选项卡", "tab"), "tabs"),
+        (("翻面", "翻转", "翻卡"), "flip"),
+        (("清单", "勾选", "自查", "核对"), "checklist"),
+        (("手风琴", "多段折叠", "折叠", "展开"), "fold"),
+        (("切换", "开关"), "toggle"),
+        (("提示", "气泡", "悬停"), "hint"),
+    ),
 }
 
 # 通用变体层：任意族命中即生效（专属变体优先）——
@@ -251,6 +260,13 @@ _STOP_PUNCT = "，。、；：,.;:!?！？)）」》"
 
 # 交互族支持的 kind（纯 CSS：折叠 / 切换 / 提示）——零脚本红线下的全部能力
 INTERACTIVE_KINDS = ("折叠", "切换", "提示")
+# G-48：shape 形态说明可推导的定制形态（纯 CSS；不改 INTERACTIVE_KINDS 三元组）
+INTERACTIVE_EXT_KINDS = ("标签页", "翻面", "清单")
+INTERACTIVE_ALL_KINDS = INTERACTIVE_KINDS + INTERACTIVE_EXT_KINDS
+INTERACTIVE_VARIANT_KINDS = {
+    "fold": "折叠", "toggle": "切换", "hint": "提示",
+    "tabs": "标签页", "flip": "翻面", "checklist": "清单",
+}
 
 # 「标签：说明」形态（标签 2–16 字）——情境卡 / 账本铭牌 / 分层架构 共用
 _LABEL_COLON_RE = re.compile(r"^([^：:]{2,16})\s*[：:]\s*(.+)$", re.S)
@@ -716,14 +732,29 @@ def html_br(spec: dict) -> str:
     return "".join(parts)
 
 
-def html_interactive(spec: dict) -> str:
-    """交互族：纯 CSS 形态（折叠 / 切换 / 提示）——零脚本。
+def interactive_kind(spec: dict) -> str:
+    """交互族的形态：显式 data.kind 优先；缺省时由 shape 形态说明推导（G-48）。
 
-    红线（check_recap.py R5/R8）：不得出现 <script> / on*= / javascript:。
-    本 builder 只用 <details>、<input type=checkbox>+<label>、:hover/:focus-within。
+    形态说明既没命中专属关键词也没命中通用词（custom）⇒ 空串（validate 会拒绝）。
     """
     d = spec.get("data") or {}
-    kind = str(d.get("kind", "")).strip()
+    kind = str(d.get("kind") or "").strip()
+    if kind:
+        return kind
+    family, design = split_shape(spec.get("data-visual-type", ""))
+    if family != "交互" or not design:
+        return ""
+    return INTERACTIVE_VARIANT_KINDS.get(resolve_variant("交互", design), "")
+
+
+def html_interactive(spec: dict) -> str:
+    """交互族：纯 CSS 形态（折叠 / 切换 / 提示 + shape 定制的标签页 / 翻面 / 清单）——零脚本。
+
+    红线（check_recap.py R5/R8）：不得出现 <script> / on*= / javascript:。
+    本 builder 只用 <details>、<input type=checkbox|radio>+<label>、:hover/:focus-within。
+    """
+    d = spec.get("data") or {}
+    kind = interactive_kind(spec)
     uid = slugify(spec.get("data-visual-id", "") or "fig")
     if kind == "折叠":
         return _inter_fold(spec, d, uid)
@@ -731,6 +762,12 @@ def html_interactive(spec: dict) -> str:
         return _inter_toggle(spec, d, uid)
     if kind == "提示":
         return _inter_hint(spec, d, uid)
+    if kind == "标签页":
+        return _inter_tabs(spec, d, uid)
+    if kind == "翻面":
+        return _inter_flip(spec, d, uid)
+    if kind == "清单":
+        return _inter_checklist(spec, d, uid)
     return ""
 
 
@@ -786,6 +823,64 @@ def _inter_hint(spec: dict, d: dict, uid: str) -> str:
             f'<span class="fig-inter-tip" tabindex="0">{esc(label)}'
             f'<span class="fig-inter-tip-body" role="note">{esc(text)}</span></span>'
         )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _inter_tabs(spec: dict, d: dict, uid: str) -> str:
+    """标签页（G-48）：radio + label + panel 三元成组，纯 CSS `:checked + label + panel`。"""
+    tabs = d.get("tabs") or []
+    name = f"fig-inter-{uid}-tab"
+    parts = ['<div class="fig-inter fig-inter-tabs">']
+    for i, tab in enumerate(tabs):
+        if not isinstance(tab, dict):
+            tab = {"label": str(tab), "text": ""}
+        tid = f"{name}-{i}"
+        checked = " checked" if i == 0 else ""
+        parts.append(f'<input type="radio" name="{esc(name)}" id="{esc(tid)}" class="fig-tab-r"{checked}>')
+        parts.append(f'<label class="fig-tab-l" for="{esc(tid)}">{esc(tab.get("label", ""))}</label>')
+        parts.append(f'<div class="fig-tab-panel">{esc(tab.get("text", ""))}</div>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _inter_flip(spec: dict, d: dict, uid: str) -> str:
+    """翻面卡（G-48）：checkbox + label 包裹正反两面，纯 CSS 切换显示。"""
+    cid = f"fig-inter-{uid}-flip"
+    parts = ['<div class="fig-inter fig-inter-flip">']
+    parts.append(f'<input type="checkbox" id="{esc(cid)}" class="fig-flip-toggle">')
+    parts.append(f'<label class="fig-flip-card" for="{esc(cid)}">')
+    parts.append(
+        f'<span class="fig-flip-front"><span class="fig-flip-tag">'
+        f'{esc(d.get("front_label") or "正面")}</span>{esc(d.get("front", ""))}</span>'
+    )
+    parts.append(
+        f'<span class="fig-flip-back"><span class="fig-flip-tag">'
+        f'{esc(d.get("back_label") or "反面")}</span>{esc(d.get("back", ""))}</span>'
+    )
+    parts.append("</label>")
+    if d.get("hint"):
+        parts.append(f'<div class="fig-flip-hint">{esc(d["hint"])}</div>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _inter_checklist(spec: dict, d: dict, uid: str) -> str:
+    """自查清单（G-48）：checkbox 勾选（纯 CSS 划线/着色），零脚本。"""
+    parts = ['<div class="fig-inter fig-inter-check">']
+    for item in d.get("items") or []:
+        if isinstance(item, dict):
+            label = item.get("label") or item.get("title") or item.get("text") or ""
+            note = item.get("note") or item.get("desc") or ""
+            done = " checked" if item.get("checked") or item.get("done") else ""
+        else:
+            label, note, done = str(item), "", ""
+        parts.append('<label class="fig-check-row">')
+        parts.append(f'<input type="checkbox" class="fig-check-box"{done}>')
+        parts.append(f'<span class="fig-check-l">{esc(label)}</span>')
+        if note:
+            parts.append(f'<span class="fig-check-d">{esc(note)}</span>')
+        parts.append("</label>")
     parts.append("</div>")
     return "".join(parts)
 
@@ -1585,6 +1680,9 @@ def validate_spec(spec: dict) -> str:
         return f"unknown type: {spec.get('data-visual-type', '')}"
     data = spec.get("data") or {}
     for key in REQUIRED_DATA[ftype]:
+        # G-48：交互族的 kind 可由 shape 形态说明推导 ⇒ 仅当推导不出时才强制 data.kind
+        if ftype == "交互" and key == "kind" and interactive_kind(spec):
+            continue
         if key not in data:
             return f"missing data.{key}"
     if ftype == "时间线" and len(data["nodes"]) < 3:
@@ -1604,8 +1702,8 @@ def validate_spec(spec: dict) -> str:
     if ftype == "叙事块" and not data["quote"].strip():
         return "narrative needs a quote"
     if ftype == "交互":
-        kind = str(data.get("kind") or "").strip()
-        if kind not in INTERACTIVE_KINDS:
+        kind = interactive_kind(spec)
+        if kind not in INTERACTIVE_ALL_KINDS:
             return f"interactive kind unsupported: {kind or '(空)'}"
         if kind == "折叠":
             if not (data.get("items") or data.get("content") or data.get("summary")):
@@ -1616,6 +1714,18 @@ def validate_spec(spec: dict) -> str:
         elif kind == "提示":
             if not (data.get("tips") or (data.get("label") and data.get("text"))):
                 return "interactive hint needs tips"
+        elif kind == "标签页":
+            tabs = data.get("tabs") or []
+            if len(tabs) < 2 or not all(
+                isinstance(t, dict) and t.get("label") and t.get("text") for t in tabs
+            ):
+                return "interactive tabs needs >= 2 tabs with label and text"
+        elif kind == "翻面":
+            if not (data.get("front") and data.get("back")):
+                return "interactive flip needs both front and back"
+        elif kind == "清单":
+            if not data.get("items"):
+                return "interactive checklist needs items"
     # v4.33 新增 8 族的最小规模门槛
     if ftype == "配速条" and len(data["segments"]) < 2:
         return "pace needs >= 2 segments"

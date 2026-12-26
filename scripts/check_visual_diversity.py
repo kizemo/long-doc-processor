@@ -505,6 +505,20 @@ def _extract_claims(fig: dict, root: "_El | None" = None) -> dict:
         for el in ats:
             attributions.append(el.text().strip())
 
+    elif ftype == "交互":
+        # G-48：交互族原先完全没有标签抽取（V8 盲区）⇒ 可见标签纳入逐字校验。
+        # own_text() 只取元素直接文本 ⇒ 不会把「正面/反面」等结构标签算成内容标签。
+        for cls in ("fig-inter-t", "fig-tab-l", "fig-check-l",
+                    "fig-flip-front", "fig-flip-back"):
+            for el in _find_by_class(root, cls):
+                val = el.own_text().strip()
+                if val:
+                    labels.append(val)
+        for el in _find_by_class(root, "fig-inter-tip"):
+            val = el.own_text().strip()
+            if val:
+                labels.append(val)
+
     # 通用归属形态扫描：「— 某人」「某某认为」
     for el in _body_elements(root):
         own = el.own_text().strip()

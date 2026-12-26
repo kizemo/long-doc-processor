@@ -242,7 +242,7 @@
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
 | `type` | string | 是 | 固定 `"交互"` |
-| `data.kind` | string | 是 | 子类：`折叠` / `切换` / `提示`；其它值 ⇒ 校验拒绝 |
+| `data.kind` | string | 否（shape 可推导） | 子类：`折叠` / `切换` / `提示`（+ G-48 `标签页` / `翻面` / `清单`）；显式 kind 优先，缺省时由 `shape` 关键词推导；其它值 ⇒ 校验拒绝 |
 | `data.summary` | string | 折叠必填 | 折叠标题（进 `<summary>`） |
 | `data.items[]` | `{title,text}` 或字符串 | 折叠必填 | 折叠展开后的条目 |
 | `data.content` | string | 折叠可选 | 折叠展开后的整段说明（与 `items` 二选一即可） |
@@ -269,6 +269,26 @@
 **硬约束**：零 `<script>`、零 `on*=`、零 `javascript:`（`check_recap.py` R5/R8）；基础 CSS 不得出现 `:has()`，
 类名不得含 `fig-fold`（长文路径 CSS 契约，见 `tests/test_recap_pipeline.py`）。
 打印态：折叠强制展开、两态都显示、提示静态化（`@media print`）；窄屏：气泡改静态展开（`@media (max-width: 560px)`）。
+
+### 9.2 G-48 逐图定制形态（v5.2 L · shape 驱动纯 CSS）
+
+`shape` 的形态说明命中以下关键词时，即使 `data.kind` 缺省也会推导出对应形态（显式 `kind` 优先；
+`custom` / 无法推导 ⇒ `validate_spec` 拒绝，不静默降级）：
+
+| 形态关键词 | 变体 | kind | 机制（零脚本、无 `:has()`） | 必需 data |
+|---|---|---|---|---|
+| 标签页 / 选项卡 / tab | `tabs` | 标签页 | 每组 `radio` + `label` + 面板三元相邻，`.fig-tab-r:checked + .fig-tab-l + .fig-tab-panel` 显隐 | `tabs[]` ≥2 项，每项 `{label,text}` |
+| 翻面 / 翻转 / 翻卡 | `flip` | 翻面 | `checkbox` + `label.fig-flip-card` 包正反两面，`:checked + .fig-flip-card` 切换 | `front`、`back` |
+| 清单 / 勾选 / 自查 / 核对 | `checklist` | 清单 | 每项 `label` 包 `checkbox` + 文字，`:checked + .fig-check-l` 划线/置灰 | `items[]`（字符串或 `{label,note,checked}`） |
+| 手风琴 / 多段折叠 / 折叠 / 展开 | `fold` | 折叠 | 同旧三态 | 同旧三态 |
+| 切换 / 开关 | `toggle` | 切换 | 同旧三态 | 同旧三态 |
+| 提示 / 气泡 / 悬停 | `hint` | 提示 | 同旧三态 | 同旧三态 |
+
+- 渲染仍走 `html_interactive` / `render_figure`，新增 CSS 全部走 `--ldp-*` token，`body.recap` 走 `--rc-*` 覆盖；
+  打印态标签页面板全部展开、翻面正反面都显示，窄屏标签缩小、清单换行。
+- **V8 补盲区**：`check_visual_diversity.py` 的 `_extract_claims` 为 `交互` 族抽取 `.fig-inter-t` /
+  `.fig-tab-l` / `.fig-check-l` / `.fig-flip-front` / `.fig-flip-back` / `.fig-inter-tip` 直接文本进入逐字校验
+  （结构标签「正面 / 反面」不计入内容标签）；`count` 仍为 `None`（不判 V10）。
 
 **族不存在时的行为（v4.29 P4-1）**：`render_figure()` 改为**安全查表**（`BUILDERS.get`）——
 族没有 builder ⇒ 返回空串、**不抛 KeyError**、不中断整篇渲染，并在 `--report` 里记 `SKIP_NO_BUILDER`。
@@ -634,6 +654,7 @@ G-10/G-16/G-20/G-26/G-27 可由既有族变形实现，优先级低于 8 个新�
 | 关系机制 | 汇 / 汇聚 → `conf` / 环 / 闭环 → `loop` | 复用汇流机制 / 闭环流程版式 |
 | 并置对比 / 多栏裁定 | 两栏 → `twocol` / 卡阵 · 矩阵 → `group` | 列式 / 成组版式 |
 | 辐射拓扑 | 卡 → `card` | 卡片化辐射版式 |
+| 交互 | 标签页 → `tabs` / 翻面 → `flip` / 清单 → `checklist` | 纯 CSS 标签页 / 翻面卡 / 自查清单（G-48，见 §9.2；另 折叠 / 切换 / 提示 关键词 → 旧三态） |
 
 **通用变体层**（专属变体没命中时兜底；**任意族给了 shape 都必须有可观察差异**）：
 

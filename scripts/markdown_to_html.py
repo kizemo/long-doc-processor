@@ -165,18 +165,49 @@ a.fig-ref:hover { border-bottom-style: solid; }
 .fig-inter-tip { position: relative; display: inline-block; cursor: help; border-bottom: 1px dotted #b8860b; color: #1a4480; font-size: .9em; }
 .fig-inter-tip-body { position: absolute; left: 0; bottom: 1.5em; z-index: 5; min-width: 12em; max-width: 22em; padding: .5em .7em; border: 1px solid #dbe4ef; border-radius: 8px; background: #fff; color: #2c3e50; font-size: .86em; line-height: 1.55; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
 .fig-inter-tip:hover .fig-inter-tip-body, .fig-inter-tip:focus-within .fig-inter-tip-body { opacity: 1; visibility: visible; }
+/* G-48：交互族逐图定制（标签页 / 翻面卡 / 自查清单）——纯 CSS、零脚本、token 色 */
+.fig-inter-tabs { display: block; }
+.fig-inter-tabs .fig-tab-r { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fig-inter-tabs .fig-tab-l { display: inline-block; cursor: pointer; margin: 0 .3em .4em 0; padding: .22em .85em; border: 1px solid var(--ldp-line-strong); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--ldp-tint-b); color: var(--ldp-text-mid); font-size: .88em; }
+.fig-inter-tabs .fig-tab-r:checked + .fig-tab-l { background: var(--ldp-accent); border-color: var(--ldp-accent); color: var(--ldp-on-accent); font-weight: 700; }
+.fig-inter-tabs .fig-tab-r:focus-visible + .fig-tab-l { outline: 2px solid var(--ldp-accent); outline-offset: 2px; }
+.fig-inter-tabs .fig-tab-panel { display: none; padding: .55em .8em; border: 1px solid var(--ldp-line-strong); border-radius: 0 8px 8px 8px; background: var(--ldp-tint-a); color: var(--ldp-text-soft); font-size: .92em; line-height: 1.6; }
+.fig-inter-tabs .fig-tab-r:checked + .fig-tab-l + .fig-tab-panel { display: block; }
+.fig-inter-flip .fig-flip-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fig-inter-flip .fig-flip-card { display: block; cursor: pointer; padding: .55em .85em; border: 1px solid var(--ldp-line-strong); border-radius: 10px; background: var(--ldp-tint-b); color: var(--ldp-text-mid); font-size: .92em; line-height: 1.65; }
+.fig-inter-flip .fig-flip-toggle:focus-visible + .fig-flip-card { outline: 2px solid var(--ldp-accent); outline-offset: 2px; }
+.fig-inter-flip .fig-flip-tag { display: inline-block; margin-right: .45em; padding: 0 .55em; border: 1px solid var(--ldp-steel-line); border-radius: 999px; background: var(--ldp-steel-soft); color: var(--ldp-steel); font-size: .72rem; font-weight: 700; }
+.fig-inter-flip .fig-flip-back { display: none; }
+.fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card { background: var(--ldp-tint-a); border-color: var(--ldp-accent); }
+.fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card .fig-flip-front { display: none; }
+.fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card .fig-flip-back { display: inline; }
+.fig-inter-flip .fig-flip-hint { margin-top: .3em; font-size: .78em; color: var(--ldp-muted); }
+.fig-inter-check { display: flex; flex-direction: column; gap: .35em; }
+.fig-inter-check .fig-check-row { display: flex; align-items: baseline; gap: .5em; cursor: pointer; padding: .28em .1em; border-bottom: 1px dashed var(--ldp-line-soft); }
+.fig-inter-check .fig-check-row:last-child { border-bottom: 0; }
+.fig-inter-check .fig-check-box { accent-color: var(--ldp-accent); flex: none; }
+.fig-inter-check .fig-check-l { font-size: .93em; color: var(--ldp-text-mid); }
+.fig-inter-check .fig-check-d { font-size: .82em; color: var(--ldp-muted); }
+.fig-inter-check .fig-check-box:checked + .fig-check-l { color: var(--ldp-muted); text-decoration: line-through; }
 /* 打印：折叠内容强制展开、两态都显示、提示静态化（不依赖悬停） */
 @media print {
   .fig-inter-fold > .fig-inter-body { display: block !important; content-visibility: visible; }
   .fig-inter-switch { display: none !important; }
   .fig-inter-toggle .tg-off, .fig-inter-toggle .tg-on { display: block !important; }
   .fig-inter-tip-body { position: static; opacity: 1 !important; visibility: visible !important; margin-top: .3em; border-style: dashed; }
+  .fig-inter-tab-r { display: none !important; }
+  .fig-inter-tabs .fig-tab-panel { display: block !important; margin-bottom: .35em; }
+  .fig-inter-flip .fig-flip-toggle { display: none !important; }
+  .fig-inter-flip .fig-flip-front, .fig-inter-flip .fig-flip-back { display: block !important; }
+  .fig-inter-flip .fig-flip-back { margin-top: .35em; }
 }
 /* 窄屏：提示气泡改静态展开，切换控件换行 */
 @media (max-width: 560px) {
   .fig-inter-hint { flex-direction: column; align-items: flex-start; }
   .fig-inter-tip-body { position: static; opacity: 1; visibility: visible; margin-top: .25em; }
   .fig-inter-toggle { flex-direction: column; align-items: flex-start; gap: .4em; }
+  .fig-inter-tabs .fig-tab-l { font-size: .82em; padding: .2em .6em; }
+  .fig-inter-check .fig-check-row { flex-wrap: wrap; }
 }
 /* --- 语义色角色体系（v4.34 P3 · G-05）----------------------------------------
    5 个角色（主强调 / 次强调 / 正面 / 负面 / 中性弱化），每个角色一深一浅两档。
@@ -515,6 +546,18 @@ body.recap .fig-inter-switch-label { color: var(--rc-h2); background: var(--rc-k
 body.recap .fig-inter-toggle .tg-off, body.recap .fig-inter-toggle .tg-on { color: var(--rc-muted); }
 body.recap .fig-inter-tip { color: var(--rc-h2); border-bottom-color: var(--rc-gold); }
 body.recap .fig-inter-tip-body { background: var(--rc-card); border-color: var(--rc-line); color: var(--rc-fg); }
+/* G-48 交互定制形态暗色变量适配 */
+body.recap .fig-inter-tabs .fig-tab-l { background: var(--rc-kicker); border-color: var(--rc-kline); color: var(--rc-h2); }
+body.recap .fig-inter-tabs .fig-tab-r:checked + .fig-tab-l { background: var(--rc-goldbg); border-color: var(--rc-gold); color: var(--rc-h1); }
+body.recap .fig-inter-tabs .fig-tab-panel { background: var(--rc-card); border-color: var(--rc-line); color: var(--rc-fg); }
+body.recap .fig-inter-flip .fig-flip-card { background: var(--rc-card); border-color: var(--rc-line); color: var(--rc-fg); }
+body.recap .fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card { background: var(--rc-soft); border-color: var(--rc-gold); }
+body.recap .fig-inter-flip .fig-flip-tag { background: var(--rc-goldbg); border-color: var(--rc-goldline); color: var(--rc-gold); }
+body.recap .fig-inter-flip .fig-flip-hint { color: var(--rc-muted); }
+body.recap .fig-inter-check .fig-check-row { border-bottom-color: var(--rc-line); }
+body.recap .fig-inter-check .fig-check-l { color: var(--rc-h1); }
+body.recap .fig-inter-check .fig-check-d { color: var(--rc-muted); }
+body.recap .fig-inter-check .fig-check-box:checked + .fig-check-l { color: var(--rc-muted); }
 """
 
 
