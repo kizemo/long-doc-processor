@@ -254,7 +254,7 @@
 
 ```json
 {"id": "inter-1", "type": "交互", "title": "两种巡检方式", "relation": "人工|自动",
- "source": "靠人力巡检", "caption": "口径：巡检次数/天",
+ "source": "靠人力巡检", "caption": "单位：次/天",
  "data": {"kind": "切换", "label": "切换到「新做法」", "off": "靠人力巡检", "on": "机器人自主巡检"}}
 ```
 
@@ -433,6 +433,8 @@ v4.33 新增 8 族，全部为**卡片化 + 语义色 + 高密度**（一次一�
 
 下限 = `ceil(正文字数 / N)`。
 
+> 密度缺口 / 上限冲突均为 **report-only**：不进入门禁判定、不改变退出码（v5.4 · P1-3）。
+
 ### 15.2 字数口径（唯一来源）
 
 正文字数 = 源 Markdown 的**非空白字符数**，**剔除原始 HTML 行**（含 `<figure>` 块行）与代码围栏内容。
@@ -448,19 +450,29 @@ req = rf.density_requirement(md, 800)   # {"chars", "per_chars", "required", "en
 # required = ceil(chars / per_chars)；enabled = per_chars > 0
 ```
 
-### 15.3 门禁侧建议判定（写给 `check_visual_diversity.py` 的作者）
+### 15.3 与门禁 / 退出码的关系（v5.4 · P1-3 定稿）
 
 - 图元数 = 文本中 `<figure ...>` 块数量（与 `render_figures._count_figures` 同口径）。
-- 达标条件：`图元数 >= required`；不达标 ⇒ 退出码 1，报告写「密度缺口 N」。
-- 密度**不改变** V1–V6 的任何既有判定；建议作为**新增一条 V7**（或独立小节）追加。
+- **密度下限是 report-only 指标，不是门禁判据**：`render_figures.py` 无论缺口多大都返回退出码 0；
+  缺口 / 上限冲突只写进报告的「## 密度下限」段与 stdout 的 `[INFO] density:` 行（带 `report-only` 标记）。
+- 显式 `--max-figures N` 是**硬上限**：当 `N < 密度下限` 时**以上限为准**，报告写
+  「上限冲突：显式上限 N < 密度下限 R ⇒ 以上限为准（report-only，不判红）」。
+- `render_figures.density_verdict()` 给出确定性判定（`status` = `disabled` / `met` /
+  `gap_report_only` / `cap_conflict_report_only`，恒带 `report_only=True`、`gap`、`cap_conflict`）。
+- 密度**不改变** V1–V6 的任何既有判定；`check_visual_diversity.py` 的 **V7 是「数值一致」**，
+  与密度无关 —— 旧版「建议新增一条 V7 做密度」的写法已废弃（v5.4 更正）。
+- 门禁侧只需保证「每个 module 有图」（recap 侧 R9）与「图元多样性」（R2），**不得**用密度缺口判红。
 
 ### 15.4 `caption` 字段契约（v4.29）
 
-`--spec` 的每个图元可带**可选**字段 `caption`（图注里的口径提示，例如「单位：万元」「口径：2026Q3」）。
+`--spec` 的每个图元可带**可选**字段 `caption`（图注里的阅读提示，例如「单位：万元」「时间：2026 年第三季度」；不得写「口径：」等过程话术；无则留空 `""` ⇒ 隐藏图注）。
 
 - 图注回落链：`caption` → `note` → `relation` → `title`（`caption` 缺省 ⇒ 行为与旧版逐字节一致，向后兼容）。
 - 门禁侧可据此加一条检查：**涉及数值 / 口径的图元，其 `caption` 应含口径提示（单位 / 口径 / 时间范围）**。
 - 约定：`caption` **只写作者给定的口径**，renderer 不得自动臆造单位。
+- 显式写 `"caption": ""` ⇒ 不显示图注（输出空 `<figcaption class="fig-note" hidden>`，V3 仍见标签）。
+- **v5.5 · V19**：`caption` 与 `insight` 都不得写**笔记处理过程 / 溯源口吻**（「口径：…」「本图无数值换算」「文字均取自原文」「均为文中数值」「把原文原句拆成可视化结构，便于与上下文对照理解」等）—— 它们只写读者看得懂的内容，没有就留空。
+- **v5.7 · V20**：SVG 内 `<text>` 文本 bbox 不得越出 viewBox，同图文本两两不得重叠；时间线文字不得含整句标点（`。？！?!；;`）⇒ 判红（`check_visual_diversity.audit_layout_overflow`；几何估算 `scripts/fig_layout_geom.py`）。时间线 `svg_timeline` 已改为按文本像素宽度自适应画布 + 折行；`validate_spec` 对时间线加 3–6 节点、`time` / `label` 长度与残句收口；`caption` / `insight` 过程话术由 `scripts/fig_note_policy.py` 统一拒收（空 `caption` 合法）。
 
 ---
 
@@ -555,8 +567,9 @@ SVG 内的填充色同时写 CSS 类与 SVG 呈现属性（双保险）：CSS `f
 
 - `caption` **只写作者给定的口径**，renderer 不得自动臆造单位。
 - 涉及数值 / 口径的族（实比柱、阶梯递进、账本铭牌）应给出 `caption`，内容至少含**单位 / 口径 / 时间范围 / 概数提示**之一。
-- 实比柱的 `bars[].unit` 只作用在**数值旁**，`caption` 承担**整体口径**（例：`unit:"亿元"` + `caption:"口径：2026Q3 报价"`）——
+- 实比柱的 `bars[].unit` 只作用在**数值旁**，`caption` 承担**整体口径**（例：`unit:"亿元"` + `caption:"2026Q3 报价"`）——
   两者是「量纲」与「口径」的不同层，不要互相替代。
+- `caption` 不得写处理过程话术（「口径：…」「本图无数值换算」「本图无数值」等，V19 判红）；无可写 ⇒ `"caption": ""` 隐藏图注。
 
 ### 16.5 留后缺口（本轮未做）
 

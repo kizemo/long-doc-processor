@@ -1,4 +1,4 @@
-# recap 产物规格（Recap Spec）· v4.31
+# recap 产物规格（Recap Spec）· v5.4
 
 > 同一份 `cleaned.md` 出**两份**产物：
 > `_final.html`（长文，**行为不变**）与 `_recap.html`（recap，本文件定义）。
@@ -64,7 +64,7 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
 | ④ | chips | `<!-- chips: A \| B -->` | `.chips` / `.chip` | 可选 |
 | ⑤ | PART | `## PART X · 标题` | `.part` + `.part-no` + `.part-sub` | ≥1（门禁 R6） |
 | ⑥ | module | `### 标题` | `.module` | ≥1（门禁 R6） |
-| ⑦ | 引述 | `> [!quote] …` | `blockquote.q` | 与普通 `>` 区分；**每个 module ≥1 个**且逐字来自原文（门禁 R12） |
+| ⑦ | 引述 | `> [!quote] …` | `blockquote.q` | 与普通 `>` 区分；**每个 module ≥1 个**且逐字来自原文（门禁 R12）；引文质量过 R13（v5.4） |
 | ⑧ | 旁注 | `> [!note] …` | `blockquote.dim` | 不得承载唯一信息量 |
 | ⑨ | 洞察 | `> [!insight] …` | `blockquote.ins` | 每 module ≤1（门禁 R7） |
 | ⑩ | 关键词 | `**词**` | `strong.k` | 每 module ≤3（门禁 R7） |
@@ -99,6 +99,13 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
   - 图元的溯源串同时 ∈ 原始长文（`cleaned.md`，R3）⇒ 一条串同时钉住「骨架」与「原文」；
   - HTML 的 module 数必须与骨架 md 一致，且每个 module 都渲染出 `<blockquote class="q">`。
   机器校验：`check_recap.py` 的 **R12**（须显式传 `--input-md`；未传 ⇒ SKIPPED）。
+- **引文质量契约（v5.4 · P1-4）** —— 引述块同时须是**好引文**：
+  - 不得含已知 ASR/领域错词（默认库 `references/asr_corrections.yaml` 与 `scripts/safe_replacements_2.json`，
+    项目词表可用 `--quote-terms` 追加）；
+  - 长度 8–90 字符；不得以悬空标点（`，；：` 等）或悬空连接词（「然后/因为/但是/的」等）结尾的破碎句；
+  - 不得是口癖碎片（「嗯/啊/呃…」开头或「对对对/这个这个」重复），引号括号必须配对；
+  - 工具：生成侧用 `scripts/recap_quote_guard.py --pick-from cleaned.md` 选句，
+    校验侧用 `--recap recap.md`；机器校验：`check_recap.py` 的 **R13**（与 R12 同开关 `--input-md`；未传 ⇒ SKIPPED）。
 
 ---
 
@@ -111,6 +118,8 @@ recap = **同一份素材的第二次表达**：长文求「全」，recap 求�
 cd <repo>
 SRC=cleaned.md
 
+# ⓪ 引文质量守卫（v5.4）：先从原长文挑「好引文」候选（错词/破碎句/口癖碎片自动滤掉）
+python scripts/recap_quote_guard.py --pick-from cleaned.md --limit 8
 # ① LLM 重排：cleaned.md → recap.md（骨架语法见 §2；原话必须逐字保留）
 # ② 图元化：源块 → 图元（--replace）
 python scripts/render_figures.py recap.md recap_fig.md --replace --report recap_fig_report.md
@@ -121,8 +130,13 @@ python scripts/render_figures.py recap.md recap_fig.md --spec tmp/recap_spec.jso
 # ③ 渲染：recap 骨架 + 图元 → 单文件 HTML
 python scripts/markdown_to_html.py recap_fig.md recap.html --recap
 # ④ 独立门禁（不用 refine 的守恒门禁！）
-#    --input-md 传入「流水线输入骨架」⇒ 额外启用 R12（流水线可复现）
+#    --input-md 传入「流水线输入骨架」⇒ 额外启用 R12（流水线可复现）+ R13（引文质量）
 python scripts/check_recap.py recap.html --source $SRC --input-md recap.md --report recap_report.md
+# ④' 可选：引文质量单检（R13 已随 --input-md 并入；单独跑便于定位）
+python scripts/recap_quote_guard.py --recap recap.md --terms tmp/项目错词.json --report quote_quality_report.md
+# ⑤ 可选：总结九段结构门禁（默认 SKIPPED、零回归；模板与 S1–S6 见 §9）
+python scripts/check_summary_schema.py recap.html --source $SRC --input-md recap.md \
+  --summary-schema --report schema_report.md
 ```
 
 产物：`recap.html` —— 单文件自包含（内嵌 CSS、零外链、零位图、零 `<script>`）。
@@ -153,6 +167,7 @@ python scripts/check_recap.py recap.html --source $SRC --input-md recap.md --rep
 | R10 | 图元保真 | 图元错误清单（V7–V11）有命中：数字 / 标签 / 归属 / 单位与原文不符 |
 | R11 | 溯源边界 | 长溯源串（≥40 字符）在原文里被词内字符切断（截到半个词） |
 | R12 | 流水线可复现 | 骨架 md 有 module 缺 `> [!quote]` 引述块 / 图元 `data-visual-source` 不是骨架 md 的逐字子串 / 引述块不是原文逐字 / HTML 的 module 数与骨架 md 不一致（须传 `--input-md`；未传 ⇒ SKIPPED） |
+| R13 | 引文质量 | 引述块含已知错词 / 过短或过长（8–90 字符外）/ 破碎句（悬空标点或连接词结尾）/ 口癖碎片 / 引号括号不配对（须传 `--input-md`，可加 `--quote-terms`；未传 ⇒ SKIPPED） |
 
 任一项不过 ⇒ 退出码 1。完整定义见 `references/qa-gates.md`「Phase 4 · recap 产物」。
 
@@ -241,13 +256,136 @@ python scripts/check_recap.py recap.html --source $SRC --input-md recap.md --rep
 | 一个 recap 里全是同类型图 | 触发 R2；8 族的意义是按表达价值选族 |
 | 图元溯源串只保证「在 cleaned.md 里逐字」 | 那只钉住了**原文**，没钉住**骨架** —— 换机器重跑流水线时，骨架里没有这句就复现不出同一张图（R12） |
 | module 只有正文、没有 `> [!quote]` 引述块 | 该 module 在骨架里没有原文锚点 ⇒ 无法端到端复现（R12） |
+| 引述块直接粘 ASR 原始句（错词/口癖/半句） | 引文是 recap 的原文锚点，坏引文会把错词带进成品（R13 判红）；生成前用 `recap_quote_guard.py` 过滤 |
 
 ---
 
-## 9. 必读顺序
+## 9. 总结 schema 模板与结构门禁（v4.36 · S1–S6）
+
+> 把「分类→标题→总述→流程图→分节要点→指标卡→判定分支→洞察→收束」九段落进 recap **既有骨架**：
+> 零新版式（不加 class、不加图族），只给一张映射表 + 一个默认关闭的门禁脚本 `scripts/check_summary_schema.py`。
+> 来源草案：`docs/evidence/summary-schema-template-and-gate-draft-2026-12-26.md`（§3 模板 / §4 规则）。
+
+### 9.1 九段 → recap 骨架映射
+
+| # | 段名 | recap 载体 | 判定（S2） |
+|---|---|---|---|
+| 1 | 分类 | 首个 `div.kicker`（首行 `> 文字`） | 1–12 字 |
+| 2 | 标题 | 唯一 `h1.hero-title`（`# 标题`） | 恰好 1 个 |
+| 3 | 总述 | H1 后首个 `p.lede` | 非空（>120 字只记 NOTE） |
+| 4 | 流程图 | 流程族图元（`流程` / `步骤卡` / `闭环流程`） | 至少 1 张 |
+| 5 | 分节要点 | `h3.module` ≥3；每段正文非空 + `> [!quote]` 非空 + 去图/引述后仍有正文 | 全部满足 |
+| 6 | 指标卡 | 账本铭牌族图元 | 至少 1 张 |
+| 7 | 判定分支 | 分支卡族图元 | 至少 1 张 |
+| 8 | 洞察 | `> [!insight]`（`blockquote.ins`）或 `div.fig-insight` | 至少 1 条 |
+| 9 | 收束 | 最后两个顶层块之一：`blockquote.ins` / `blockquote.dim`（`> [!note]`）非空或非空 `<p>` | 命中且记 `closing_pos` |
+
+### 9.2 模板骨架（骨架 md，逐字取原文）
+
+```markdown
+> 分类标签
+
+# 结论性标题（全文唯一 H1）
+
+一句总述（≤120 字）。
+
+<!-- chips: 关键词A | 关键词B -->
+
+## PART A · 分组标题
+
+### 分节要点一
+正文段……
+> [!quote] 原文逐字句（同时作为图元的溯源串）
+
+### 分节要点二
+……
+
+### 分节要点三
+……
+> [!quote] 原文逐字句
+> [!insight] 一句话洞察
+> [!note] 收束句
+```
+
+### 9.3 `--spec` 图元契约（最小三图：流程 / 指标卡 / 分支）
+
+```jsonc
+{
+  "figures": [
+    {
+      "id": "flow-xxx",
+      "type": "流程",
+      "shape": "流程｜编号步骤",
+      "anchor": "### 分节要点一",
+      "title": "结论性短标题",
+      "relation": "一句关系/结论",
+      "caption": "（可选）单位/时间/约数说明；无可写留空",
+      "insight": "1–2 句提炼",
+      "source": "原文逐字句（同时写在骨架的 quote 里）",
+      "data": { "steps": [ { "label": "原文步骤1" }, { "label": "原文步骤2" }, { "label": "原文步骤3" } ] }
+    },
+    {
+      "id": "ledger-xxx",
+      "type": "账本铭牌",
+      "shape": "账本铭牌｜数值铭牌",
+      "anchor": "### 分节要点二",
+      "title": "…", "relation": "…", "caption": "…", "insight": "…",
+      "source": "原文逐字句",
+      "data": { "plaques": [
+        { "value": "10 条计划", "label": "原文标签" },
+        { "value": "8", "label": "原文标签" },
+        { "value": "9.8", "label": "原文标签" }
+      ] }
+    },
+    {
+      "id": "branch-xxx",
+      "type": "分支卡",
+      "shape": "分支卡｜对照分支",
+      "anchor": "### 分节要点三",
+      "title": "…", "relation": "…", "caption": "…", "insight": "…",
+      "source": "原文逐字句（含分支标题/描述）",
+      "data": { "cards": [
+        { "title": "原文分支A", "desc": "原文短句", "tag": "…", "tone": "no" },
+        { "title": "原文分支B", "desc": "原文短句", "tag": "…", "tone": "ok" }
+      ] }
+    }
+  ]
+}
+```
+
+- 字段口径与各族 `data` 必填键 / 最小规模：`references/figure-contract.md` §1 / §2.1。
+- **`source` 用单串**（多段 `sources` 用 `" / "` 拼接后通常不在骨架 md 里，R12 判红）。
+- 分支卡的 `fig-br-h`（无则 `fig-br-d`）去空白后须逐字出现在该图 `data-visual-source` 中（≥2 条，S5）。
+- 同模块多图必须锚**不同**行（同一 anchor 行放多图会重复输出该行）。
+- 缺项若原文无逐字依据：写 `<!-- schema-waiver: <段名> | <理由> -->`（HTML 或骨架 md 均可，按「段名+理由」去重）。
+- `caption` 与 `insight` 只写读者看得懂的内容：`caption` 仅在需要时写单位/时间/约数（无则留空）；两者都**不得写笔记处理过程 / 溯源口吻**（「口径：…」「本图无数值换算」「文字均取自原文」「均为文中数值」「把原文原句拆成可视化结构…」等，V19 判红）。
+
+### 9.4 门禁脚本（默认关闭、零回归）
+
+```bash
+python scripts/check_summary_schema.py recap.html --source cleaned.md --input-md recap.md \
+  --summary-schema --report schema_report.md
+```
+
+- **未传 `--summary-schema`** ⇒ 报告首行 `summary schema: SKIPPED`，退出码 0（旧 recap 零回归）。
+- 传开关 ⇒ 报告首行 `summary schema: ENABLED`，执行 S1–S6：
+
+| 编号 | 管什么 | 判定 |
+|---|---|---|
+| S1 | 最低硬门槛 | 四类（流程族 / 指标卡 / 判定分支 / 洞察）至少命中 1 类；门槛：流程族 ≥3 步、账本铭牌 ≥3 铭牌、分支卡 ≥2 卡、洞察非空 |
+| S2 | 九段判定 | 见 §9.1；缺项有有效 waiver ⇒ `WAIVED` 不计 FAIL；waiver 理由为空或总数 >2 ⇒ FAIL |
+| S3 | 顺序与归属 | 流程 fig 在全部 ledger/branch fig 之前；分支 fig 在收束块与最后一个 `blockquote.ins` 之前；结构 fig 归属前一个 `h3.module`（不得无归属；≥2 张不得全挂同一 module）；收束块 ∈ 最后两个顶层块 |
+| S4 | 多样性 | present 族 ≥2 时 distinct family <2 ⇒ FAIL；同族多图 `design` 重复 ⇒ FAIL；单一族占比 >0.6 ⇒ FAIL |
+| S5 | 联动 | 子进程调 `check_recap.py` 与 `check_visual_diversity.py`，任一非 0 ⇒ FAIL；分支卡标题逐字溯源 ≥2 条不满足 ⇒ FAIL |
+| S6 | 报告与退出码 | 固定三段（S1 / S2 / S3–S5）+ notes + 结论；全 PASS/WAIVED ⇒ 0，任一 FAIL ⇒ 1；输入文件不存在 ⇒ 2 |
+
+---
+
+## 10. 必读顺序
 
 1. 本文件
 2. `references/editorial-grammar.md`（正文语义层 + 图形元数据契约）
 3. `references/figure-grammar.md`（8 族图元契约）
-4. `scripts/markdown_to_html.py`（`--recap` 分支）/ `scripts/check_recap.py`
-5. `references/qa-gates.md`「Phase 4 · recap 产物」
+4. `references/figure-contract.md`（契约族 24 族 / `data` 字段 / `--spec`）
+5. `scripts/markdown_to_html.py`（`--recap` 分支）/ `scripts/check_recap.py` / `scripts/check_summary_schema.py`
+6. `references/qa-gates.md`「Phase 4 · recap 产物」

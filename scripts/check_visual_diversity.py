@@ -35,6 +35,9 @@ V16. token 层完整 —— **新契约图元**：figure 块内不得出现硬�
                     （style="..." / svg fill= / stroke= 里的 #rgb / #rrggbb）⇒ 判红。
 V17. 溯源逐段   —— **所有图元**：data-visual-source 先整串逐字比对；整串不在原文时按 " / "
                     拆段，每段各自须是原文逐字子串 ⇒ 任一段不在原文即判红。
+V19. 备注去过程化 —— **所有图元**（文档级，v5.5）：图注（figcaption）与结论段（fig-insight）
+                    不得出现「本图无数值换算」「文字均取自原文」「均为文中数值」这类
+                    笔记处理过程 / 溯源口吻 ⇒ 命中即判红。
 
 任一项不过 ⇒ 退出码 1。
 
@@ -57,6 +60,13 @@ import sys
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+
+try:  # v5.7：图注去过程化策略 + 版式几何估算（与 render_figures 共用）
+    from fig_note_policy import BAD_NOTE_PATTERNS, note_problems
+    from fig_layout_geom import boxes_overlap, text_bbox
+except ImportError:  # 作为包被导入时
+    from scripts.fig_note_policy import BAD_NOTE_PATTERNS, note_problems
+    from scripts.fig_layout_geom import boxes_overlap, text_bbox
 
 FIG_RE = re.compile(r"<figure\b([^>]*)>(.*?)</figure>", re.S | re.I)
 ATTR_RE = re.compile(r'(data-visual-[a-z]+)\s*=\s*"([^"]*)"', re.I)
@@ -1062,6 +1072,124 @@ def audit_figure_refs(text: str) -> tuple[list[str], list[str]]:
     ]
 
 
+# V19 备注去过程化（v5.5，v5.7 升级）—— 图注 / 结论段不得写「笔记处理过程」的话术
+# 判定规则统一在 fig_note_policy（与生成器 prompt / render validate_spec 同源）
+_META_NOTE_PATTERNS = tuple(BAD_NOTE_PATTERNS)
+
+
+def audit_meta_notes(text: str) -> tuple[list[str], list[str]]:
+    """V19 备注去过程化（文档级）。返回 (issues, detail_lines)。
+
+    图注（figcaption）与结论段（fig-insight）是给读者看的笔记内容，
+    不得写「口径：…正文披露的约数或确切值」「文字均取自原文」「把原文原句拆成可视化结构」
+    这类笔记处理过程 / 溯源口吻；没有可写的就留空（caption="" ⇒ 隐藏图注）。
+    规则单一来源：scripts/fig_note_policy.py。
+    """
+    bad: list[str] = []
+    for i, f in enumerate(collect_figures(text), 1):
+        chunks: list[str] = []
+        note = (f.get("note_text") or "").strip()
+        if note:
+            chunks.append(note)
+        for m in re.finditer(
+            r'<div[^>]*class="[^"]*fig-insight[^"]*"[^>]*>(.*?)</div>', f["inner"], re.S | re.I
+        ):
+            t = re.sub(r"<[^>]+>", "", m.group(1))
+            t = html.unescape(t).strip()
+            if t:
+                chunks.append(t)
+        for c in chunks:
+            probs = note_problems(c)
+            if probs:
+                bad.append(f"figure#{i}({probs[0]})")
+                break
+    if bad:
+        return (
+            ["V19: 图注 / 结论段出现笔记处理过程话术：" + ", ".join(bad[:8])],
+            [f"V19 meta note: FAIL ({len(bad)} figure(s))"],
+        )
+    return [], ["V19 meta note: OK (no process-meta wording)"]
+
+
+# V20 图元版式溢出 / 重叠（v5.7）—— 文本 bbox 出画布或同图文本相交即判红
+_SVG_RE = re.compile(r"<svg\b([^>]*)>(.*?)</svg>", re.S | re.I)
+_TEXT_RE = re.compile(r"<text\b([^>]*)>(.*?)</text>", re.S | re.I)
+_ATTR_ONE_RE = re.compile(r'([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*"([^"]*)"')
+
+
+def _parse_svg_texts(inner: str) -> list[tuple[str, float, float, float, str]]:
+    out: list[tuple[str, float, float, float, str]] = []
+    for m in _TEXT_RE.finditer(inner):
+        attrs = {k.lower(): html.unescape(v) for k, v in _ATTR_ONE_RE.findall(m.group(1))}
+        txt = re.sub(r"<[^>]+>", "", m.group(2))
+        txt = html.unescape(txt).strip()
+        if not txt:
+            continue
+        try:
+            x = float(attrs.get("x", "0").split()[0])
+            y = float(attrs.get("y", "0").split()[0])
+            fs = float((attrs.get("font-size", "14") or "14").replace("px", "").strip())
+        except ValueError:
+            continue
+        anchor = (attrs.get("text-anchor", "start") or "start").strip().lower()
+        out.append((txt, x, y, fs, anchor))
+    return out
+
+
+def audit_layout_overflow(text: str) -> tuple[list[str], list[str]]:
+    """V20 图元版式：SVG 内文本 bbox 超出 viewBox，或同图文本互相重叠 ⇒ 判红。"""
+    figs = collect_figures(text)
+    raw_issues: list[str] = []
+    bad = 0
+    for i, f in enumerate(figs, 1):
+        inner = f["inner"]
+        ftype = (f["attrs"].get("data-visual-type") or "").split("｜")[0].strip()
+        m = _SVG_RE.search(inner)
+        if not m:
+            continue
+        vb = re.search(r'viewBox\s*=\s*"([^"]+)"', m.group(1), re.I)
+        if not vb:
+            continue
+        try:
+            nums = [float(x) for x in vb.group(1).replace(",", " ").split()[:4]]
+            vx, vy, vw, vh = nums
+        except Exception:
+            continue
+        els = _parse_svg_texts(m.group(2))
+        boxes: list[tuple[str, tuple[float, float, float, float]]] = []
+        fig_bad = False
+        for txt, x, y, fs, anchor in els:
+            b = text_bbox(txt, x, y, fs, anchor)
+            boxes.append((txt, b))
+            if b[0] < vx - 1 or b[1] < vy - 1 or b[2] > vx + vw + 1 or b[3] > vy + vh + 1:
+                raw_issues.append(
+                    f"V20: figure#{i} 文本出画布（x0={b[0]:.0f},x1={b[2]:.0f},viewBox={vw:.0f}）：{txt[:18]!r}"
+                )
+                fig_bad = True
+        for a in range(len(boxes)):
+            for b in range(a + 1, len(boxes)):
+                if boxes_overlap(boxes[a][1], boxes[b][1]):
+                    raw_issues.append(
+                        f"V20: figure#{i} 文本重叠：{boxes[a][0][:12]!r} × {boxes[b][0][:12]!r}"
+                    )
+                    fig_bad = True
+                    break
+            if fig_bad:
+                break
+        if ftype == "时间线":
+            for txt, _x, _y, _fs, _anchor in els:
+                if re.search(r"[。？！?!；;]", txt):
+                    raw_issues.append(f"V20: figure#{i} 时间线文字含整句标点：{txt[:18]!r}")
+                    fig_bad = True
+                    break
+        if fig_bad:
+            bad += 1
+    if bad:
+        uniq = list(dict.fromkeys(raw_issues))
+        return uniq[:15], [f"V20 figure layout: FAIL ({bad} figure(s) overflow/overlap)"]
+    return [], [f"V20 figure layout: OK ({len(figs)} figure(s), no overflow/overlap)"]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("input")
@@ -1188,6 +1316,16 @@ def main(argv: list[str]) -> int:
     issues.extend(v18_issues)
     lines.extend(v18_lines)
 
+    # V19 备注去过程化（文档级，v5.5，v5.7 策略升级）
+    v19_issues, v19_lines = audit_meta_notes(text)
+    issues.extend(v19_issues)
+    lines.extend(v19_lines)
+
+    # V20 图元版式溢出 / 重叠（v5.7）
+    v20_issues, v20_lines = audit_layout_overflow(text)
+    issues.extend(v20_issues)
+    lines.extend(v20_lines)
+
     report = ["# check_visual_diversity 报告", "", f"- 输入：`{src}`", ""]
     if args.source:
         report.append(f"- 溯源基准：`{args.source}`")
@@ -1224,7 +1362,7 @@ def main(argv: list[str]) -> int:
         Path(args.report).write_text("\n".join(report) + "\n", encoding="utf-8", newline="\n")
 
     for line in lines:
-        print(f"[OK] {line}")
+        print(f"[{'FAIL' if 'FAIL' in line else 'OK'}] {line}")
     if issues:
         for issue in issues:
             print(f"[FAIL] {issue}")

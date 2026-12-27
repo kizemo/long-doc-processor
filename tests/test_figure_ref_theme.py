@@ -241,7 +241,7 @@ class TestGateV18(unittest.TestCase):
             to_spec(
                 "账本铭牌",
                 ledger,
-                **{"data-visual-id": "f3", "_number": 3, "caption": "单位：亿元，口径：讲师口述"},
+                **{"data-visual-id": "f3", "_number": 3, "caption": "单位：亿元，时间为 2026 年"},
             ),
         ]
         figs = "\n".join(rf.render_figure(s) for s in specs)

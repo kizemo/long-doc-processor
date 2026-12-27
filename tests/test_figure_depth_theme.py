@@ -502,7 +502,7 @@ class TestEndToEndTheme(unittest.TestCase):
                             "relation": "授信额度从起步档一路抬到稳态档",
                             "source": "授信从 300万 起步，逐步升到 600万，再到 1200万。",
                             "caption": "单位：万元；数值为口述概数",
-                            "insight": "口径：单位为万元，数值为口述概数。",
+                            "insight": "单位为万元，数值为口述概数。",
                             "data": TIMELINE_DATA,
                         }
                     ],

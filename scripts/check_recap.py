@@ -39,6 +39,11 @@ R12. 流水线可复现 —— recap 必须能从「流水线输入骨架 md」�
                     ③ 每个引述块必须是**原始长文**的逐字子串（须带 --source）；
                     ④ HTML 的 module 数与输入 md 一致，且每个 module 都渲染出引述块。
                     未传 --input-md ⇒ SKIPPED（向后兼容，既有基线不受影响）。
+R13. 引文质量     —— 骨架 md 的 `> [!quote]` 引述块不得是「坏引文」（v5.4 · P1-4）：
+                    已知 ASR/领域错词（默认库 references/asr_corrections.yaml 与
+                    scripts/safe_replacements_2.json，可加 --quote-terms）、过短/过长、
+                    悬空标点或悬空连接词结尾的破碎句、口癖碎片、未配对引号/括号 ⇒ 判红，
+                    并点名 module 与引文。须传 --input-md（与 R12 同开关；未传 ⇒ SKIPPED）。
 
 任一项不过 ⇒ 退出码 1。
 """
@@ -59,6 +64,10 @@ from check_visual_diversity import (  # noqa: E402
     audit_figures,
     collect_figures,
     source_trace_ok,
+)
+from recap_quote_guard import (  # noqa: E402
+    load_bad_terms,
+    scan_recap_quotes,
 )
 
 ID_RE = re.compile(r'\bid="([^"]+)"', re.I)
@@ -295,6 +304,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("input")
     ap.add_argument("--source", default="")
     ap.add_argument("--input-md", default="")
+    ap.add_argument("--quote-terms", action="append", default=[],
+                    help="R13 追加错词表（json/yaml/txt，可重复）")
     ap.add_argument("--report", default="")
     args = ap.parse_args(argv[1:])
 
@@ -499,6 +510,25 @@ def main(argv: list[str]) -> int:
         lines.extend(r12_notes)
     else:
         lines.append("R12 pipeline reproducibility: SKIPPED (no --input-md)")
+
+    # R13 引文质量（v5.4 · P1-4）—— 引述块不得是错词 / 破碎句 / 口癖碎片
+    if input_md_text is not None:
+        try:
+            bad_terms = load_bad_terms(extra_paths=args.quote_terms)
+        except FileNotFoundError as exc:
+            issues.append(f"R13: quote quality: quote terms file not found: {exc}")
+            bad_terms = {}
+        except Exception:
+            bad_terms = {}
+        r13_total, r13_quote_issues = scan_recap_quotes(input_md_text, bad_terms)
+        if r13_total == 0:
+            lines.append("R13 quote quality: SKIPPED (no quote block in input md)")
+        elif r13_quote_issues:
+            issues.extend(f"R13: quote quality: {x}" for x in r13_quote_issues)
+        else:
+            lines.append(f"R13 quote quality: OK ({r13_total} quote(s) pass)")
+    else:
+        lines.append("R13 quote quality: SKIPPED (no --input-md)")
 
     report = ["# check_recap 报告", "", f"- 输入：`{src}`", ""]
     if args.source:

@@ -35,6 +35,13 @@ import re
 import sys
 from pathlib import Path
 
+try:  # v5.7：图注去过程化策略 + 版式几何估算（与 check_visual_diversity V19/V20 共用）
+    from fig_note_policy import note_problems
+    from fig_layout_geom import boxes_overlap, estimate_text_width, text_bbox, wrap_by_px
+except ImportError:  # 作为包被导入时（tests 走 scripts.xxx）
+    from scripts.fig_note_policy import note_problems
+    from scripts.fig_layout_geom import boxes_overlap, estimate_text_width, text_bbox, wrap_by_px
+
 # ---------------------------------------------------------------------------
 # 常量
 # ---------------------------------------------------------------------------
@@ -362,32 +369,81 @@ def _svg_open(viewbox: str, label: str) -> str:
 
 
 def svg_timeline(spec: dict) -> str:
-    """时间线：横向轴 + 节点，交错标签。"""
+    """时间线：横向轴 + 节点；按文本像素宽度自适应槽位/折行，防重叠与出画布（v5.7）。"""
     nodes = spec["data"]["nodes"]
-    n = len(nodes)
-    width = 900
-    pad = 80
-    axis_y = 92
-    span = (width - 2 * pad) / max(1, n - 1)
-    label_lines = max((len(_wrap(nd.get("label", ""), 12)) for nd in nodes), default=1)
-    height = axis_y + 26 + label_lines * 22 + 16
+    n = max(1, len(nodes))
+    time_fs = 19.0
+    label_fs = 15.0
+    edge_pad = 24.0
+    gap = 28.0
+    max_text_w = 198.0
+    time_lh = time_fs * 1.18
+    label_lh = 22.0
 
-    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "时间线"))]
+    items: list[dict] = []
+    for nd in nodes:
+        t = str(nd.get("time", "")).strip()
+        lbl = str(nd.get("label", "")).strip()
+        t_lines = wrap_by_px(t, max_text_w, time_fs) or [""]
+        l_lines = wrap_by_px(lbl, max_text_w, label_fs) or [""]
+        w = max(
+            [estimate_text_width(x, time_fs) for x in t_lines]
+            + [estimate_text_width(x, label_fs) for x in l_lines]
+            + [48.0]
+        )
+        items.append({"t": t_lines, "l": l_lines, "w": w})
+
+    if n == 1:
+        width = 900.0
+        centers = [450.0]
+    else:
+        d_req = max(
+            (items[i]["w"] + items[i + 1]["w"]) / 2.0 + gap for i in range(n - 1)
+        )
+        natural = (
+            edge_pad * 2
+            + items[0]["w"] / 2.0
+            + items[-1]["w"] / 2.0
+            + d_req * (n - 1)
+        )
+        if natural <= 900.0:
+            width = 900.0
+            usable = width - edge_pad * 2 - items[0]["w"] / 2.0 - items[-1]["w"] / 2.0
+            d = max(d_req, usable / (n - 1))
+        else:
+            width = float(math.ceil(natural))
+            d = d_req
+        centers = [edge_pad + items[0]["w"] / 2.0]
+        for _ in range(1, n):
+            centers.append(centers[-1] + d)
+
+    max_t_lines = max(len(it["t"]) for it in items)
+    max_l_lines = max(len(it["l"]) for it in items)
+    axis_y = 14.0 + max_t_lines * time_lh + 24.0
+    label_top = axis_y + 30.0
+    height = label_top + (max_l_lines - 1) * label_lh + label_fs * 0.8 + 16.0
+
+    out = [_svg_open(f"0 0 {width:.0f} {height:.0f}", spec.get("title", "时间线"))]
     out.append(
-        f'<line x1="{pad - 40}" y1="{axis_y}" x2="{width - pad + 40}" y2="{axis_y}" '
+        f'<line x1="{centers[0] - 16:.1f}" y1="{axis_y:.1f}" '
+        f'x2="{centers[-1] + 16:.1f}" y2="{axis_y:.1f}" '
         f'stroke="#c3d0e0" stroke-width="3"/>'
     )
-    for i, node in enumerate(nodes):
-        x = pad + i * span
-        out.append(f'<circle cx="{x:.1f}" cy="{axis_y}" r="9" fill="#1a4480"/>')
-        out.append(
-            f'<text x="{x:.1f}" y="{axis_y - 26}" text-anchor="middle" '
-            f'font-size="19" font-weight="700" fill="#003070">{esc(node.get("time", ""))}</text>'
-        )
-        for j, ln in enumerate(_wrap(node.get("label", ""), 12)):
+    for i, (node, it) in enumerate(zip(nodes, items)):
+        x = centers[i]
+        out.append(f'<circle cx="{x:.1f}" cy="{axis_y:.1f}" r="9" fill="#1a4480"/>')
+        t_lines = it["t"]
+        for j, ln in enumerate(t_lines):
+            y = axis_y - 26.0 - (len(t_lines) - 1 - j) * time_lh
             out.append(
-                f'<text x="{x:.1f}" y="{axis_y + 32 + j * 22}" text-anchor="middle" '
-                f'font-size="15" fill="#333">{esc(ln)}</text>'
+                f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="middle" '
+                f'font-size="{int(time_fs)}" font-weight="700" fill="#003070">{esc(ln)}</text>'
+            )
+        for j, ln in enumerate(it["l"]):
+            y = label_top + j * label_lh
+            out.append(
+                f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="middle" '
+                f'font-size="{int(label_fs)}" fill="#333">{esc(ln)}</text>'
             )
     out.append("</svg>")
     return "".join(out)
@@ -448,56 +504,102 @@ def svg_flow(spec: dict) -> str:
 
 
 def svg_mechanism(spec: dict) -> str:
-    """关系机制：节点-连线图（单排布局，连线带关系标签）。"""
+    """关系机制：节点-连线图（单排布局，连线带关系标签）。
+
+    v5.7：跨节点边（隔了中间节点）改走上方弧线，不再穿过中间节点框；
+    边标签按层（track）错开，避免多条边中点相同（如 b→c 与 a→d 中点重合）
+    导致两段 <text> bbox 相交（V20 判红）。
+    """
     nodes = spec["data"]["nodes"]
     edges = spec["data"]["edges"]
     n = max(1, len(nodes))
     width = 900
     pad = 110
-    span = (width - 2 * pad) / max(1, n - 1)
-    cy = 96
-    height = 190
+    span = (width - 2 * pad) / max(1, n - 1) if n > 1 else 0
+    id2i = {nd.get("id", str(i)): i for i, nd in enumerate(nodes)}
+    label_fs = 12
 
-    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "关系机制"))]
-    pos = {}
-    node_parts: list[str] = []
-    for i, nd in enumerate(nodes):
-        x = pad + i * span
-        pos[nd.get("id", str(i))] = x
-        w = 118
-        node_parts.append(
-            f'<rect x="{x - w / 2:.1f}" y="{cy - 26}" width="{w}" height="52" rx="10" '
-            f'fill="#eef4fb" stroke="#7f9dc4" stroke-width="1.5"/>'
-        )
-        for j, ln in enumerate(_wrap(nd.get("label", ""), 8, max_lines=2)):
-            node_parts.append(
-                f'<text x="{x:.1f}" y="{cy - 2 + j * 19}" text-anchor="middle" '
-                f'font-size="14" font-weight="600" fill="#003070">{esc(ln)}</text>'
-            )
-    # v4.32：**连线先画、节点后画** —— 连线压在节点框后面，不盖住框与框内文字。
-    edge_parts: list[str] = []
+    # 第一遍：为每条边定标签层（相对 cy 的坐标，检测 bbox 相交）
+    rel_items: list[tuple[float, float, str, bool, int]] = []
+    placed_boxes: list[tuple[float, float, float, float]] = []
     for edge in edges:
         try:
             a, b = edge[0], edge[1]
             label = edge[2] if len(edge) > 2 else ""
         except Exception:
             continue
-        if a not in pos or b not in pos:
+        if a not in id2i or b not in id2i:
             continue
-        x1, x2 = pos[a], pos[b]
-        if x2 < x1:
-            x1, x2 = x2, x1
-        y1 = cy
-        mid = (x1 + x2) / 2
-        edge_parts.append(
-            f'<path d="M{x1 + 60:.1f} {y1} L{x2 - 60:.1f} {y1}" stroke="#1a4480" '
-            f'stroke-width="2" marker-end="url(#ldpArrow2)"/>'
-        )
+        ia, ib = sorted((id2i[a], id2i[b]))
+        x1 = pad + ia * span
+        x2 = pad + ib * span
+        long_edge = (ib - ia) > 1
+        track = 0
         if label:
-            for j, ln in enumerate(_wrap(label, 10, max_lines=1)):
+            mid = (x1 + x2) / 2.0
+            for t in range(8):
+                rel_y = -(67 + 22 * t) if long_edge else (-16 - 20 * t)
+                bb = text_bbox(label, mid, rel_y, label_fs, "middle")
+                if not any(boxes_overlap(bb, p, tol=2.0) for p in placed_boxes):
+                    placed_boxes.append(bb)
+                    track = t
+                    break
+            else:
+                track = 7
+        rel_items.append((x1, x2, label, long_edge, track))
+
+    # 依据最高层把节点行整体下移，保证最上方文字 bbox 仍在 viewBox 内
+    top_need = 0.0
+    for _x1, _x2, label, long_edge, track in rel_items:
+        if not label:
+            continue
+        rel_y = -(67 + 22 * track) if long_edge else (-16 - 20 * track)
+        top_need = max(top_need, -rel_y + 0.82 * label_fs + 10)
+    cy = max(96.0, top_need)
+    height = int(round(cy + 94))
+
+    out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "关系机制"))]
+    node_parts: list[str] = []
+    for i, nd in enumerate(nodes):
+        x = pad + i * span
+        w = 118
+        node_parts.append(
+            f'<rect x="{x - w / 2:.1f}" y="{cy - 26:.1f}" width="{w}" height="52" rx="10" '
+            f'fill="#eef4fb" stroke="#7f9dc4" stroke-width="1.5"/>'
+        )
+        for j, ln in enumerate(_wrap(nd.get("label", ""), 8, max_lines=2)):
+            node_parts.append(
+                f'<text x="{x:.1f}" y="{cy - 2 + j * 19:.1f}" text-anchor="middle" '
+                f'font-size="14" font-weight="600" fill="#003070">{esc(ln)}</text>'
+            )
+    # v4.32：**连线先画、节点后画** —— 连线压在节点框后面，不盖住框与框内文字。
+    edge_parts: list[str] = []
+    for x1, x2, label, long_edge, track in rel_items:
+        mid = (x1 + x2) / 2.0
+        if long_edge:
+            top = cy - 28
+            label_y = cy - (67 + 22 * track)
+            apex = label_y + 10  # 弧线顶点在标签下方
+            ctrl = 2 * apex - top
+            edge_parts.append(
+                f'<path d="M{x1:.1f} {top:.1f} Q{mid:.1f} {ctrl:.1f} {x2:.1f} {top:.1f}" '
+                f'stroke="#1a4480" stroke-width="2" fill="none" marker-end="url(#ldpArrow2)"/>'
+            )
+            if label:
                 edge_parts.append(
-                    f'<text x="{mid:.1f}" y="{y1 - 16 - j * 18}" text-anchor="middle" '
-                    f'font-size="12" fill="#5a6b7f">{esc(ln)}</text>'
+                    f'<text x="{mid:.1f}" y="{label_y:.1f}" text-anchor="middle" '
+                    f'font-size="{label_fs}" fill="#5a6b7f">{esc(label)}</text>'
+                )
+        else:
+            edge_parts.append(
+                f'<path d="M{x1 + 60:.1f} {cy:.1f} L{x2 - 60:.1f} {cy:.1f}" stroke="#1a4480" '
+                f'stroke-width="2" marker-end="url(#ldpArrow2)"/>'
+            )
+            if label:
+                ly = cy - 16 - 20 * track
+                edge_parts.append(
+                    f'<text x="{mid:.1f}" y="{ly:.1f}" text-anchor="middle" '
+                    f'font-size="{label_fs}" fill="#5a6b7f">{esc(label)}</text>'
                 )
     out.extend(edge_parts)
     out.extend(node_parts)
@@ -1666,6 +1768,29 @@ VARIANT_BUILDERS: dict[tuple[str, str], object] = {
 }
 
 
+_TIMELINE_SENTENCEISH_RE = re.compile(
+    r"[。？！?!；;，,]|(?:了|吗|呢|吧|啊|我们|你们|他们|这个|那个|因为|所以|可以|应该|如何|怎么|什么)"
+)
+
+
+def _timeline_time_problem(t: str) -> str:
+    """时间线节点的 time 必须是短的时间点/阶段名（v5.7），不得是整句或口语残句。"""
+    raw = str(t or "").strip()
+    plain = re.sub(r"\s+", "", raw)
+    if not plain:
+        return "time 为空"
+    if re.search(r"[。？！?!；;]", raw):
+        return f"time 不得是整句（含句末标点）：{raw[:20]}"
+    has_digit = bool(re.search(r"\d", plain))
+    if len(plain) > 12 or (len(plain) > 8 and not has_digit):
+        return f"time 过长（{len(plain)} 字符，应 ≤8 汉字或 ≤12 含数字）：{raw[:20]}"
+    if re.search(r"[，,、]", raw) and not has_digit:
+        return f"time 不得是整句：{raw[:20]}"
+    if _TIMELINE_SENTENCEISH_RE.search(raw):
+        return f"time 疑似口语残句：{raw[:20]}"
+    return ""
+
+
 def validate_spec(spec: dict) -> str:
     """返回空串表示合法，否则返回错误原因。"""
     for attr in DATA_ATTRS:
@@ -1779,6 +1904,28 @@ def validate_spec(spec: dict) -> str:
                 return "ctxblock kind must be repeat/new"
     if ftype == "路径链" and len(data["path"]) < 3:
         return "path needs >= 3 nodes"
+    # ---- v5.7：图注 / 结论段去过程化（与 V19 同源策略）----
+    if spec.get("caption") is not None:
+        probs = note_problems(str(spec.get("caption") or ""))
+        if probs:
+            return "caption 含笔记处理过程话术（" + "/".join(probs[:4]) + "）"
+    if spec.get("insight") is not None and str(spec.get("insight") or "").strip():
+        probs = note_problems(str(spec.get("insight") or ""))
+        if probs:
+            return "insight 含笔记处理过程话术（" + "/".join(probs[:4]) + "）"
+    # ---- v5.7：时间线数据契约（短标签 + 不得整句）----
+    if ftype == "时间线":
+        nodes = data.get("nodes") or []
+        if len(nodes) > 6:
+            return "timeline supports 3–6 nodes（超过 6 个节点请拆图或改用流程族）"
+        for i, nd in enumerate(nodes, 1):
+            time_raw = str((nd or {}).get("time") or "").strip()
+            err = _timeline_time_problem(time_raw)
+            if err:
+                return f"timeline node#{i} {err}"
+            lab = str((nd or {}).get("label") or "").strip()
+            if len(re.sub(r"\s+", "", lab)) > 18:
+                return f"timeline node#{i} label 过长（应 ≤18 汉字）"
     return ""
 
 
@@ -1825,19 +1972,27 @@ def render_figure(spec: dict) -> str:
     if design:
         attrs += f' data-visual-variant="{esc(variant)}"'
     # 图注回落链：caption → note → relation → title（caption 是可选新字段，向后兼容）
-    note = (
-        spec.get("caption")
-        or spec.get("note")
-        or spec.get("data-visual-relation")
-        or spec.get("data-visual-title")
-    )
+    # 显式 caption="" ⇒ 作者主动不要图注：输出空 figcaption[hidden]（V3 仍见 <figcaption> 标签）
+    if "caption" in spec:
+        note = str(spec.get("caption") or "").strip()
+    else:
+        note = (
+            spec.get("note")
+            or spec.get("data-visual-relation")
+            or spec.get("data-visual-title")
+        )
     insight = str(spec.get("insight") or "").strip()
     insight_html = f'<div class="fig-insight">{esc(insight)}</div>' if insight else ""
+    note_html = (
+        f'<figcaption class="fig-note">{esc(note)}</figcaption>'
+        if note
+        else '<figcaption class="fig-note" hidden></figcaption>'
+    )
     return (
         f'<figure class="figbox{theme_cls}"{num_attrs} {attrs}>'
         f"{inner}"
         f"{insight_html}"
-        f'<figcaption class="fig-note">{esc(note)}</figcaption>'
+        f"{note_html}"
         f"</figure>"
     )
 
@@ -2880,8 +3035,9 @@ def _build_specs(items: list, md: str) -> list[dict]:
             spec["_sources"] = segments
         anchor = item.get("anchor")
         if anchor:
+            target = str(anchor).strip().lstrip("#").strip()
             for i, line in enumerate(md_lines):
-                if line.strip().lstrip("#").strip() == str(anchor).strip():
+                if line.strip().lstrip("#").strip() == target:
                     spec["_anchor"] = i
                     break
         if "_anchor" not in spec:
@@ -3064,7 +3220,8 @@ def main(argv: list[str]) -> int:
             accepted_raw.extend(extra)
 
     # 上限：未显式指定 --max-figures ⇒ 自动放宽为 max(12, 密度下限)
-    if args.max_figures is None:
+    cap_explicit = args.max_figures is not None
+    if not cap_explicit:
         cap = max(DEFAULT_MAX_FIGURES, density["required"] if density["enabled"] else 0)
         cap_note = f"自动 max({DEFAULT_MAX_FIGURES}, 密度下限)"
     else:
@@ -3089,7 +3246,8 @@ def main(argv: list[str]) -> int:
     out_figs = _count_figures(out_md)
     skipped = [item for item in placed if item.get("status") != "OK"]
     ok_count = len(placed) - len(skipped)
-    gap = max(0, density["required"] - out_figs)
+    verdict = density_verdict(density, out_figs, cap, cap_explicit)
+    gap = verdict["gap"]
 
     if args.report:
         rep = ["# render_figures 报告", "", f"- 输入：`{src}`", f"- 输出：`{dst}`", ""]
@@ -3122,18 +3280,77 @@ def main(argv: list[str]) -> int:
         rep.append(f"- 输出图元合计：{out_figs}")
         rep.append(f"- 上限：{cap}（{cap_note}）")
         rep.append(f"- 缺口：{gap}" + ("（未达下限）" if gap else "（已达标）"))
+        rep.append("- 口径：report-only（不进入门禁判定、不改变退出码；密度缺口只报告）")
+        if verdict["cap_conflict"]:
+            rep.append(
+                f"- 上限冲突：显式上限 {cap} < 密度下限 {verdict['required']}"
+                " ⇒ 以上限为准（report-only，不判红）"
+            )
+        elif gap:
+            rep.append(f"- 判定：{verdict['status']}（补齐档已启用，缺口仅报告）")
+        else:
+            rep.append(f"- 判定：{verdict['status']}")
         Path(args.report).write_text("\n".join(rep) + "\n", encoding="utf-8", newline="\n")
 
     print(f"[OK] figures={ok_count} rejected={len(rejected)} -> {dst}")
     if density["enabled"]:
+        tail = " report-only"
+        if verdict["cap_conflict"]:
+            tail += (
+                f" cap_conflict(explicit cap {cap} < required {verdict['required']})"
+            )
         print(
             f"[INFO] density: chars={density['chars']} per={density['per_chars']} "
             f"required={density['required']} existing={existing} "
-            f"generated={ok_count} total={out_figs} gap={gap} cap={cap} ({cap_note})"
+            f"generated={ok_count} total={out_figs} gap={gap} cap={cap} ({cap_note}){tail}"
         )
     else:
         print("[INFO] density: disabled (--min-figures-per-800-chars <= 0)")
     return 0
+
+
+def density_verdict(
+    density: dict, out_figs: int, cap: int, cap_explicit: bool
+) -> dict:
+    """P1-3（v5.4）：密度下限是 report-only 指标，不是门禁判据。
+
+    - 关闭（density["enabled"] 为假）⇒ status="disabled"、gap=0；
+    - 达标（out_figs >= required）⇒ status="met"；
+    - 显式 --max-figures 小于密度下限 ⇒ 上限是硬约束、以它为准，
+      status="cap_conflict_report_only" 且 cap_conflict=True；
+    - 其余缺口 ⇒ status="gap_report_only"。
+    恒带 report_only=True —— 不进入门禁判定、不改变退出码。
+    """
+    cap = int(cap)
+    cap_explicit = bool(cap_explicit)
+    if not density.get("enabled"):
+        return {
+            "status": "disabled",
+            "gap": 0,
+            "required": 0,
+            "cap": cap,
+            "cap_explicit": cap_explicit,
+            "cap_conflict": False,
+            "report_only": True,
+        }
+    required = int(density.get("required", 0) or 0)
+    gap = max(0, required - int(out_figs))
+    cap_conflict = bool(cap_explicit and required > cap)
+    if gap == 0:
+        status = "met"
+    elif cap_conflict:
+        status = "cap_conflict_report_only"
+    else:
+        status = "gap_report_only"
+    return {
+        "status": status,
+        "gap": gap,
+        "required": required,
+        "cap": cap,
+        "cap_explicit": cap_explicit,
+        "cap_conflict": cap_conflict,
+        "report_only": True,
+    }
 
 
 if __name__ == "__main__":

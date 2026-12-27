@@ -239,6 +239,53 @@ class TestP2Density(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("figures=3", r.stdout)
 
+    def test_density_gap_report_only_and_explicit_cap_conflict(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            md = tmp / "long.md"
+            body = "这是一段没有任何结构的长文。" * 100
+            md.write_text(body, encoding="utf-8")
+            required = math.ceil(rf.count_body_chars(body) / 800)
+            self.assertGreaterEqual(required, 2)
+            out = tmp / "out.md"
+            rep = tmp / "rep.md"
+            r = run_cli(
+                str(md), str(out), "--report", str(rep), "--max-figures", "1"
+            )
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("report-only", r.stdout)
+            self.assertIn(
+                f"cap_conflict(explicit cap 1 < required {required})", r.stdout
+            )
+            report = rep.read_text(encoding="utf-8")
+            self.assertIn("report-only", report)
+            self.assertIn("上限冲突", report)
+            self.assertIn(f"显式上限 1 < 密度下限 {required}", report)
+
+            # 纯函数口径：显式上限冲突 / 普通缺口 / 达标 / 关闭
+            v = rf.density_verdict(
+                {"enabled": True, "required": 5}, out_figs=2, cap=2, cap_explicit=True
+            )
+            self.assertEqual(v["status"], "cap_conflict_report_only")
+            self.assertTrue(v["report_only"])
+            self.assertTrue(v["cap_conflict"])
+            self.assertEqual(v["gap"], 3)
+            v2 = rf.density_verdict(
+                {"enabled": True, "required": 5}, out_figs=2, cap=12, cap_explicit=False
+            )
+            self.assertEqual(v2["status"], "gap_report_only")
+            self.assertFalse(v2["cap_conflict"])
+            self.assertEqual(
+                rf.density_verdict({"enabled": False, "required": 0}, 0, 12, False)["status"],
+                "disabled",
+            )
+            self.assertEqual(
+                rf.density_verdict({"enabled": True, "required": 3}, 3, 12, False)["status"],
+                "met",
+            )
+
 
 class TestCaptionContract(unittest.TestCase):
     def test_caption_fallback_chain(self):
