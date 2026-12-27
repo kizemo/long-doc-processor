@@ -1,19 +1,27 @@
 ---
 name: long-doc-processor
-description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
+description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验), 语境级 ASR 误听审查(asr_context_audit), 长正文分组小标题(group_headings), G20/G21/G22 质量门禁(check_quality_gates). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
-  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态
-  version: 5.2.0
+  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates)
+  version: 5.6.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v5.2
+# long-doc-processor v5.8
+
+> **v5.6 重大变更**（2026-12-27「全文版质量优化：去口语化 / 语境级 ASR 误听纠正 / 长正文分组小标题」沉淀）：
+>
+> 1. **新增 S1 `scripts/asr_context_audit.py`**（语境级 ASR 误听审查）：候选挖掘（已知错词表 / 术语近邻编距 1 / 低频数字共现 / 术语共现异常）→ LLM 逐候选语境判定（`from/to/confidence/evidence/reason`）→ 双证据门槛（`confidence=high` + 硬证据 + 数值 token 守恒 + 跳过标题与代码块）才自动改，其余进 `tmp/asr_todo_listen.md`「待回听」；已改词条回写项目级 `asr_corrections.yaml`。
+> 2. **新增 S2 `scripts/group_headings.py`**（长正文分组小标题）：叶子节连续散文段 > 6 段或正文 > 900 字 ⇒ LLM 切 2–4 组、生成 8–18 字观点型标题、补 1–2 句 intro、同层级拆分 + 重编号（H4 叶拆 H4 兄弟 / H3 叶拆 H4 / H2 叶拆 H3，不新增 H5）；正文逐字守恒。**必须在 `refine_stage --mode chunk` 之前执行**。
+> 3. **新增 S4 门禁 G20–G22**（`scripts/check_quality_gates.py`，挂入 `verify_all.py`）：`G20_ASR_SUSPECT`（疑似误听词零命中，内置 + 项目错词表带 `context` ±50 窗口，todo「必须修」零命中）/ `G21_SECTION_PARAGRAPHS`（叶子节散文段 ≤ 8 且正文 ≤ 1,200 字）/ `G22_ORAL_RESIDUE`（`ORAL` + 扩展口语词零命中、行首时间戳零命中）；代码围栏豁免。
+> 4. **流程顺序**：S1 → S2 → `refine_stage --mode chunk`（全量，不可跳过）→ `--mode long` → 既有收尾 → G20–G22 → 人工通读。
+> 5. **测试**：`tests/test_asr_context_audit.py` / `tests/test_group_headings.py` / `tests/test_quality_gates_g20_g22.py`。
 
 > **v5.1 / v5.2 重大变更**（2026-12-25「P9 图示表达力 v5.1 + 逐图定制 v5.2」沉淀）：
 > v4.33 把图族从 8 族扩到 16 族；v5.1 P9 再把**深提炼 + 逐图定制**做到契约层，v5.2 K/L 补齐
-> **逐图主题、图号交叉引用、交互族形态**。门禁现状：`check_visual_diversity.py` **V1–V18**、
-> `check_recap.py` **R1–R12**。
+> **逐图主题、图号交叉引用、交互族形态、图注去过程化、版式防重叠**。门禁现状：`check_visual_diversity.py` **V1–V20**、
+> `check_recap.py` **R1–R13**。
 >
 > 1. **新增 `references/figure-contract.md`**（契约 v2）：`data-visual-type` 承载「族名｜形态说明」（全角竖线），
 >    另出 `data-visual-design`（形态说明尾串）；`sources` 多段引述用 `" / "` 连接；`insight` 结论段。
@@ -22,11 +30,11 @@ metadata:
 >    （`default` / `industrial` / `aviation` / `warm`）落生成侧。
 > 3. **门禁扩面**：`check_visual_diversity.py` 新增 **V13–V17**（v5.1 P9；V13–V16 只对
 >    `data-visual-design` 非空的新契约图元生效，V17 溯源逐段对所有图元生效且只放宽不收紧）；
->    v5.2 K 新增 **V18 图号交叉引用**（仅当文档存在编号图元）；V4 类型多样性**改按族名统计**
+>    v5.2 K 新增 **V18 图号交叉引用**（仅当文档存在编号图元）；v5.5 新增 **V19 备注去过程化**（图注/结论段不得写处理过程话术）；V4 类型多样性**改按族名统计**
 >    （`data-visual-type` 拆「｜」取族名前缀）。
 > 4. **v5.2 K/L 逐图定制**：逐图 `theme` → `figure` 加 `ldp-theme-<名>` 类；图号 `fig-N` +
 >    `a.fig-ref` 交叉引用；交互族按 shape 驱动**标签页 / 翻面 / 清单**三种纯 CSS 形态（零脚本不变）。
-> 5. **recap 门禁补齐**：`check_recap.py` **R1–R12**（R3 与 V2/V17 同口径：整串优先、否则按 `" / "` 拆段逐字）。
+> 5. **recap 门禁补齐**：`check_recap.py` **R1–R13**（R3 与 V2/V17 同口径：整串优先、否则按 `" / "` 拆段逐字；v5.4 补 R13 引文质量）。
 > 6. **回归测试**：`tests/test_figure_depth_gates.py` / `test_figure_depth_theme.py` /
 >    `test_figure_interactive_variants.py` / `test_figure_ref_theme.py`。
 
@@ -434,7 +442,7 @@ metadata:
 > **v4.13 重大变更**（2026-08-03 鬼脚七 D0 段级净化复盘沉淀）：
 > 1. **D0 段级语义净化必跑**（B1 之后切块之前）：阻断 LLM 净化放大 ASR 同音错词
 > 2. **21 条同音错词硬约束**：皮气护理→皮质护理 / 牛仔库→牛仔裤 / 心中式→新中式 / 带梦图→带门图 等
-> 3. **asr_faster_whisper.py 支持 initial_prompt 术语注入**（crv-audio 不支持时降级路径）
+> 3. **asr_faster_whisper.py 支持 initial_prompt / hotwords 术语注入**（v5.4 实装：`--initial-prompt[-file]` / `--hotwords[-file]`；crv-audio 不支持时降级路径）
 
 > **v4.12 重大变更**（2026-08-11 鬼脚七线下课 `|` → "医疗器械标签" 表格污染复盘沉淀）：
 > 1. **表格分隔符 `|` 误入 ASR 字典的缺陷全线修复**（3 道防线）：
@@ -622,6 +630,11 @@ python scripts/regression_test.py            # 历史案例回归
 | `scripts/extract_skeleton.py` | （v4.4 新增；hierarchical pipeline） | raw.md → 全文骨架 md（注入 chunk prompt） |
 | `scripts/last_section_reprocess.py` | LAST-SECTION-COMPLETE / H3-NAMING-CONSISTENT / LOGIC-CHAIN | cleaned.md → cleaned.md（末段独立 LLM 修复） |
 | `scripts/per_section_stats.py` | （诊断工具） | cleaned.md → 章节保留率 + 5 类资产报告 |
+| `scripts/asr_context_audit.py` | ASR-SUSPECT-TERM / G20（v5.6 新增，v5.8 证据分级+标题替换；S1 最上游） | md → md（候选挖掘 + LLM 语境判定 + 双证据门槛 ≥2 源自动替换 / 1 源→待确认或必须修 / keep 豁免；已改词条回写项目级 asr_corrections.yaml） |
+| `scripts/lexicon_lock.py` | 词法冻结（v5.8 新增；层 1） | raw + AI 笔记 + 术语表 + 内置词表 → `tmp/lexicon_lock.json`（protected_terms / wrong_terms / paraphrase_ok） |
+| `scripts/lexical_fidelity_audit.py` | LEXICAL-FIDELITY / G20b / G23（v5.8 新增；交付前必跑） | cleaned.md → `tmp/lexical_report.md` + `tmp/lexical_candidates.json`（novel_lowfreq / not_in_source / pinyin_near_source / llm_introduced；≥2 源自动改，high 未处置必红） |
+| `scripts/group_headings.py` | SECTION-PARAGRAPH-LIMIT / G21（v5.6 新增；S2 在 chunk 之前） | md → md（长正文分组小标题 + intro + 重编号 + 逐字守恒） |
+| `scripts/check_quality_gates.py` | G20a / G20b / G21 / G22 / G23（v5.6 新增，v5.8 扩展词法保真；S4 门禁） | md → 门禁结果 + 报告（已并入 verify_all.py 的 RULES） |
 
 ## 三段式总流程
 
@@ -636,9 +649,12 @@ Phase 0 输入准备（按后缀分桶）
 Phase 1 单文档净化（hierarchical pipeline；v4.4 新增 Step 1.5 骨架 + 2.5 per-section + 2.6 末段）
                                    → Step 1.99 L3 post-pass（v4.7 必跑：post_pass_terms.py，cleaned.md + final.html 都跑）
                 ↓
-Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ Phase 3 渲染 HTML
+Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ [v5.6 S2] group_headings.py 分组小标题
+                 → Phase 2.7 LLM 精炼（v5.6 顺序硬约束：先 S1 asr_context_audit → S2 group_headings → refine_stage --mode chunk 全量 → --mode long）
+                 → [v5.8 词法保真] lexicon_lock.py 生成词元台账 → lexical_fidelity_audit.py 出 lexical_report.md（后段新增词必须可解释）
+                 → Phase 3 渲染 HTML
                                                     ↓
-                                         scripts/verify_all.py（强制 27 条规约）
+                                         scripts/verify_all.py（全量 RULES，含 G20a/G20b/G21/G22/G23 质量门禁）
                                                     ↓
                                          scripts/regression_test.py（强制）
                                                     ↓ 全部通过
@@ -662,6 +678,10 @@ Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ Phase 3 渲染 
 - **长段落统计必须三分口径（v4.27 新增）**：散文段 / 列表项 / 表格行**分别**计数，报告把三个数字分开列。混算会把一个 6 条的列表组当成 400 字的「长段落」，产出假阳性清单。用 `scripts/check_long_paragraphs.py`。
 - **目录锚点静态检查 ≠ 交互验收（v4.27 新增）**：静态断链只证明「id 存在」，证明不了「点得动、跳得准」。交付带目录的 HTML 时必须跑 `scripts/edge_interactive_check.mjs`（Edge + CDP 真实点击）。
 - **长文体例 = 零课堂框架词（v4.25 新增）**：成品不得出现 `课程 / 讲师 / 讲课 / 课堂 / 授课 / 同学们 / 学员 / 分享者` 等课堂框架词，**标题同样适用**（`课程缘起` / `数据监控答疑` 一律改陈述式短语）；改写只动表述层，数值 / 术语 / 案例 100% 守恒（verify 强制 `NO-COURSE-LEXICON`）。
+- **ASR 误听 = 语境级纠正，不臆造（v5.6 新增，v5.8 证据分级）**：候选挖掘 + LLM 语境判定 + 证据门槛（`confidence=high` 且 ≥2 源硬证据 + 数值 token 守恒）才自动替换（**正文+标题行**，代码块除外）；high 仅 1 源 → 「待确认」、0 源 → 「待确认」、被数值守恒/词边界/代码块拦下 → 「必须修」；低/中置信 → 「待回听」；均可写进 `tmp/asr_todo_listen.md` 并全部进 G20b。项目确认保留写 `keep: true` + `reason` 豁免。工具 `scripts/asr_context_audit.py`（S1，最上游）。
+- **长正文必须分组小标题（v5.6 新增）**：叶子节连续散文段 > 6 段或正文 > 900 字 ⇒ `scripts/group_headings.py` 拆 2–4 组、8–18 字观点型标题、补 intro、重编号；必须在 `refine_stage --mode chunk` 之前做（chunk 保护 H4 且禁止新增标题）。
+- **质量门禁 G20a/G20b/G21/G22/G23（v5.6 新增，v5.8 词法保真扩展）**：`scripts/check_quality_gates.py` + `verify_all.py`（`G20_ASR_SUSPECT` 疑似误听零命中 / `G20B_PENDING_TERMS` 未裁决词零命中 / `G21_SECTION_PARAGRAPHS` 叶子节散文段 ≤ 8 且 ≤ 1,200 字 / `G22_ORAL_RESIDUE` 口语残留与行首时间戳零命中 / `G23_LEXICAL_HIGH_CONF` lexical_report 高置信未处置候选 = 0）。
+- **词法冻结 + 自造词审计（v5.8 新增）**：净化/重组/改写阶段不得引入原文未出现的品类、品牌、名词，只用原文词 / `lexicon_lock.json` 锁表词 / 通用词；交付前必跑 `scripts/lexicon_lock.py` + `scripts/lexical_fidelity_audit.py`，`tmp/lexical_report.md` 中「必须修 / 待确认」词进 G20b、high 未处置进 G23；确认修正回流 `references/asr_corrections.yaml` 与项目 `tmp/asr_corrections.yaml`；`recap_quote_guard.py` 额外吃 `lexicon_lock.json` 的 `wrong_terms`。
 
 ## 必做清单（v4.9.1 合并后强制 4 步）
 
@@ -673,6 +693,7 @@ Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ Phase 3 渲染 
    - **N.1 全文要点回顾**：用 bullet list 总结前 N-1 个 H2 章节的核心要点（每章 1 个 bullet）
    - **N.2 可执行行动清单**：表格形式（`阶段 / 关键动作 / 量化指标` 3 列），按时间顺序拆解
    - **N.3 决策流程图**：用 `因为 ... 所以 ...` 逻辑链列出决策要素，含 `1./2./3.` 编号
+   - **合成必须走护栏**（v5.3）：用 `python scripts/summary_guard.py --compose <base.md> <chapter.md> <out.md>` 合并（仅当总结章是文末最后一个 H2 才替换旧章 + 替换后字数守恒，拒绝无条件 `re.sub` 截断）
 4. **培训广告章节删除（v4.9.1 新增）**：检查 H2 标题/正文是否含培训广告类关键词（陪跑 / 服务体系 / 年费 / 高客单服务 / 1v1 辅导课程 / 一对一辅导课程 / 线下诊断服务 / 工程师协助搭建 / 课程原价 / 扫码加入 等），命中则**整章删除**（对应 `TRAINING-AD-CHAPTER` 规约自动检测，详见 `references/规约清单.md`）
 5. **verify 全套校验**：跑 `python scripts/verify_all.py <cleaned.md> --raw-md <transcript.md> --html <final.html>` 确认所有规约（含 v4.9 `H3-LECTURER-BIO` + `NO-SINGLE-SUBHEADING` + v4.9.1 `TRAINING-AD-CHAPTER` 等 30 条）PASS
 
@@ -807,7 +828,7 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/verify_docx.py` | v3.8 字节级继承 | 自跑 |
 | `scripts/verify_html.py` | v3.8 字节级继承 | 自跑 |
 | `scripts/xmind_to_md.py` | v3.8 字节级继承 | 单元测试 |
-| `scripts/asr_faster_whisper.py` | v4.x 增量(2026-09-28) | 单元测试 |
+| `scripts/asr_faster_whisper.py` | v5.4 增量(2026-12-27,**热词/初始提示词注入** `--hotwords[-file]` / `--initial-prompt[-file]`；懒加载 faster_whisper) | `tests/test_asr_hotwords.py` |
 | `scripts/extract_terms.py` | v4.x 增量(2026-09-28) | 单元测试 |
 | `scripts/fix_bad_extract_terms.py` | v4.x 增量(2026-09-28) | 单元测试 |
 | `scripts/post_pass_terms.py` | v4.x 增量(2026-09-28,**简化版**) | 自跑 |
@@ -824,8 +845,9 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/check_html_anchors.py` | v4.27 新增(2026-12-09,HTML 锚点静态检查) | 自跑 + 项目实测 + 坏样本判红 |
 | `scripts/edge_interactive_check.mjs` | v4.27 新增(2026-12-09,Edge CDP 真实点击验收) | 自跑 + 项目实测(9/9 通过) |
 | `scripts/render_figures.py` | v4.29 新增(2026-12-15,图元生成：表格/列表/年份段落 → 8 族图元, source 逐字匹配不上就不出图) | 自跑 + 样例实测(5/5 图元) |
-| `scripts/check_visual_diversity.py` | v5.2 增量(2026-12-25,图元质量门禁 **V1–V18**：V4 类型多样性**按族名统计**（拆「｜」取前缀）；v5.1 补 V13–V17；v5.2 补 V18 图号交叉引用) | `tests/test_figure_depth_gates.py` / `test_figure_ref_theme.py` 等 |
-| `scripts/check_recap.py` | v5.2 增量(2026-12-25,recap 独立门禁 **R1–R12**：零位图/多样性/溯源(R3 整串优先、否则逐段)/锚点/自包含/骨架/密度/R8 零脚本/R9 图元密度/R10 图元保真/R11 溯源边界/R12 流水线可复现) | `tests/test_recap_pipeline.py` / `test_recap_fidelity_gates.py` |
+| `scripts/check_visual_diversity.py` | v5.7 增量(2026-12-27,图元质量门禁 **V1–V20**：V4 类型多样性**按族名统计**（拆「｜」取前缀）；v5.1 补 V13–V17；v5.2 补 V18 图号交叉引用；v5.5 补 V19 备注去过程化；v5.7 V19 策略升级 + V20 版式防重叠) | `tests/test_figure_depth_gates.py` / `test_figure_ref_theme.py` / `tests/test_timeline_layout.py` 等 |
+| `scripts/check_recap.py` | v5.4 增量(2026-12-27,recap 独立门禁 **R1–R13**：零位图/多样性/溯源(R3 整串优先、否则逐段)/锚点/自包含/骨架/密度/R8 零脚本/R9 图元密度/R10 图元保真/R11 溯源边界/R12 流水线可复现/R13 引文质量) | `tests/test_recap_pipeline.py` / `test_recap_fidelity_gates.py` / `test_recap_quote_guard.py` |
+| `scripts/recap_quote_guard.py` | v5.4 新增(2026-12-27,P1-4 引文质量守卫：错词库+破碎句+口癖+长度+引号括号；`--pick-from` 选句 / `--recap` 校验；兼作 check_recap R13) | `tests/test_recap_quote_guard.py` |
 | `scripts/heading_numbering.py` | v4.32 新增(2026-12-18,标题编号公共工具：R1/R2 互斥剥离 + 形态校验) | `tests/test_heading_numbering.py`(21 例通过) |
 
 ### ⚠️ SKILL 描述但**未实现**的脚本(18 个,LLM 兜底)
@@ -974,7 +996,7 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 ## v4.30 新增 Gotchas（8 条）
 
 - **recap 不是长文的缩写版**（v4.30 新增）：recap 是**重排 + 图元化 + 语义化**后的独立产物，骨架固定为 kicker → hero H1 → lede → chips → PART → module（`references/recap-spec.md` §2）。把长文删几段当 recap ⇒ 读者仍要逐段扫，recap 失去意义。
-- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R12），与长文门禁互不干涉。
+- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R13），与长文门禁互不干涉。
 - **别改长文的默认渲染行为去适配 recap**（v4.30 新增）：`markdown_to_html.py` 的 `--recap` 是**可选开关**，默认关闭；v4.30 已回归验证「不带 `--recap` 时输出逐字节不变」。改默认路径会污染 `_final.html`。
 - **recap 的图只能画「原话」**（v4.30 新增）：`data-visual-source` 必须是**原始长文**的逐字子串（`check_recap.py` R3）。LLM 重排时顺手「润色」句子 ⇒ 溯源失效，recap 变成二次创作。
 - **recap 必须单文件自包含 + 零位图**（v4.30 新增）：零 `<img>`、零 `<script>`、零外链资源（R1 / R5）。「图文并茂」靠矢量 / HTML 组件，不靠位图；插一张外链配图会让分享立刻挂图。
@@ -1000,6 +1022,9 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **`data-visual-type` 新契约是「族名｜形态说明」，分族统计必须先拆全角「｜」**（v5.2 新增）：形态变体不另立族；`check_visual_diversity.py` V4 已改为按族名前缀统计，文档/脚本里凡按 `data-visual-type` 分组的地方一律同口径（`split_shape()`）。
 - **V13–V16 只对新契约图元生效、V17 只放宽不收紧**（v5.1 新增）：V13–V16 只在 `data-visual-design` 非空时判定；V17（溯源逐段）对所有图元生效，但「整串命中即通过，整串不中才按 `" / "` 拆段逐段逐字」⇒ 老产物不炸红。别把「放宽」误读成「可以分段编造」——每段仍须是原文逐字子串。
 - **V18 只在存在编号图元时生效**（v5.2 新增）：文档没有 `data-figure-number` ⇒ `V18 figure refs: SKIPPED (no numbered figures)`；正文「图N」只链接已存在的号，不编造引用。
+- **V19 备注去过程化**（v5.5 新增，v5.7 策略升级）：图注 / 结论段不得写「口径：…」「本图无数值换算」「文字均取自原文」「正文披露的约数或确切值」「把原文原句拆成可视化结构」等处理过程话术（单一来源 `scripts/fig_note_policy.py`）；没有可写的就留空（`"caption": ""` ⇒ 隐藏图注）。
+- **V20 图元版式防重叠**（v5.7 新增）：SVG 内 `<text>` 文本 bbox 不得越出 viewBox、同图文本两两不得重叠；时间线文字不得含整句标点；`svg_timeline` 按文本宽度自适应画布 + 折行；`validate_spec` 对时间线限 3–6 节点、`time` ≤8 汉字（含数字 ≤12）、禁口语残句、`label` ≤18 汉字（几何估算 `scripts/fig_layout_geom.py`）。
+- **正文成句与通顺**（v5.7 新增）：语义阶段（phase-1.7）规约 9 FLUENCY-SUBJECT-INTACT——不得删主语、不得名词化残句、逐段自检；S3 `refine_stage.py` 对疑似残句回填提示重试（`residual_fluency_flags`，最多 3 次，软反馈不判 fallback）。
 - **R3 与 V2/V17 同口径**（v5.1 新增）：`check_recap.py` R3 不再是「整串必须逐字」，而是整串优先、否则按 `" / "` 拆段逐段逐字；与图元门禁共用同一判定实现，避免两套口径漂移。
 - **交互族逐图定制形态由 shape 驱动且仍零脚本**（v5.2 新增）：`交互` 族的 `data-visual-design` 命中关键词 ⇒ 标签页 / 翻面 / 清单三种纯 CSS 形态；不得为此引入 `<script>` 或内联事件（R5 + R8）。
 
@@ -1010,3 +1035,35 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **`html.escape` 不转义换行**（v4.32 新增）：`esc()` 只做 `html.escape` ⇒ 溯源句里的 `\n` 原样进 HTML ⇒ `<figure>` 标签断行 ⇒ `markdown_to_html.collect_raw_block()` 遇标签内空行**放弃透传** ⇒ 整块图元被当普通文本 HTML 转义（`<svg>` 变成可见字符）。修法：转义**之后**再把 `\r\n|\r|\n` 换成 `&#10;`（顺序反了会被二次转义成 `&amp;#10;`）。同类坑：`render_figures` 的任何属性值都必须保证**单行**。
 - **SVG 的 z-order 靠"绘制顺序"，不靠 CSS**（v4.32 新增）：流程图的箭头线压住框，是因为 `<rect>` 与 `<path>` 在**同一个循环里**先后绘制 —— 后画的永远在上面。要让线在框**后面**，必须**分两趟**：先画全部连线，再画全部框/节点。`svg_flow()` / `svg_mechanism()` 已改；新增图族时**照抄这个结构**，别把 rect 和 path 混在一个循环里。
 - **多级编号的"序号语义"要按文档章序，别按局部编号**（v4.32 新增 · 实战教训）：总结章的"全文要点回顾"列表若直接沿用各场讲座的局部编号（1/3/4/5…），读者看到的是**乱序**。正确口径：**序号 = 该条目对应章节在全文 H2 序里的编号**，标题与对应 H2 **逐字一致**；表格首列同步。凡是"回顾/清单"类聚合结构，序号一律回指章节号，不要新造。
+
+## v5.3 新增（2026-12-26 三胖_全店布局端到端复盘沉淀）
+
+- **术语防线防误替换（P0-1）**：`scripts/post_pass_terms.py` 默认库跳过「≤2 字且无 context」的危险短词规则（`心里→新客`/`心客→新客` 已移出默认库）；新增 `--terms <项目词表.json>`（可重复，显式提供视为人工确认）与 `--no-default-rules`。
+- **ASR 模式净化（P0-2）**：raw 转录 `## [HH:MM:SS.cc] 句子` 分段标题（≥80% H2 为时间戳）不再当章节骨架 ⇒ `scripts/purify_v4_4_hierarchical.py` 自动进入 ASR 模式：去掉 `## ` 标记、按字符均分 chunk、LLM 为每块生成 8–18 字实质标题，并用 `is_valid_generated_title` 校验（禁时间戳/口语碎片/疑问句/课堂框架词）。
+- **semantic 不自造总结章 + summary 护栏（P0-3）**：`references/phase-1.7-semantic-pass.md` 新增规约 8 · NO-NEW-H2；summary 阶段必须用 `scripts/summary_guard.py --compose`（仅当总结章是文末最后一个 H2 才替换 + 替换后字数守恒 ≥80%，旧章占全文 ≥50% 判红）。不再用无条件 `re.sub` 截断总结章。
+- **单条目章自动放行（P1-1）**：`scripts/restructure_outline.py` 的 `validate_plan` 对「只有 1 个条目的章」自动允许单条成组（无需 `--allow-single`）；多条目章拆单条组仍拒绝。
+- **V18 图号引用闭环（P1-2）**：`scripts/add_fig_index.py <in_md> <out_md> [--spec spec.json]` 在文末追加 `## N. 图表索引`（`- 图N　标题`），幂等；`render_figures.py --number-figures` 后跑它，再渲染 HTML 即过 `check_visual_diversity.py` V18。
+
+## v5.4 新增（v5.3 遗留三项收口：P1-3 / P1-4 / P2）
+
+- **图元密度下限定稿为 report-only（P1-3）**：`scripts/render_figures.py` 新增 `density_verdict(density, out_figs, cap, cap_explicit)`
+  （`status` = `disabled` / `met` / `gap_report_only` / `cap_conflict_report_only`，恒带 `report_only=True`）；报告「## 密度下限」段与
+  stdout 的 `[INFO] density:` 行写明 report-only 口径；显式 `--max-figures N < 密度下限` 时**以上限为准**并写「上限冲突」。
+  密度缺口不进入门禁判定、不改变退出码（`check_visual_diversity.py` V7 是数值一致，与密度无关 —— `references/figure-grammar.md` §15.3 已更正）。
+- **recap 引文质量守卫 + R13（P1-4）**：新增 `scripts/recap_quote_guard.py`（错词库 `references/asr_corrections.yaml` +
+  `scripts/safe_replacements_2.json`；长度 8–90 字；悬空标点/连接词结尾的破碎句；口癖碎片；引号括号配对；`--terms` 追加项目词表；
+  `--pick-from` 生成侧选句、`--recap` 校验侧单检）；`scripts/check_recap.py` 新增 **R13**（与 R12 同开关 `--input-md`，未传 ⇒ SKIPPED；
+  `--quote-terms` 追加词表）。规约已写入 `references/recap-spec.md` §3/§4/§5/§8 与 `references/qa-gates.md`。
+- **ASR 热词 / 初始提示词注入（P2）**：`scripts/asr_faster_whisper.py` 新增 `--hotwords` / `--hotwords-file`（逗号/顿号/分号/换行/竖线分隔，
+  `#` 注释，去重保序，拼接上限 200 字 `build_hotwords_text`）与 `--initial-prompt` / `--initial-prompt-file`，有值才传
+  faster-whisper `hotwords` / `initial_prompt`（缺省不传 ⇒ 旧行为不变）；`faster_whisper` 改为 `transcribe_segment` 内懒加载
+  （`HF_HUB_OFFLINE` 之后），无该依赖的环境也能 import 测试。示例已更新 `references/av-end-to-end-checklist.md` §1.2。
+
+## v5.8 新增（2026-12-27 词法保真闭环：自造词 / 同音误听）
+
+- **证据分级与标题替换（`scripts/asr_context_audit.py`）**：同音判定改用 `pypinyin` 模糊音；硬证据满足 **≥2 源一致**（已知规则 / 术语表 / AI 笔记逐字 / 同音近邻+语境自洽 / 同音词正文对齐）才自动替换，**标题行允许替换**（不碰 `#` 数量/编号，锚点由 build 侧复验）；high+1 源或 0 源 → 「待确认」，数值/词边界/代码块拦下 → 「必须修」，低/中置信 → 「待回听」，`keep: true` + `reason` 豁免。
+- **词元台账（`scripts/lexicon_lock.py`）**：从 raw + AI 笔记 + 术语表 + 内置词表生成 `tmp/lexicon_lock.json`（`protected_terms` 带来源、`wrong_terms`、`paraphrase_ok`）。
+- **自造词审计（`scripts/lexical_fidelity_audit.py`）**：确定性挖掘 `novel_lowfreq + not_in_source + pinyin_near_source + llm_introduced`（只依赖 `pypinyin`，不引入 jieba/opencc）；LLM 可选；≥2 源 high 自动替换（正文+标题），1 源 high / 无源 high → 「必须修」，其余 → 「待确认」或「候选」；输出 `tmp/lexical_report.md` 与 `tmp/lexical_candidates.json`。
+- **门禁升级（`scripts/check_quality_gates.py` + `scripts/verify_all.py`）**：G20a（原 G20，含标题行、keep 规则豁免）、**G20b**（`asr_todo_listen.md` / `lexical_report.md` 中「必须修」「待确认」词命中 = 0）、**G23**（`lexical_report.md` 中 `high` 且未处置候选 = 0，豁免计数可见）。
+- **下游拦截（`scripts/recap_quote_guard.py`）**：`--terms` 支持直接传 `lexicon_lock.json`（读取 `wrong_terms`），recap / figspec 引文在生成侧即被拦。
+- **文档沉淀**：`references/refine-stage.md` §4 新增「词法冻结」硬约束与命令；`references/qa-gates.md` 更新为 G20a/G20b/G21/G22/G23 五项判据与豁免机制；词表 `references/asr_corrections.yaml` 追加 `品位收割→品类收割`、`帕品类收购→品类收购`。

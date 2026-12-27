@@ -54,6 +54,7 @@ import yaml
 # 图元审计（P1-1 · 门禁解耦）——
 # 图元问题**不计入正文结论**，只收进「丢图清单」段落（人工决定丢图还是修图）。
 from check_visual_diversity import audit_figures  # noqa: E402
+from check_quality_gates import check_g20, check_g20b, check_g21, check_g22, check_g23  # noqa: E402
 
 
 # 标题正则
@@ -593,6 +594,41 @@ def verify_heading_number_form(md_path: Path) -> RuleResult:
     )
 
 
+def verify_g20_asr_suspect(md_path: Path) -> RuleResult:
+    """G20 疑似误听词：已知错词表 + 待回听「必须修」条目命中 = 0。"""
+    r = check_g20(md_path)
+    return RuleResult(name='G20_ASR_SUSPECT', passed=r.passed,
+                      message=r.message, details=r.details)
+
+
+def verify_g20b_pending_terms(md_path: Path) -> RuleResult:
+    """G20b 未裁决词：todo / lexical_report 中「必须修」「待确认」词在正文或标题命中 = 0。"""
+    r = check_g20b(md_path)
+    return RuleResult(name='G20B_PENDING_TERMS', passed=r.passed,
+                      message=r.message, details=r.details)
+
+
+def verify_g23_lexical_high_conf(md_path: Path) -> RuleResult:
+    """G23 词法保真：lexical_report 中高置信未处置候选 = 0（keep 豁免显示计数）。"""
+    r = check_g23(md_path)
+    return RuleResult(name='G23_LEXICAL_HIGH_CONF', passed=r.passed,
+                      message=r.message, details=r.details)
+
+
+def verify_g21_section_paragraphs(md_path: Path) -> RuleResult:
+    """G21 单节段落数：叶子小节散文段 ≤ 8 且正文 ≤ 1200 字。"""
+    r = check_g21(md_path)
+    return RuleResult(name='G21_SECTION_PARAGRAPHS', passed=r.passed,
+                      message=r.message, details=r.details)
+
+
+def verify_g22_oral_residue(md_path: Path) -> RuleResult:
+    """G22 口语残留：口语填充词 = 0，行首时间戳 = 0。"""
+    r = check_g22(md_path)
+    return RuleResult(name='G22_ORAL_RESIDUE', passed=r.passed,
+                      message=r.message, details=r.details)
+
+
 # 图元错误收集（P1-1 · 门禁解耦）------------------------------
 # 图元问题**不计入正文结论** —— 只收进「丢图清单」段落，
 # 由人决定「丢图」还是「修图」；正文/守恒类规则的 PASS/FAIL 不受影响。
@@ -666,6 +702,13 @@ RULES: list[tuple[str, Callable]] = [
     ('NO_COURSE_LEXICON', verify_no_course_lexicon),
     # v4.32 新增:标题编号形态(双编号残留/层级不符/乱序/缺编号)
     ('HEADING_NUMBER_FORM', verify_heading_number_form),
+    # v5.5 新增:表达质量三道门禁(G20 疑似误听 / G21 单节段落数 / G22 口语残留)
+    ('G20_ASR_SUSPECT', verify_g20_asr_suspect),
+    ('G21_SECTION_PARAGRAPHS', verify_g21_section_paragraphs),
+    ('G22_ORAL_RESIDUE', verify_g22_oral_residue),
+    # v5.8 新增:词法保真(G20b 未裁决词 / G23 lexical_report 高置信未处置)
+    ('G20B_PENDING_TERMS', verify_g20b_pending_terms),
+    ('G23_LEXICAL_HIGH_CONF', verify_g23_lexical_high_conf),
 ]
 
 

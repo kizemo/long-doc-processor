@@ -3,6 +3,12 @@
 > 适用：正文已经净化 / 通顺化 / 结构重排 / 长文体改写之后，用户仍然嫌**口语化重、罗嗦、
 > 长段落不分层**的阶段。脚本：`scripts/refine_stage.py`。
 
+> **顺序硬约束（v5.6）**：同一轮必须按 **S1 语境误听审查（`scripts/asr_context_audit.py`）→ S2 分组小标题（`scripts/group_headings.py`）→ `--mode chunk` → `--mode long`** 执行。
+> - **S1 在最上游**：改词必须发生在配图 / recap 选引文 / 图元锚定**之前**，否则引文与 `source` 逐字锚定全部失效；
+> - **S2 在 chunk 之前**：chunk 模式把 H4 当受保护片段且禁止新增标题（§2/§3 守恒校验），先精炼后分组会被打回；
+> - **`--mode chunk` 是全量精炼，不可跳过**：只跑 `--mode long` 只压缩超长段，**不改写口语句式**（这是「口语化没被处理」的直接原因）；
+> - 收尾必跑 `scripts/check_quality_gates.py`（G20 疑似误听 / G21 单节段落数 / G22 口语残留）。
+
 ---
 
 ## 1. 为什么需要这一阶段
@@ -54,7 +60,12 @@
 3. **结构化**：结论先行（段首 `**加粗短语**`，每段最多一处）、因果显式写、并列步骤用 `1. 2. 3.`；
 4. **精炼**：删冗余修饰，但不得因此丢信息点；
 5. **保留人称**：原文的「我／我们」是作者自述，属于内容本身，不要删；
-6. **长度**：普通段 1–3 句；超过 `--limit` 字的段落必须拆开或转列表。
+6. **长度**：普通段 1–3 句；超过 `--limit` 字的段落必须拆开或转列表；
+7. **词法冻结（v5.8 硬约束）**：净化 / 重组阶段**不得引入原文未出现的品类、品牌、名词**；
+   只能使用原文词、`tmp/lexicon_lock.json` 锁表词或通用词；**不得把「XX款 / XXX」改写成同音新词**
+   （如把「毛利率」类的句子平滑成不存在的「毛利衫」）。改写前对照 `tmp/lexicon_lock.json`
+   的 `protected_terms` / `wrong_terms` / `paraphrase_ok`；后段新增的低频词必须可解释，
+   由 `scripts/lexical_fidelity_audit.py` 审计并进 G20b / G23（见 `references/qa-gates.md`）。
 
 ---
 
@@ -63,6 +74,14 @@
 ```powershell
 $env:LDP_LLM_MODEL='qwen4-max'
 Set-Location '<项目>/tmp'
+# ① S1 语境误听审查（最上游：改词先于任何改写 / 配图 / recap 选引文）
+& python '<SKILL>/scripts/asr_context_audit.py' --src '.\<stem>_transcript_raw.md' --dst '.\<stem>_asr_fixed.md' --report '.\asr_fix_report.md' --todo '.\asr_todo_listen.md' --candidates-out '.\asr_candidates.json' --terms-file '.\project_terms.txt' --project-corrections '.\asr_corrections.yaml' --note '.\ai_note\frame_text.txt' --workers 4
+# ①.5 词元台账 + 词法保真审计（v5.8：交付前必跑；对照 raw/AI 笔记/术语表拦自造词）
+& python '<SKILL>/scripts/lexicon_lock.py' --raw '.\<stem>_transcript_raw.md' --note '.\ai_note\frame_text.txt' --terms '.\project_terms.txt' --out '.\lexicon_lock.json'
+& python '<SKILL>/scripts/lexical_fidelity_audit.py' --cleaned '.\<stem>_clean.md' --raw '.\<stem>_transcript_raw.md' --note '.\ai_note\frame_text.txt' --terms '.\project_terms.txt' --lock '.\lexicon_lock.json' --report '.\lexical_report.md' --candidates-out '.\lexical_candidates.json'
+# ② S2 分组小标题（必须在 chunk 之前；输入为结构重排后的 md）
+& python '<SKILL>/scripts/group_headings.py' '.\<stem>_restructured.md' '.\<stem>_grouped.md' --report '.\group_headings_report.md' --terms-file '.\project_terms.txt' --workers 4
+# ③ 全量精炼 chunk → long
 & python '<SKILL>/scripts/refine_stage.py' --mode chunk --src '.\<stem>_article.md' --dst '.\<stem>_refined.md' --report '.\refine_report.md' --workers 6
 & python '<SKILL>/scripts/refine_stage.py' --mode long  --src '.\<stem>_refined.md' --dst '.\<stem>_refined2.md' --report '.\refine2_report.md' --limit 120
 ```
@@ -130,7 +149,10 @@ Set-Location '<项目>/tmp'
 ### 8.3 抽样口径
 
 - **全量**：本轮改动最集中的段落（被压缩过的、被列表化的、新增小结的）**逐句**读；
-- **抽读**：未改动的段落按章节抽读（每章 ≥ 2 段）。
+- **抽读**：未改动的段落按章节抽读（每章 ≥ 2 段）；
+- **必读清单（v5.7 硬约束，漏读即视为 S5 未完成）**：报告必须逐条列读并给结论——
+  ① 全篇第一段；② 每章 H2 导语（首个正文块）；③ 每个 S2 新增小标题下的首段；
+  ④ S1 改词所在句。每条附行号 + 摘录 + 结论（可用 `scripts` 小工具批量抽取，人工逐条核对）。
 
 ### 8.4 报告落盘
 

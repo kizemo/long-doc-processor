@@ -81,7 +81,7 @@
 
 1. **H3 总量达标**：全文 H3 ≤ `max(20, 字符数/3000)`（19.4 万字符 ⇒ ≤ 66）；
 2. **单章 H3 达标**：任一 H2 下 H3 ≤ 18；
-3. **H4 已启用**：文档存在 H4，且每个 H3 下 H4 ≤ 18；
+3. **H4 已启用**：文档存在 H4，且每个 H3 下 H4 ≤ 10（v5.6 与 `verify_all.H4_PER_H3_MAX` 同步）；
 4. **守恒**：分组计划 idx 并集 = 原 H3 全集，无重复、无遗漏、章节归属正确、序号递增；
 5. **无场次标签**：任何标题不含 `第一天上午 / 第一天下午 / 第二天上午 / 第二天下午` 等 ASR 场次前缀；
 6. **每组有导语**：新 H3 下第一个元素是 1–2 句 `intro` 正文段，而不是直接进 H4。
@@ -123,6 +123,28 @@
 > 报告落 `tmp/semantic_review_<日期>.md`；清单与口径见 `references/refine-stage.md` §「人工通读工序」。
 > 机器可做**筛选**（正则筛指代悬空 / 成分残缺 / 半句），但「语义是否通顺」必须人判。
 
+## Phase 2.7 · 质量门禁 G20a/G20b/G21/G22/G23（v5.6 新增 · v5.8 词法保真扩展）· 5 项
+
+> 机器查不出的「表达质量」交给上面 4 项人工通读；机器**查得出**的五类回归落成硬门禁，
+> 由 `scripts/check_quality_gates.py` 实现并挂入 `scripts/verify_all.py`
+> （规则名 `G20_ASR_SUSPECT` / `G20B_PENDING_TERMS` / `G21_SECTION_PARAGRAPHS` / `G22_ORAL_RESIDUE` / `G23_LEXICAL_HIGH_CONF`）。
+
+- **G20a 疑似误听词 = 0**：全文（**含标题行**）扫描内置 `references/asr_corrections.yaml` + 项目级 `tmp/asr_corrections.yaml` 错词表的 `from` 命中 = 0（带 `context` 的规则按前后 ±50 字符窗口判定；标 `keep: true` 的规则视为项目豁免、可带 `reason` 留档，不进错词表）；`tmp/asr_todo_listen.md` 中标记为「必须修」的条目在正文命中 = 0；代码围栏（``` / ~~~）内豁免；命中即红。
+- **G20b 未裁决词 = 0（v5.8 新增）**：`tmp/asr_todo_listen.md` 中状态为「必须修」「待确认」的词 + `tmp/lexical_report.md` 中处置为「必须修」「待确认」的候选词，在正文或标题命中 = 0；防止高置信误听 / 自造词以「待回听 / 待确认」名义静默交付。
+- **G21 单节段落数受控**：任一叶子节（H4，或无 H4 的 H3）下连续散文段 > 8 段，或该节正文（去空白）> 1,200 字，判红；列表 / 表格 / 引用 / 代码块**不计入**散文段（阈值常量 `G21_MAX_PROSE_PARAS=8`、`G21_MAX_SECTION_CHARS=1200`）。
+- **G22 口语残留 = 0**：`refine_stage.ORAL` + 扩展口语词（能理解吗 / 我们来看 / 刚才说过 / 对不对 / 是吧 / 你会发现 / 我举个例子 / 说白了 / 讲白了 / 你们知道 / 是不是这样 / 怎么办呢）正文命中 = 0；行首时间戳（`^\s*\*{0,2}\[?\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?\]?\*{0,2}\s`）= 0；代码围栏内豁免；命中即红。
+- **G23 词法保真 = 0 高置信未处置（v5.8 新增）**：`tmp/lexical_report.md` 中证据等级为 `high` 且处置不属于「已改 / 已豁免 / 正常」的候选 = 0；keep 豁免条数在 PASS 消息中显示（`PASS（豁免 N）`），保证豁免可见。
+
+> **词法保真工具链（v5.8）**：`scripts/lexicon_lock.py` 生成 `tmp/lexicon_lock.json`（`protected_terms` / `wrong_terms` / `paraphrase_ok`）；
+> `scripts/lexical_fidelity_audit.py` 按 raw + AI 笔记 + 术语表做低频词 / 词表外 / 同音近邻 / 后段新增审计，输出 `tmp/lexical_report.md` 与 `tmp/lexical_candidates.json`；
+> `scripts/recap_quote_guard.py --terms tmp/lexicon_lock.json` 让 recap / figspec 引文在生成侧就被错词库拦截。
+> 项目确认保留的词写进项目级 `asr_corrections.yaml`（`keep: true` + `reason`）。
+>
+> **顺序约束**：G20a 的 S1 语境审查（`scripts/asr_context_audit.py`）与 G21 的分组小标题（`scripts/group_headings.py`）
+> 必须在 `refine_stage --mode chunk` **之前**完成 —— chunk 模式把 H4 当受保护片段且禁止新增标题。
+> 单跑：`python scripts/check_quality_gates.py <md> [--todo tmp/asr_todo_listen.md] [--lexical-report tmp/lexical_report.md] [--json out.json]`。
+> 完整口径见 `references/refine-stage.md` §4 词法冻结与头部顺序硬约束、`references/规约清单.md` 第 80–82 条。
+
 ## Phase 3 · 10 项（HTML 输出）
 
 17. HTML 文件可解析（无语法错误）；
@@ -148,10 +170,10 @@
 > 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
 > 断言要**等滚动稳定/目标到位**，不要固定 sleep。
 
-## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17 · v5.2 K 补 V18）· 18 项
+## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17 · v5.2 K 补 V18 · v5.5 补 V19 · v5.7 补 V20）· 20 项
 
 > 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69、73–78）。工具：`scripts/check_visual_diversity.py`。
-> V1–V18 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
+> V1–V20 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
 
 - **V1 · 元数据完整性** —— 每个 `<figure>` 带齐 5 个 `data-visual-*` 属性（且非空），覆盖率 100%；
 - **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%
@@ -190,14 +212,20 @@
   ⑤ 正文（非链接 / 非图元 / 非代码）里的「图N」不得悬空；
   ⑥ 每个编号图至少被正文引用一次；违者判红（计入 `issues`）。
   无编号图元 ⇒ `V18 figure refs: SKIPPED (no numbered figures)`（老产物不炸红）；OK 行 `V18 figure refs: OK (m/n numbered, k refs)`。
+- **V19 · 备注去过程化**（v5.5 新增 · 文档级）—— 图注（`figcaption`）与结论段（`fig-insight`）不得写**笔记处理过程 / 溯源口吻**
+  （「本图无数值换算」「文字均取自原文」「均为文中数值」「示例口径」「以正文数据为准」「把原文原句拆成可视化结构，便于与上下文对照理解」等）⇒ 命中判红；
+  没有可写的就留空（`caption=""` ⇒ 隐藏图注）；OK 行 `V19 meta note: OK (no process-meta wording)`。
+  v5.7 起判定策略单一来源 `scripts/fig_note_policy.py`（新增禁「口径 / 正文 / 原文 / 披露 / 约数 / 确切值 / 便于…理解」等）。
+- **V20 · 图元版式（溢出 / 重叠）**（v5.7 新增 · 文档级）—— SVG 内 `<text>` 文本 bbox 越出 viewBox、或同一张图内两段文本相交重叠 ⇒ 判红；
+  时间线文字含整句标点（`。？！?!；;`）同样判红；OK 行 `V20 figure layout: OK (n figure(s), no overflow/overlap)`。
 
 > **迁移原则（v5.1 P9）**：V13 / V14 / V15 / V16 只对**新契约图元**（`data-visual-design` 非空）生效
 > ⇒ 老图元（design 为空）、老产物与老夹具**不炸红**；V17 对所有图元生效，但它**只放宽不收紧**
-> （整串优先，整串不中才拆段逐段逐字）；V18（v5.2 K）只在存在编号图元时生效，无编号的老产物 SKIPPED。
+> （整串优先，整串不中才拆段逐段逐字）；V18（v5.2 K）只在存在编号图元时生效，无编号的老产物 SKIPPED；V19（v5.5）与 V20（v5.7）对所有图元生效、与源文无关（始终生效）。
 
 ```bash
 python scripts/render_figures.py cleaned.md cleaned_fig.md --report tmp/fig_report.md
-# V13–V16 / V18 与源文无关 ⇒ 没有 --source 也生效；V2 / V7–V11 / V17 须带 --source
+# V13–V16 / V18 / V19 / V20 与源文无关 ⇒ 没有 --source 也生效；V2 / V7–V11 / V17 须带 --source
 python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --recap
 ```
 
@@ -217,10 +245,12 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - v5.2 K：**V18 只看文档自身（编号 / 链接 / 文本引用），与源文无关 ⇒ 始终生效**（仅当存在编号图元）；
   V18 不并入 `## 图元错误清单（V7–V17）` 报告段，只在门禁输出的 `V18 figure refs:` 行单列；
 - 图元门禁自身的报告单列一段 `## 图元错误清单（V7–V17）`（v5.1 P9 起由 V7–V12 扩到 V17；旧标题锚点保留）；
-- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V18 判红退出码 1 —— 两套门禁各自独立。
+- v5.5：**V19 只看图注 / 结论段文本，与源文无关 ⇒ 始终生效**；
+- v5.7：**V20 只看 SVG 文本几何（bbox 出画布 / 两两相交 / 时间线整句标点），与源文无关 ⇒ 始终生效**；
+- 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V20 判红退出码 1 —— 两套门禁各自独立。
 
 
-## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径）· 12 项
+## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径 · v5.4 P1-4 补 R13）· 13 项
 
 > recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
 > 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60、68、70–71。
@@ -255,6 +285,10 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
      通常取本 module 引述块原句）⇒ 换机器重跑能复现同一张图；
   ③ 每个引述块必须是**原始长文**的逐字子串（须带 `--source`）；
   ④ HTML 的 module 数与骨架 md 一致，且每个 module 都渲染出 `<blockquote class="q">`。
+- **R13 · 引文质量**（v5.4 P1-4 新增）—— 骨架 md 的 `> [!quote]` 引述块必须是**好引文**
+  （须传 `--input-md`，与 R12 同开关；未传 ⇒ SKIPPED；可加 `--quote-terms <json>` 追加项目词表）：
+  含已知 ASR/领域错词（默认库 `references/asr_corrections.yaml` + `scripts/safe_replacements_2.json`）/
+  长度不在 8–90 字符 / 以悬空标点或连接词结尾的破碎句 / 口癖碎片 / 引号括号不配对 ⇒ 判红并点名 module 与引文。
 
 ```bash
 python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md
@@ -262,6 +296,7 @@ python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/re
 python scripts/render_figures.py recap.md recap_fig.md --spec tmp/recap_spec.json --max-figures 20 --report tmp/recap_fig_report.md
 python scripts/markdown_to_html.py recap_fig.md recap.html --recap
 python scripts/check_recap.py recap.html --source cleaned.md --input-md recap.md --report tmp/recap_report.md
+python scripts/recap_quote_guard.py --recap recap.md --report tmp/quote_quality_report.md
 ```
 
 > 骨架语法、两类产物的关系表与反模式见 `references/recap-spec.md`。
