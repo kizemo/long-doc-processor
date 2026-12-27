@@ -367,6 +367,75 @@ def check_g23(md_path: Path, lexical_report: str | Path | None = None) -> GateRe
 
 
 # ---------------------------------------------------------------------------
+# G24 单位保真（v5.9）：unit_report.md 中 high 且未处置的单位冲突 = 0
+# ---------------------------------------------------------------------------
+
+def _default_unit_report(md_path: Path, unit_report: str | Path | None) -> Path:
+    if unit_report is not None:
+        return Path(unit_report)
+    return Path(md_path).parent / "unit_report.md"
+
+
+def parse_unit_report(report_path: str | Path | None) -> list[dict]:
+    """解析 `unit_report.md` 表格行（跳过汇总/占位行）。"""
+    p = Path(report_path) if report_path else None
+    if not p or not p.exists():
+        return []
+    header, rows = _parse_md_table(p.read_text(encoding="utf-8"))
+    if not header:
+        return []
+    i_num = _col(header, "数值")
+    i_unit = _col(header, "成品单位", "单位")
+    i_cnt = _col(header, "次数")
+    i_src = _col(header, "源单位")
+    i_ev = _col(header, "等级", "置信")
+    i_act = _col(header, "处置", "状态")
+    out: list[dict] = []
+    for cells in rows:
+        def get(i: int) -> str:
+            return cells[i] if 0 <= i < len(cells) else ""
+        num = get(i_num)
+        if not num or num in ("-", "无"):
+            continue
+        out.append({
+            "num": num,
+            "unit": get(i_unit),
+            "count": get(i_cnt),
+            "source_units": get(i_src),
+            "level": get(i_ev).strip().lower(),
+            "action": get(i_act),
+        })
+    return out
+
+
+def check_g24(md_path: Path, unit_report: str | Path | None = None) -> GateResult:
+    """G24 单位保真：`unit_report.md` 中 high 且未处置（非 已改/已豁免/已确认/正常）条目 = 0。"""
+    md_path = Path(md_path)
+    report = _default_unit_report(md_path, unit_report)
+    if not report.exists():
+        return GateResult(name="G24_UNIT_FIDELITY", passed=True,
+                          message="PASS（无 unit_report.md）")
+    rows = parse_unit_report(report)
+    exempt = [r for r in rows if "已豁免" in r["action"]]
+    bad = [
+        r for r in rows
+        if r["level"] == "high"
+        and not any(k in r["action"] for k in ("已改", "已豁免", "已确认", "正常"))
+    ]
+    details = [
+        f"单位冲突未处置 {r['num']} {r['unit']}（源单位 {r['source_units'] or '-'}，"
+        f"出现 {r['count'] or '-'} 次，处置 {r['action'] or '-'}）"
+        for r in bad
+    ]
+    if bad:
+        msg = f"{len(bad)} 条 high 单位冲突未处置（豁免 {len(exempt)}）"
+    else:
+        msg = f"PASS（豁免 {len(exempt)}）" if exempt else "PASS"
+    return GateResult(name="G24_UNIT_FIDELITY", passed=len(bad) == 0,
+                      message=msg, details=details[:20])
+
+
+# ---------------------------------------------------------------------------
 # G21 单节段落数 / 字数
 # ---------------------------------------------------------------------------
 
@@ -521,15 +590,17 @@ def run_all(md_path: Path) -> list[GateResult]:
         check_g21(md_path),
         check_g22(md_path),
         check_g23(md_path),
+        check_g24(md_path),
     ]
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="G20a/G20b/G21/G22/G23 表达质量门禁")
+    ap = argparse.ArgumentParser(description="G20a/G20b/G21/G22/G23/G24 表达质量门禁")
     ap.add_argument("md", type=Path)
     ap.add_argument("--json", dest="json_out", type=Path, default=None)
     ap.add_argument("--todo", type=Path, default=None)
     ap.add_argument("--lexical-report", type=Path, default=None)
+    ap.add_argument("--unit-report", type=Path, default=None)
     ap.add_argument("--corrections", action="append", default=[])
     args = ap.parse_args(argv)
     if not args.md.exists():
@@ -541,6 +612,7 @@ def main(argv: list[str] | None = None) -> int:
         check_g21(args.md),
         check_g22(args.md),
         check_g23(args.md, lexical_report=args.lexical_report),
+        check_g24(args.md, unit_report=args.unit_report),
     ]
     for r in results:
         mark = "OK " if r.passed else "FAIL"

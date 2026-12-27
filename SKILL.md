@@ -3,12 +3,12 @@ name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验), 语境级 ASR 误听审查(asr_context_audit), 长正文分组小标题(group_headings), G20/G21/G22 质量门禁(check_quality_gates). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
   short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates)
-  version: 5.6.0
+  version: 5.9.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v5.8
+# long-doc-processor v5.9
 
 > **v5.6 重大变更**（2026-12-27「全文版质量优化：去口语化 / 语境级 ASR 误听纠正 / 长正文分组小标题」沉淀）：
 >
@@ -634,7 +634,8 @@ python scripts/regression_test.py            # 历史案例回归
 | `scripts/lexicon_lock.py` | 词法冻结（v5.8 新增；层 1） | raw + AI 笔记 + 术语表 + 内置词表 → `tmp/lexicon_lock.json`（protected_terms / wrong_terms / paraphrase_ok） |
 | `scripts/lexical_fidelity_audit.py` | LEXICAL-FIDELITY / G20b / G23（v5.8 新增；交付前必跑） | cleaned.md → `tmp/lexical_report.md` + `tmp/lexical_candidates.json`（novel_lowfreq / not_in_source / pinyin_near_source / llm_introduced；≥2 源自动改，high 未处置必红） |
 | `scripts/group_headings.py` | SECTION-PARAGRAPH-LIMIT / G21（v5.6 新增；S2 在 chunk 之前） | md → md（长正文分组小标题 + intro + 重编号 + 逐字守恒） |
-| `scripts/check_quality_gates.py` | G20a / G20b / G21 / G22 / G23（v5.6 新增，v5.8 扩展词法保真；S4 门禁） | md → 门禁结果 + 报告（已并入 verify_all.py 的 RULES） |
+| `scripts/check_quality_gates.py` | G20a / G20b / G21 / G22 / G23 / G24（v5.6 新增，v5.8 扩展词法保真，v5.9 扩展单位保真；S4 门禁） | md → 门禁结果 + 报告（已并入 verify_all.py 的 RULES） |
+| `scripts/unit_fidelity_audit.py` | UNIT-FIDELITY / G24（v5.9 新增；交付前必跑） | clean.md + raw + AI 笔记 → `tmp/unit_report.md` + `tmp/unit_candidates.json`（万元↔万人、亿元↔亿人 同量级元↔人对冲突 high 必须修；金额语境/裸万补单位降为待确认；G24 只判 high 未处置） |
 
 ## 三段式总流程
 
@@ -652,9 +653,10 @@ Phase 1 单文档净化（hierarchical pipeline；v4.4 新增 Step 1.5 骨架 + 
 Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ [v5.6 S2] group_headings.py 分组小标题
                  → Phase 2.7 LLM 精炼（v5.6 顺序硬约束：先 S1 asr_context_audit → S2 group_headings → refine_stage --mode chunk 全量 → --mode long）
                  → [v5.8 词法保真] lexicon_lock.py 生成词元台账 → lexical_fidelity_audit.py 出 lexical_report.md（后段新增词必须可解释）
+                 → [v5.9 单位保真] unit_fidelity_audit.py 出 unit_report.md（数值+单位须与 raw/AI 笔记同量级一致，防 66.8万→66.8万元）
                  → Phase 3 渲染 HTML
                                                     ↓
-                                         scripts/verify_all.py（全量 RULES，含 G20a/G20b/G21/G22/G23 质量门禁）
+                                         scripts/verify_all.py（全量 RULES，含 G20a/G20b/G21/G22/G23/G24 质量门禁）
                                                     ↓
                                          scripts/regression_test.py（强制）
                                                     ↓ 全部通过
@@ -682,6 +684,7 @@ Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ [v5.6 S2] group
 - **长正文必须分组小标题（v5.6 新增）**：叶子节连续散文段 > 6 段或正文 > 900 字 ⇒ `scripts/group_headings.py` 拆 2–4 组、8–18 字观点型标题、补 intro、重编号；必须在 `refine_stage --mode chunk` 之前做（chunk 保护 H4 且禁止新增标题）。
 - **质量门禁 G20a/G20b/G21/G22/G23（v5.6 新增，v5.8 词法保真扩展）**：`scripts/check_quality_gates.py` + `verify_all.py`（`G20_ASR_SUSPECT` 疑似误听零命中 / `G20B_PENDING_TERMS` 未裁决词零命中 / `G21_SECTION_PARAGRAPHS` 叶子节散文段 ≤ 8 且 ≤ 1,200 字 / `G22_ORAL_RESIDUE` 口语残留与行首时间戳零命中 / `G23_LEXICAL_HIGH_CONF` lexical_report 高置信未处置候选 = 0）。
 - **词法冻结 + 自造词审计（v5.8 新增）**：净化/重组/改写阶段不得引入原文未出现的品类、品牌、名词，只用原文词 / `lexicon_lock.json` 锁表词 / 通用词；交付前必跑 `scripts/lexicon_lock.py` + `scripts/lexical_fidelity_audit.py`，`tmp/lexical_report.md` 中「必须修 / 待确认」词进 G20b、high 未处置进 G23；确认修正回流 `references/asr_corrections.yaml` 与项目 `tmp/asr_corrections.yaml`；`recap_quote_guard.py` 额外吃 `lexicon_lock.json` 的 `wrong_terms`。
+     - **单位保真审计 + G24（v5.9 新增）**：ASR 常把「66.8 万人」写丢单位成「66.8 万」，后段 LLM 易擅自补成「66.8 万元」；新增 `scripts/unit_fidelity_audit.py` 抽取成品所有「数值 + 单位（万元/万人/亿元/亿人）」，对照 raw 转写 + AI 笔记：源为对侧同量级单位（如源 66.8 万人 → 成品 66.8 万元）且成品非金额语境 ⇒ `high/unit_conflict`「必须修」，写进 `tmp/unit_report.md` 后由 G24（`G24_UNIT_FIDELITY`，`check_quality_gates.py` + `verify_all.py`）判红；金额语境（支出/利润/金额等）降为 `unit_context_money` 待确认，源仅裸「X 万/亿」成品擅自补单位 ⇒ `unit_unattested` 待确认；`--keep 66.8万元` 可豁免。`refine-stage.md` 同步「单位冻结」约束：不得把裸「X 万」擅自补成万元/万人。交付前必跑顺序：`lexicon_lock.py` → `lexical_fidelity_audit.py` → `unit_fidelity_audit.py` → 门禁。
 
 ## 必做清单（v4.9.1 合并后强制 4 步）
 

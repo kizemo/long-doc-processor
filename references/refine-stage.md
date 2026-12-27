@@ -79,12 +79,16 @@ Set-Location '<项目>/tmp'
 # ①.5 词元台账 + 词法保真审计（v5.8：交付前必跑；对照 raw/AI 笔记/术语表拦自造词）
 & python '<SKILL>/scripts/lexicon_lock.py' --raw '.\<stem>_transcript_raw.md' --note '.\ai_note\frame_text.txt' --terms '.\project_terms.txt' --out '.\lexicon_lock.json'
 & python '<SKILL>/scripts/lexical_fidelity_audit.py' --cleaned '.\<stem>_clean.md' --raw '.\<stem>_transcript_raw.md' --note '.\ai_note\frame_text.txt' --terms '.\project_terms.txt' --lock '.\lexicon_lock.json' --report '.\lexical_report.md' --candidates-out '.\lexical_candidates.json'
+# ①.6 单位保真审计（v5.9：交付前必跑；对照 raw/AI 笔记拦「66.8万→66.8万元」单位误转换）
+& python '<SKILL>/scripts/unit_fidelity_audit.py' --cleaned '.\<stem>_clean.md' --raw '.\<stem>_transcript_raw.md' --note '.\ai_note\frame_text.txt' --report '.\unit_report.md' --json '.\unit_candidates.json'
 # ② S2 分组小标题（必须在 chunk 之前；输入为结构重排后的 md）
 & python '<SKILL>/scripts/group_headings.py' '.\<stem>_restructured.md' '.\<stem>_grouped.md' --report '.\group_headings_report.md' --terms-file '.\project_terms.txt' --workers 4
 # ③ 全量精炼 chunk → long
 & python '<SKILL>/scripts/refine_stage.py' --mode chunk --src '.\<stem>_article.md' --dst '.\<stem>_refined.md' --report '.\refine_report.md' --workers 6
 & python '<SKILL>/scripts/refine_stage.py' --mode long  --src '.\<stem>_refined.md' --dst '.\<stem>_refined2.md' --report '.\refine2_report.md' --limit 120
 ```
+
+**单位冻结（v5.9）**：净化/语义/重组/精炼阶段**不得把原文裸「X 万」擅自补成「万元 / 万人」**；成品中的「数值 + 单位」必须与转写原文或 AI 笔记同量级一致（`万元↔万人`、`亿元↔亿人` 互斥，不能互窜）；「X 万元的人群资产 / X 万人的人群资产」类固定搭配以 raw 中该数值出现次数最多的单位为准。交付前必跑 `unit_fidelity_audit.py` 生成 `tmp/unit_report.md`，`high / unit_conflict` 未处置进 G24 判红；金额语境（支出/利润/金额…）降为待确认不误杀。
 
 后端：脚本走技能自带的 `_llm_vision.call_vision(prompt, [], model=...)`。
 要用别的后端（OpenAI 兼容端点等），**先把 `_llm_vision.call_vision` 换掉再调用本脚本**。

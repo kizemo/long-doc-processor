@@ -123,26 +123,31 @@
 > 报告落 `tmp/semantic_review_<日期>.md`；清单与口径见 `references/refine-stage.md` §「人工通读工序」。
 > 机器可做**筛选**（正则筛指代悬空 / 成分残缺 / 半句），但「语义是否通顺」必须人判。
 
-## Phase 2.7 · 质量门禁 G20a/G20b/G21/G22/G23（v5.6 新增 · v5.8 词法保真扩展）· 5 项
+## Phase 2.7 · 质量门禁 G20a/G20b/G21/G22/G23/G24（v5.6 新增 · v5.8 词法保真扩展 · v5.9 单位保真）· 6 项
 
-> 机器查不出的「表达质量」交给上面 4 项人工通读；机器**查得出**的五类回归落成硬门禁，
+> 机器查不出的「表达质量」交给上面 4 项人工通读；机器**查得出**的六类回归落成硬门禁，
 > 由 `scripts/check_quality_gates.py` 实现并挂入 `scripts/verify_all.py`
-> （规则名 `G20_ASR_SUSPECT` / `G20B_PENDING_TERMS` / `G21_SECTION_PARAGRAPHS` / `G22_ORAL_RESIDUE` / `G23_LEXICAL_HIGH_CONF`）。
+> （规则名 `G20_ASR_SUSPECT` / `G20B_PENDING_TERMS` / `G21_SECTION_PARAGRAPHS` / `G22_ORAL_RESIDUE` / `G23_LEXICAL_HIGH_CONF` / `G24_UNIT_FIDELITY`）。
 
 - **G20a 疑似误听词 = 0**：全文（**含标题行**）扫描内置 `references/asr_corrections.yaml` + 项目级 `tmp/asr_corrections.yaml` 错词表的 `from` 命中 = 0（带 `context` 的规则按前后 ±50 字符窗口判定；标 `keep: true` 的规则视为项目豁免、可带 `reason` 留档，不进错词表）；`tmp/asr_todo_listen.md` 中标记为「必须修」的条目在正文命中 = 0；代码围栏（``` / ~~~）内豁免；命中即红。
 - **G20b 未裁决词 = 0（v5.8 新增）**：`tmp/asr_todo_listen.md` 中状态为「必须修」「待确认」的词 + `tmp/lexical_report.md` 中处置为「必须修」「待确认」的候选词，在正文或标题命中 = 0；防止高置信误听 / 自造词以「待回听 / 待确认」名义静默交付。
 - **G21 单节段落数受控**：任一叶子节（H4，或无 H4 的 H3）下连续散文段 > 8 段，或该节正文（去空白）> 1,200 字，判红；列表 / 表格 / 引用 / 代码块**不计入**散文段（阈值常量 `G21_MAX_PROSE_PARAS=8`、`G21_MAX_SECTION_CHARS=1200`）。
 - **G22 口语残留 = 0**：`refine_stage.ORAL` + 扩展口语词（能理解吗 / 我们来看 / 刚才说过 / 对不对 / 是吧 / 你会发现 / 我举个例子 / 说白了 / 讲白了 / 你们知道 / 是不是这样 / 怎么办呢）正文命中 = 0；行首时间戳（`^\s*\*{0,2}\[?\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?\]?\*{0,2}\s`）= 0；代码围栏内豁免；命中即红。
 - **G23 词法保真 = 0 高置信未处置（v5.8 新增）**：`tmp/lexical_report.md` 中证据等级为 `high` 且处置不属于「已改 / 已豁免 / 正常」的候选 = 0；keep 豁免条数在 PASS 消息中显示（`PASS（豁免 N）`），保证豁免可见。
+- **G24 单位保真 = 0 高置信未处置（v5.9 新增）**：`tmp/unit_report.md` 中等级为 `high` 且处置不属于「已改 / 已豁免 / 已确认 / 正常」的单位冲突 = 0（已豁免在 PASS 消息显示 `PASS（豁免 N）`）。判据只比较同量级「元↔人」对（`万元↔万人`、`亿元↔亿人`）：源（raw 转写/AI 笔记）对同一数值有对侧单位而成品写成另一侧 ⇒ `unit_conflict` high；成品处于支出/利润/金额等金额语境 ⇒ 降为 `unit_context_money` 待确认不判红；源仅见裸「X 万/亿」成品擅自补单位 ⇒ `unit_unattested` 待确认；成品内同数值混用对侧单位 ⇒ `internal_conflict` 待确认。项目确认保留可 `--keep 66.8万元` 标已豁免。
 
 > **词法保真工具链（v5.8）**：`scripts/lexicon_lock.py` 生成 `tmp/lexicon_lock.json`（`protected_terms` / `wrong_terms` / `paraphrase_ok`）；
 > `scripts/lexical_fidelity_audit.py` 按 raw + AI 笔记 + 术语表做低频词 / 词表外 / 同音近邻 / 后段新增审计，输出 `tmp/lexical_report.md` 与 `tmp/lexical_candidates.json`；
 > `scripts/recap_quote_guard.py --terms tmp/lexicon_lock.json` 让 recap / figspec 引文在生成侧就被错词库拦截。
 > 项目确认保留的词写进项目级 `asr_corrections.yaml`（`keep: true` + `reason`）。
 >
+> **单位保真工具链（v5.9）**：`scripts/unit_fidelity_audit.py --cleaned <md> --raw <raw.md> --note <ai_note/frame_text.txt> --report tmp/unit_report.md --json tmp/unit_candidates.json`
+> 抽取成品中「数值 + 单位（亿元/万元/万人/亿人/元/人）」，与 raw + AI 笔记对照，输出 `unit_report.md`；
+> 典型拦截：原文 57 次「66.8 万人」、0 次「66.8 万元」，成品却写成「66.8 万元的人群资产」⇒ G24 红。该脚本需在 `check_quality_gates` / `verify_all` 之前跑。
+>
 > **顺序约束**：G20a 的 S1 语境审查（`scripts/asr_context_audit.py`）与 G21 的分组小标题（`scripts/group_headings.py`）
 > 必须在 `refine_stage --mode chunk` **之前**完成 —— chunk 模式把 H4 当受保护片段且禁止新增标题。
-> 单跑：`python scripts/check_quality_gates.py <md> [--todo tmp/asr_todo_listen.md] [--lexical-report tmp/lexical_report.md] [--json out.json]`。
+> 单跑：`python scripts/check_quality_gates.py <md> [--todo tmp/asr_todo_listen.md] [--lexical-report tmp/lexical_report.md] [--unit-report tmp/unit_report.md] [--json out.json]`。
 > 完整口径见 `references/refine-stage.md` §4 词法冻结与头部顺序硬约束、`references/规约清单.md` 第 80–82 条。
 
 ## Phase 3 · 10 项（HTML 输出）

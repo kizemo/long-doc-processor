@@ -54,7 +54,7 @@ import yaml
 # 图元审计（P1-1 · 门禁解耦）——
 # 图元问题**不计入正文结论**，只收进「丢图清单」段落（人工决定丢图还是修图）。
 from check_visual_diversity import audit_figures  # noqa: E402
-from check_quality_gates import check_g20, check_g20b, check_g21, check_g22, check_g23  # noqa: E402
+from check_quality_gates import check_g20, check_g20b, check_g21, check_g22, check_g23, check_g24  # noqa: E402
 
 
 # 标题正则
@@ -615,6 +615,13 @@ def verify_g23_lexical_high_conf(md_path: Path) -> RuleResult:
                       message=r.message, details=r.details)
 
 
+def verify_g24_unit_fidelity(md_path: Path) -> RuleResult:
+    """G24 单位保真：unit_report 中 high 且未处置的单位冲突 = 0（已豁免显示计数）。"""
+    r = check_g24(md_path)
+    return RuleResult(name='G24_UNIT_FIDELITY', passed=r.passed,
+                      message=r.message, details=r.details)
+
+
 def verify_g21_section_paragraphs(md_path: Path) -> RuleResult:
     """G21 单节段落数：叶子小节散文段 ≤ 8 且正文 ≤ 1200 字。"""
     r = check_g21(md_path)
@@ -1023,6 +1030,8 @@ RULES: list[tuple[str, Callable]] = [
     # v5.8 新增:词法保真(G20b 未裁决词 / G23 lexical_report 高置信未处置)
     ('G20B_PENDING_TERMS', verify_g20b_pending_terms),
     ('G23_LEXICAL_HIGH_CONF', verify_g23_lexical_high_conf),
+    # v5.9 新增:单位保真(G24 unit_report high 未处置 = 0)
+    ('G24_UNIT_FIDELITY', verify_g24_unit_fidelity),
     # v4.21 B1 8 项(9f94ecd 覆盖丢失,恢复以兼容测试与 enforce_post_merge_4steps)
     ('NO_ROLE_PERSONA_EXTENDED', verify_no_role_persona_extended),
     ('HIERARCHICAL_NUMBERING', verify_hierarchical_numbering),
