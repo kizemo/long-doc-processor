@@ -317,3 +317,6 @@
 ### 8.11 medium=53 逐条复核闭环（2026-12-27 第三轮）
 - 4 处修正（L223 565→515 万、L227“一万”不补单位、删 L577 混合口径残留行、L1048 35 万个流量算式）+ 48 token 经源/音频确认 --keep 豁免；`unit_fidelity_audit` high=0 / medium=0。
 - `_v57_build.py` gate_fail=0（cleaned 146,553 B / final 196,637 B / recap 61,588 B）；复核表 `tmp\unit_review_v57.md`、keep 清单 `tmp\unit_keep_v57.txt`、终版报告 `tmp\unit_report_v57_final.md`。详见 handoff §AP。
+
+### 8.12 遗留口径确认（2026-12-27 晚）
+- 复核 §AP / §8.11 与 clean L243–L256：唯一待作者裁决项为月度表合计 442.7 万 vs 口播 515 万（差额 72.3 万，音频未解释）；表已并列双口径并注明待核，正文 515 万目标保留，分项未改。其余（L256 10 月 147 万、L1781 原话保留、S5 113 条、medium 53）均已闭环。详见 handoff §AQ。
