@@ -45,7 +45,10 @@ class TestRuleLoading(unittest.TestCase):
             self.assertIn('from', r)
             self.assertIn('to', r)
             self.assertIn('context', r)
-            self.assertNotEqual(r['from'], r['to'], "from == to 是无效规则")
+            # from == to 为 v4.22 phonetic 兜底条(同音变体捕获)的合法写法,
+            # 如 控点击/相似品跟投/词包;只要求字段非空。
+            self.assertTrue(r['from'].strip(), "from 不应为空")
+            self.assertTrue(r['to'].strip(), "to 不应为空")
 
     def test_load_missing_file(self):
         """加载不存在的文件抛 FileNotFoundError"""

@@ -34,7 +34,9 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from pathlib import Path
+from typing import Callable
 
 DEFAULT_MODEL = os.environ.get("LDP_LLM_MODEL", "claude-sonnet-4-5")
 
@@ -153,6 +155,140 @@ def call_vision(prompt: str, image_paths: list[Path],
     except Exception as e:
         LLM_CALL_FAILURES += 1
         raise LLMBackendError("LLM 调用失败(model=%s): %s" % (model, e)) from e
+
+
+def _call_vision_or_raise(
+    prompt: str, image_paths: list[Path], model: str = "claude-sonnet-4-5"
+) -> str:
+    """v4.21 遗留底层调用:失败抛异常、空串不抛(供 safe_llm_call 区分 error vs empty)。"""
+    try:
+        from anthropic import Anthropic
+    except ImportError as e:
+        raise RuntimeError("anthropic SDK not installed. Run: pip install anthropic") from e
+
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise RuntimeError("ANTHROPIC_API_KEY not set")
+
+    import base64
+
+    client = Anthropic(api_key=api_key)
+    content = [{"type": "text", "text": prompt}]
+    for img_path in image_paths:
+        if not img_path.exists():
+            print(f"WARN: image not found: {img_path}", file=sys.stderr)
+            continue
+        ext = img_path.suffix.lower()
+        mime = "image/jpeg" if ext in (".jpg", ".jpeg") else "image/png"
+        img_b64 = base64.standard_b64encode(img_path.read_bytes()).decode("ascii")
+        content.append({
+            "type": "image",
+            "source": {"type": "base64", "media_type": mime, "data": img_b64},
+        })
+
+    msg = client.messages.create(
+        model=model,
+        max_tokens=4096,
+        messages=[{"role": "user", "content": content}],
+    )
+    return msg.content[0].text if msg.content else ""
+
+
+# safe_llm_call ----------------------------------------------------
+# 整合跨项目踩坑模式 M-01/M-02/M-12:
+#   - M-01:返回 status 而非 raise,调用方按 7 种 status 分流
+#   - M-02:minimal_prompt 兜底(empty/error 时降级到最简 prompt)
+# status ∈ {"ok", "empty", "timeout", "error", "rate_limited", "no_api_key", "no_sdk"}
+
+
+def safe_llm_call(
+    prompt: str,
+    *,
+    model: str = "claude-sonnet-4-5",
+    max_retries: int = 3,
+    timeout: int = 120,
+    backoff: float = 2.0,
+    on_status: Callable[[str], None] | None = None,
+    minimal_prompt: str | None = None,
+    call_fn: Callable[[str], str] | None = None,
+) -> tuple[str, str]:
+    """统一 LLM 调用,带 timeout / retry / backoff / status 分流(M-02 经验)。
+
+    call_fn: 可选注入的后端调用(接收 prompt 返回文本)。传入时跳过 SDK/API key
+    检查,便于调用方复用模块内可测试/可打桩的 call_vision,也便于单测。
+
+    Returns:
+        (response_text, status)
+        status ∈ {"ok", "empty", "timeout", "error", "rate_limited", "no_api_key", "no_sdk"}
+    """
+    def _emit(s: str) -> None:
+        if on_status is not None:
+            try:
+                on_status(s)
+            except Exception:
+                pass
+
+    if call_fn is None:
+        try:
+            from anthropic import Anthropic  # noqa: F401
+        except ImportError:
+            _emit("no_sdk")
+            return "", "no_sdk"
+
+        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        if not api_key:
+            _emit("no_api_key")
+            return "", "no_api_key"
+
+    def _call_once(p: str) -> str:
+        if call_fn is not None:
+            return call_fn(p)
+        return _call_vision_or_raise(p, [], model=model)
+
+    last_status = "error"
+    for attempt in range(1, max_retries + 1):
+        start_ts = time.time()
+        try:
+            text = _call_once(prompt)
+            elapsed = time.time() - start_ts
+        except Exception as e:
+            elapsed = time.time() - start_ts
+            err_str = str(e).lower()
+            if "429" in err_str or "rate" in err_str:
+                last_status = "rate_limited"
+                _emit(f"rate_limited (attempt {attempt})")
+                wait = backoff * (2 ** (attempt - 1))
+                time.sleep(min(wait, 60))
+                continue
+            last_status = "error"
+            _emit(f"error (attempt {attempt}, elapsed={elapsed:.1f}s): {type(e).__name__}: {e}")
+            if attempt < max_retries:
+                time.sleep(backoff)
+            continue
+
+        if not text or not text.strip():
+            last_status = "empty"
+            _emit(f"empty (attempt {attempt}, elapsed={elapsed:.1f}s)")
+            if attempt < 2 and minimal_prompt is None:
+                time.sleep(backoff)
+                continue
+            if attempt < 2 and minimal_prompt is not None:
+                prompt = minimal_prompt
+                time.sleep(backoff)
+                continue
+            break
+
+        if elapsed > timeout:
+            last_status = "timeout"
+            _emit(f"timeout (attempt {attempt}, elapsed={elapsed:.1f}s > {timeout}s)")
+            if attempt < max_retries:
+                time.sleep(backoff)
+            continue
+
+        _emit(f"ok (attempt {attempt}, elapsed={elapsed:.1f}s)")
+        return text, "ok"
+
+    return "", last_status
 
 
 if __name__ == "__main__":

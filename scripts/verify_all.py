@@ -676,6 +676,320 @@ def collect_figure_errors(md_path: Path) -> list[dict]:
 
 # 规则注册表 ----------------------------------------------------
 
+# 旧版扩展规则恢复(9f94ecd 覆盖丢失;测试与 enforce_post_merge_4steps 依赖) ----
+
+def verify_h4_total_max(md_path: Path) -> RuleResult:
+    """H4-TOTAL-MAX (v4.4):全文 H4 ≤ 50。(v4.25 起不再注册进 RULES,保留函数兼容测试)"""
+    content = read_file_safely(md_path)
+    h4_count = sum(1 for line in content.splitlines()
+                   if line.startswith('#### ') and not line.startswith('##### '))
+    return RuleResult(
+        name='H4_TOTAL_MAX',
+        passed=h4_count <= 50,
+        message=f"H4 数 {h4_count} {'≤' if h4_count <= 50 else '>'} 50",
+    )
+
+
+def verify_no_role_persona_extended(md_path: Path) -> RuleResult:
+    """NO-ROLE-PERSONA-EXTENDED (v4.17) + M-07:扫描所有段落+表格单元格。"""
+    content = read_file_safely(md_path)
+    bad_keywords = [
+        '学员', '讲师', '主讲导师', '大力老师', '授课老师', '教练',
+    ]
+    bad_phrases = [
+        '讲师指出', '讲师总结', '讲师举例', '学员搜索时', '学员常见的错误',
+        '有学员', '学员提问', '学员在选品时', '某学员', '某学员提出',
+    ]
+    # 引号内豁免的正则(整段被引号包围)
+    _QUOTE_EXEMPT_RE = re.compile(
+        r'["\u201c\u201d「][^"\u201c\u201d」]*?'
+        r'(讲师|学员|主讲导师|大力老师|授课老师|教练)[^"\u201c\u201d」]*?["\u201d」]'
+    )
+    found: list[str] = []
+
+    lines = content.splitlines()
+    in_code = False
+    in_table = False
+    for i, line in enumerate(lines):
+        if line.strip().startswith('```'):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        is_table_row = line.strip().startswith('|') and line.strip().endswith('|')
+        if is_table_row:
+            in_table = True
+        elif line.strip() == '':
+            in_table = False
+
+        if _QUOTE_EXEMPT_RE.search(line):
+            continue
+
+        for phrase in bad_phrases:
+            if phrase in line:
+                found.append(f"line {i+1}: {phrase!r} in {line.strip()[:60]!r}")
+                break
+        else:
+            for kw in bad_keywords:
+                if kw in line:
+                    if in_table or is_table_row:
+                        found.append(f"line {i+1} (table): {kw!r} in {line.strip()[:60]!r}")
+                        break
+                    found.append(f"line {i+1}: {kw!r} in {line.strip()[:60]!r}")
+                    break
+
+    return RuleResult(
+        name='NO_ROLE_PERSONA_EXTENDED',
+        passed=len(found) == 0,
+        message=f"{len(found)} 处角色主语" if found else 'PASS',
+        details=found[:5],
+    )
+
+
+def verify_hierarchical_numbering(md_path: Path) -> RuleResult:
+    """HIERARCHICAL-NUMBERING (v4.17) + M-05:严格匹配 `N.` / `N.M` / `N.M.K`。"""
+    content = read_file_safely(md_path)
+    h2_re = re.compile(r'^##\s+(\d+)\.\s+\S')
+    h3_re = re.compile(r'^###\s+(\d+)\.(\d+)\s+\S')
+    h4_re = re.compile(r'^####\s+(\d+)\.(\d+)\.(\d+)\s+\S')
+    issues: list[str] = []
+    last_h2 = 0
+    last_h3_per_h2: dict[int, int] = {}
+    last_h4_per_h3: dict[tuple[int, int], int] = {}
+
+    for i, line in enumerate(content.splitlines()):
+        m2 = h2_re.match(line)
+        m3 = h3_re.match(line)
+        m4 = h4_re.match(line)
+        if m2:
+            n = int(m2.group(1))
+            if last_h2 > 0 and n != last_h2 + 1:
+                issues.append(f"line {i+1}: H2 跳号 {last_h2} → {n}")
+            last_h2 = n
+            last_h3_per_h2[n] = 0
+        elif m3:
+            h2_n = last_h2
+            h3_n = int(m3.group(2))
+            expected_h2 = int(m3.group(1))
+            if expected_h2 != h2_n:
+                issues.append(f"line {i+1}: H3 的 H2 编号 {expected_h2} ≠ 当前 H2 {h2_n}")
+            last = last_h3_per_h2.get(h2_n, 0)
+            if last > 0 and h3_n != last + 1:
+                issues.append(f"line {i+1}: H3 跳号 {last} → {h3_n}")
+            last_h3_per_h2[h2_n] = h3_n
+        elif m4:
+            h2_n = last_h2
+            h3_n = int(m4.group(2))
+            h4_n = int(m4.group(3))
+            key = (h2_n, h3_n)
+            last = last_h4_per_h3.get(key, 0)
+            if last > 0 and h4_n != last + 1:
+                issues.append(f"line {i+1}: H4 跳号 {last} → {h4_n}")
+            last_h4_per_h3[key] = h4_n
+
+    return RuleResult(
+        name='HIERARCHICAL_NUMBERING',
+        passed=len(issues) == 0,
+        message=f"{len(issues)} 处编号问题" if issues else 'PASS',
+        details=issues[:5],
+    )
+
+
+def verify_no_single_line_blockquote_callout(md_path: Path) -> RuleResult:
+    """NO-SINGLE-LINE-BLOCKQUOTE-CALLOUT (v4.18):单行 `>` 引用块不应作视觉强调。"""
+    content = read_file_safely(md_path)
+    lines = content.splitlines()
+    issues: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith('>'):
+            j = i
+            while j < len(lines) and lines[j].strip().startswith('>'):
+                j += 1
+            block_size = j - i
+            if block_size == 1:
+                issues.append(f"line {i+1}: 单行 `>` blockquote:{line[:60]!r}")
+            i = j
+        else:
+            i += 1
+
+    return RuleResult(
+        name='NO_SINGLE_LINE_BLOCKQUOTE_CALLOUT',
+        passed=len(issues) == 0,
+        message=f"{len(issues)} 处单行 callout" if issues else 'PASS',
+        details=issues[:5],
+    )
+
+
+def verify_h3_lecturer_bio_extended(md_path: Path) -> RuleResult:
+    """H3-LECTURER-BIO 扩展 (v4.14):在 v4.9 基础上加 9 类黑名单词。"""
+    content = read_file_safely(md_path)
+    bad_keywords = [
+        '讲师资历', '讲师简介', '讲师介绍', '自我介绍',
+        '讲师背景', '主讲导师', '讲师自我介绍', '关于讲师', '关于主讲',
+        '主讲人资历', '直播核心主题', '课程预告', '线下', '招生', '系统课',
+        '主讲人介绍', '老师介绍', '讲师资历介绍',
+    ]
+    found: list[str] = []
+    for i, line in enumerate(content.splitlines()):
+        m = re.match(r'^#{2,4}\s+(.+)$', line)
+        if not m:
+            continue
+        title = m.group(1)
+        for kw in bad_keywords:
+            if kw in title:
+                found.append(f"line {i+1}: {line.strip()[:60]!r} 含 {kw!r}")
+                break
+    return RuleResult(
+        name='H3_LECTURER_BIO_EXTENDED',
+        passed=len(found) == 0,
+        message=f"{len(found)} 个讲师资历类标题(扩展)" if found else 'PASS',
+        details=found[:5],
+    )
+
+
+def verify_training_ad_chapter_extended(md_path: Path) -> RuleResult:
+    """TRAINING-AD-CHAPTER 扩展 (v4.14):加 4 类广告关键词。"""
+    content = read_file_safely(md_path)
+    keywords = [
+        '陪跑', '服务体系', '年费', '高客单服务',
+        '1v1 辅导课程', '一对一辅导课程', '线下诊断服务',
+        '工程师协助搭建', '课程原价', '扫码加入',
+        '会员价', '购物车链接报名', '线下系统课程', '线下 N 天',
+    ]
+    found: list[str] = []
+    for i, line in enumerate(content.splitlines()):
+        m = re.match(r'^##\s+(.+)$', line)
+        if not m:
+            continue
+        title = m.group(1)
+        for kw in keywords:
+            if kw in title:
+                found.append(f"line {i+1}: H2 {title!r} 含广告关键词 {kw!r}")
+                break
+    return RuleResult(
+        name='TRAINING_AD_CHAPTER_EXTENDED',
+        passed=len(found) == 0,
+        message=f"{len(found)} 个培训广告章(扩展)" if found else 'PASS',
+        details=found[:5],
+    )
+
+
+def verify_img_size_within_limit(md_path: Path) -> RuleResult:
+    """img_size_within_limit (v4.19 + B1):markdown 引用图片 ≤ 200KB + ≤ 800x600。"""
+    content = read_file_safely(md_path)
+    img_re = re.compile(r'!\[.*?\]\(([^)]+)\)')
+    issues: list[str] = []
+
+    try:
+        from PIL import Image  # type: ignore
+    except ImportError:
+        return RuleResult(name='IMG_SIZE_WITHIN_LIMIT', passed=True, message='(PIL 未装,跳过)')
+
+    base = md_path.parent
+    for m in img_re.finditer(content):
+        src = m.group(1).strip()
+        if src.startswith(('http://', 'https://', 'data:')):
+            continue
+        src_clean = src.split('?', 1)[0].split('#', 1)[0]
+        img_path = (base / src_clean).resolve()
+        if not img_path.exists():
+            continue
+        try:
+            size_kb = img_path.stat().st_size / 1024
+            if size_kb > 200:
+                issues.append(f"{src}: {size_kb:.1f}KB > 200KB")
+                continue
+            with Image.open(img_path) as im:
+                w, h = im.size
+                if w > 800 or h > 600:
+                    issues.append(f"{src}: {w}x{h} > 800x600")
+        except Exception as e:
+            issues.append(f"{src}: 读取失败 {type(e).__name__}: {e}")
+
+    return RuleResult(
+        name='IMG_SIZE_WITHIN_LIMIT',
+        passed=len(issues) == 0,
+        message=f"{len(issues)} 张超限图" if issues else 'PASS',
+        details=issues[:5],
+    )
+
+
+def verify_no_path_traversal(md_path: Path) -> RuleResult:
+    """no_path_traversal (B1):md 中图片/链接不应含 `..`。"""
+    content = read_file_safely(md_path)
+    img_re = re.compile(r'!\[.*?\]\(([^)]+)\)')
+    link_re = re.compile(r'(?<!!)\[([^\]]+)\]\(([^)]+)\)')
+    issues: list[str] = []
+
+    for m in img_re.finditer(content):
+        src = m.group(1).strip()
+        if src.startswith(('http://', 'https://', 'data:')):
+            continue
+        if '..' in src:
+            issues.append(f"img src 含 `..`:{src!r}")
+
+    for m in link_re.finditer(content):
+        text, target = m.group(1), m.group(2)
+        if target.startswith(('http://', 'https://', 'mailto:', '#')):
+            continue
+        if '..' in target:
+            issues.append(f"link {text!r} 路径含 `..`:{target!r}")
+
+    return RuleResult(
+        name='NO_PATH_TRAVERSAL',
+        passed=len(issues) == 0,
+        message=f"{len(issues)} 处路径穿越" if issues else 'PASS',
+        details=issues[:5],
+    )
+
+
+def verify_no_doc_meta_header_blockquote(md_path: Path) -> RuleResult:
+    """NO-DOC-META-HEADER-BLOCKQUOTE (B1):H1 下紧跟 blockquote 元描述 → FAIL。"""
+    content = read_file_safely(md_path)
+    lines = content.splitlines()
+    h1_idx = -1
+    for i, line in enumerate(lines):
+        if line.startswith('# ') and not line.startswith('## '):
+            h1_idx = i
+            break
+    if h1_idx < 0:
+        return RuleResult(name='NO_DOC_META_HEADER_BLOCKQUOTE', passed=True)
+
+    j = h1_idx + 1
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    if j < len(lines) and lines[j].strip().startswith('>'):
+        bq = lines[j].strip()
+        return RuleResult(
+            name='NO_DOC_META_HEADER_BLOCKQUOTE',
+            passed=False,
+            message=f"H1 后紧跟 blockquote:{bq[:60]!r}",
+        )
+    return RuleResult(name='NO_DOC_META_HEADER_BLOCKQUOTE', passed=True)
+
+
+def verify_purify_fail_loud(md_path: Path) -> RuleResult:
+    """PURIFY_FAIL_LOUD (v4.21 C3):strict 产物不应残留 ERROR 标记。"""
+    content = read_file_safely(md_path)
+    error_patterns = [
+        r'\*\*ERROR\*\*[::]\s*LLM 净化失败',
+        r'\*\*ERROR\*\*[::]\s*LLM 失败',
+    ]
+    found: list[str] = []
+    for pat in error_patterns:
+        for m in re.finditer(pat, content):
+            line_no = content[:m.start()].count('\n') + 1
+            found.append(f"line {line_no}: {m.group(0)[:60]!r}")
+    return RuleResult(
+        name='PURIFY_FAIL_LOUD',
+        passed=len(found) == 0,
+        message=f"{len(found)} 处 ERROR 标记(strict 模式残留)" if found else 'PASS',
+        details=found[:5],
+    )
+
+
 RULES: list[tuple[str, Callable]] = [
     # 基础 3 项
     ('FRONTMATTER', verify_frontmatter),
@@ -709,6 +1023,17 @@ RULES: list[tuple[str, Callable]] = [
     # v5.8 新增:词法保真(G20b 未裁决词 / G23 lexical_report 高置信未处置)
     ('G20B_PENDING_TERMS', verify_g20b_pending_terms),
     ('G23_LEXICAL_HIGH_CONF', verify_g23_lexical_high_conf),
+    # v4.21 B1 8 项(9f94ecd 覆盖丢失,恢复以兼容测试与 enforce_post_merge_4steps)
+    ('NO_ROLE_PERSONA_EXTENDED', verify_no_role_persona_extended),
+    ('HIERARCHICAL_NUMBERING', verify_hierarchical_numbering),
+    ('NO_SINGLE_LINE_BLOCKQUOTE_CALLOUT', verify_no_single_line_blockquote_callout),
+    ('H3_LECTURER_BIO_EXTENDED', verify_h3_lecturer_bio_extended),
+    ('TRAINING_AD_CHAPTER_EXTENDED', verify_training_ad_chapter_extended),
+    ('IMG_SIZE_WITHIN_LIMIT', verify_img_size_within_limit),
+    ('NO_PATH_TRAVERSAL', verify_no_path_traversal),
+    ('NO_DOC_META_HEADER_BLOCKQUOTE', verify_no_doc_meta_header_blockquote),
+    # v4.21 C3 strict fail-loud
+    ('PURIFY_FAIL_LOUD', verify_purify_fail_loud),
 ]
 
 

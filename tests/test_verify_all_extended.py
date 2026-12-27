@@ -26,7 +26,7 @@ type: lecture
 
 ## 1. 第一章
 
-引言段:这是某母婴店的案例,因为 GMV 提升 30%。
+引言段：这是某母婴店的案例，因为 GMV 提升 30%。
 
 ### 1.1 案例 A
 
@@ -42,7 +42,7 @@ content
 
 ## 2. 第二章
 
-引言段:这是某服装店的案例。
+引言段：这是某服装店的案例。
 
 ### 2.1 数据
 
@@ -230,7 +230,10 @@ class TestVerifyH4PerH3Max(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_fail_4_h4(self):
-        md = """# Title\n\n## 1. 一章\n\n### 1.1 sub\n\n#### 1.1.1 a\n#### 1.1.2 b\n#### 1.1.3 c\n#### 1.1.4 d\n"""
+        # v4.24 起 H4_PER_H3_MAX=10(原 3 过严),超过 10 个 H4 才失败
+        md = """# Title\n\n## 1. 一章\n\n### 1.1 sub\n\n""" + "".join(
+            f"#### 1.1.{i} h{i}\n" for i in range(1, 12)
+        )
         path, tmp = _write_md(md)
         try:
             result = verify_h4_per_h3_max(path)
