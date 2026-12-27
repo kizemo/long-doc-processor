@@ -63,7 +63,14 @@ DEFAULT_TERMS = [
 # 课堂框架词（硬禁）与口语填充词
 BANNED = ["课程", "讲师", "讲课", "课堂", "授课", "同学们", "学员", "分享者", "答疑"]
 ORAL = ["其实", "基本上", "就是说", "然后呢", "对吧", "你知道吗", "我跟你讲",
-        "你看啊", "那么", "反正", "的话", "这个这个", "我们来看一下", "大家觉得"]
+        "你看啊", "那么", "反正", "的话", "这个这个", "我们来看一下", "大家觉得",
+        # 与 check_quality_gates.ORAL_EXTENDED 对齐（G22 门禁判红口径）
+        "能理解吗", "我们来看", "刚才说过", "对不对", "是吧", "你会发现",
+        "我举个例子", "说白了", "讲白了", "你们知道", "是不是这样", "怎么办呢"]
+# 禁用词含子串判定（如「也就是说」含「就是说」、「那么明显」含「那么」），给模型明确的改写指引
+ORAL_HINT = ("\n   （注意：子串同样违规——「也就是说/就是说」改为「即」；「那么」删除或改为「则/因此」；"
+             "「…的话」改为「…时/若」；「说白了/讲白了」改为「即」；「你会发现」改为「可见」；"
+             "「能理解吗」「刚才说过」删除或改为「前文已述」；「其实」「反正」「对吧」「是吧」删除）")
 
 CHUNK_PROMPT = """你是一名中文长文编辑。下面是一份长文的正文（由语音转写整理而成），请在不丢失任何信息的前提下，做「精炼 + 去口语 + 结构化」改写。
 
@@ -84,6 +91,10 @@ CHUNK_PROMPT = """你是一名中文长文编辑。下面是一份长文的正�
 5. **保留人称**：原文的「我／我们」等第一人称可以保留（作者自述与团队视角属于内容本身）。
 6. **段落长度**：普通段落 1-3 句；超过 {limit} 字的段落必须拆开或转为列表。
 7. 输出体例：Markdown 正文，段落之间空一行，列表用 `- ` 或 `1. `，不要新建表格。
+8. **成句与通顺**：每个句子必须主谓（或主谓宾）完整、语义通顺。发现缺主语、残句、名词化堆叠
+   （错误例：「标准是在过去一年同时运营这 200 个品牌」「结果是在一个月内完成了目标的五倍」）、
+   两句硬粘连时，必须改写为完整通顺的句子（数值、术语、事实仍须原样守恒）；
+   原文是问答句改为陈述句时必须补出主体（我们 / 团队 / 该品牌）；不得为压缩而删去主语造成残句。
 
 【原文】
 {content}
@@ -255,8 +266,38 @@ def validate_common(src: str, out: str, terms: list[str]) -> list[str]:
         problems.append("术语丢失：" + ",".join(miss_term[:8]))
     bad = [w for w in BANNED + ORAL if w in out]
     if bad:
-        problems.append("出现禁用词：" + ",".join(sorted(set(bad))[:8]))
+        msg = "出现禁用词：" + ",".join(sorted(set(bad))[:8])
+        # 附带违规词所在原句片段，帮助模型定位改写位置
+        snippets = []
+        for w in sorted(set(bad))[:4]:
+            idxs = [m.start() for m in re.finditer(re.escape(w), out)]
+            segs = ["…" + out[max(0, i - 14):i + len(w) + 16].replace("\n", " ") + "…"
+                    for i in idxs[:6]]
+            snippets.append("%s×%d：%s" % (w, len(idxs), "、".join(segs)))
+        if snippets:
+            msg += "；位置：" + " | ".join(snippets)
+        problems.append(msg)
     return problems
+
+
+_RESIDUAL_PATTERNS = (
+    re.compile(
+        r"(?:^|[。！？；\n])\s*(?:标准|结果|原因|问题|答案|目标|结论|依据|方法|逻辑|前提|核心|关键|本质|基础|判断|原则)"
+        r"(?:就)?是(?:在|对|把|将|由|从)"
+    ),
+    re.compile(r"(?:^|[。！？；\n])\s*(?:其|这|那)(?:就)?是(?:在|对|把|将|由|从)"),
+)
+
+
+def residual_fluency_flags(text: str) -> list[str]:
+    """v5.7 高精度缺主语/残句启发式：仅用于回填重试提示，不作为硬门禁。"""
+    t = str(text or "")
+    flags: list[str] = []
+    for rx in _RESIDUAL_PATTERNS:
+        for m in rx.finditer(t):
+            seg = t[m.start():m.start() + 42].replace("\n", " ").strip()
+            flags.append(seg)
+    return flags[:4]
 
 
 def validate_chunk(chunk: dict, out: str, terms: list[str]) -> list[str]:
@@ -334,10 +375,10 @@ def run_chunk(chunk: dict, model: str, terms: list[str], limit: int) -> dict:
         rec["status"] = "empty"
         return rec
     problems: list[str] = []
-    for attempt in (1, 2):
+    for attempt in (1, 2, 3):
         try:
             prompt = CHUNK_PROMPT.replace("{content}", chunk["body"]) \
-                .replace("{oral}", "、".join(ORAL)).replace("{limit}", str(limit))
+                .replace("{oral}", "、".join(ORAL) + ORAL_HINT).replace("{limit}", str(limit))
             out = ask(prompt, model, problems, 8000)
         except Exception as exc:
             rec["status"] = "error"
@@ -350,12 +391,19 @@ def run_chunk(chunk: dict, model: str, terms: list[str], limit: int) -> dict:
             rec["notes"].append("剔除模型多写的标题 %d 行" % len(dropped))
         problems = validate_chunk(chunk, out, terms)
         rec["attempts"] = attempt
-        if not problems:
+        soft = [] if problems else residual_fluency_flags(out)
+        if not problems and (not soft or attempt >= 3):
+            if soft:
+                rec["notes"].append("通顺提醒（未强制）：疑似残句：" + " | ".join(soft)[:120])
             rec["out_chars"] = len(out)
             rec["elapsed"] = round(time.time() - t0, 1)
             rec["text"] = put_tables_back(out, chunk["tables"])
             return rec
-        rec["notes"].append("第 %d 次未过：%s" % (attempt, "；".join(problems)))
+        msgs = list(problems)
+        if soft:
+            msgs.append("疑似缺主语/残句，请改写为完整主谓句：" + " | ".join(soft))
+        problems = msgs
+        rec["notes"].append("第 %d 次未过：%s" % (attempt, "；".join(msgs)))
     rec["status"] = "fallback"
     rec["out_chars"] = len(chunk["body"])
     rec["elapsed"] = round(time.time() - t0, 1)
@@ -369,10 +417,10 @@ def run_long(idx: int, text: str, model: str, terms: list[str], limit: int) -> d
     rec = {"idx": idx, "status": "ok", "notes": [], "in_chars": len(text),
            "out_chars": 0, "elapsed": 0.0, "attempts": 0, "text": text}
     problems: list[str] = []
-    for attempt in (1, 2):
+    for attempt in (1, 2, 3):
         try:
             prompt = LONG_PROMPT.replace("{content}", text) \
-                .replace("{oral}", "、".join(ORAL)).replace("{limit}", str(limit))
+                .replace("{oral}", "、".join(ORAL) + ORAL_HINT).replace("{limit}", str(limit))
             out = ask(prompt, model, problems, 4000)
         except Exception as exc:
             rec["status"] = "error"
@@ -393,6 +441,12 @@ def run_long(idx: int, text: str, model: str, terms: list[str], limit: int) -> d
     rec["elapsed"] = round(time.time() - t0, 1)
     rec["notes"].append("最终回退为原文")
     rec["text"] = text
+    # LLM 未能过校验：改用按句末标点边界的确定性拆分（不改文字）
+    parts = _split_sentences_to_limit(text, limit)
+    if parts:
+        rec["status"] = "ok"
+        rec["notes"][-1] = "LLM 未过，改用句子边界拆分（不改文字）"
+        rec["text"] = parts
     return rec
 
 
@@ -410,6 +464,145 @@ def assemble(pre: list[str], sections: list[dict], by_id: dict[str, dict]) -> st
             out.append("\n".join(sec["body"]).strip())
         out.append("")
     return "\n".join(out).rstrip() + "\n"
+
+
+def _is_prose_lines(lines: list[str]) -> bool:
+    first = lines[0].strip() if lines else ""
+    if not first:
+        return False
+    if first.startswith(("#", "|", ">", "```", "~~~", "<figure", "<div",
+                         "<table", "<img", "![", "<!--")):
+        return False
+    if re.match(r"^\[\[[A-Za-z_]+_\d+\]\]$", first):
+        return False
+    if LIST_RE.match(first):
+        return False
+    return True
+
+
+def _md_blocks(lines: list[str]) -> list[list[str]]:
+    out: list[list[str]] = []
+    cur: list[str] = []
+    for ln in lines:
+        if not ln.strip():
+            if cur:
+                out.append(cur)
+                cur = []
+        else:
+            cur.append(ln)
+    if cur:
+        out.append(cur)
+    return out
+
+
+HEAD_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+
+
+def merge_overflow_prose(text: str, max_prose: int = 8, max_chars: int = 1200,
+                         max_para: int = 120) -> tuple[str, list[str]]:
+    """S3 精炼会拆段，可能让某个叶子节散文段超过 G21 上限。
+
+    这里对超限的叶子节，把相邻的短散文段两两合并（只合并换行，不改任何文字），
+    合并后段落长度不超过 max_para；直到散文段 ≤ max_prose。返回 (新文本, 说明列表)。
+    """
+    lines = text.splitlines()
+    heads: list[tuple[int, int, str]] = []  # (行号0基, 级别, 标题)
+    in_fence = False
+    for i, ln in enumerate(lines):
+        st = ln.strip()
+        if st.startswith("```") or st.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = HEAD_RE.match(ln)
+        if m:
+            heads.append((i, len(m.group(1)), m.group(2).strip()))
+
+    # 找出叶子节：标题之后到下一个同级/更高级标题之间没有更深标题
+    ranges: list[tuple[int, int, int, str]] = []  # (body_s, body_e, level, title)
+    for pos, (li, lv, title) in enumerate(heads):
+        if lv < 2 or lv > 4:
+            continue
+        end = len(lines)
+        leaf = True
+        for lj, lvj, _t in heads[pos + 1:]:
+            if lvj <= lv:
+                end = lj
+                break
+            if lvj > lv:
+                leaf = False
+        if leaf:
+            ranges.append((li + 1, end, lv, title))
+
+    notes: list[str] = []
+    # 逆序处理，避免行号漂移
+    for bs, be, lv, title in sorted(ranges, key=lambda x: -x[0]):
+        body = lines[bs:be]
+        blocks = _md_blocks(body)
+        prose_idx = [i for i, b in enumerate(blocks) if _is_prose_lines(b)]
+        chars = len(re.sub(r"\s+", "", "\n".join(body)))
+        if len(prose_idx) <= max_prose and chars <= max_chars:
+            continue
+        before = len(prose_idx)
+        merged_pairs = 0
+        while len(prose_idx) > max_prose:
+            best = None
+            for a, b in zip(prose_idx, prose_idx[1:]):
+                if b != a + 1:
+                    continue
+                t1 = "\n".join(blocks[a]).strip()
+                t2 = "\n".join(blocks[b]).strip()
+                merged = t1 + t2
+                if len(merged) <= max_para and (best is None or len(merged) < best[0]):
+                    best = (len(merged), a, b, merged)
+            if best is None:
+                break
+            _ln, a, b, merged = best
+            blocks[a] = [merged]
+            del blocks[b]
+            blocks_out: list[list[str]] = []
+            # 重组：块之间补空行
+            new_body: list[str] = []
+            for k, blk in enumerate(blocks):
+                if k:
+                    new_body.append("")
+                new_body.extend(blk)
+            body = new_body
+            merged_pairs += 1
+            blocks = _md_blocks(body)
+            prose_idx = [i for i, bb in enumerate(blocks) if _is_prose_lines(bb)]
+        if merged_pairs:
+            lines[bs:be] = body
+            notes.append("L%d H%d %s：合并 %d 对相邻短段落（散文段 %d→%d，未改文字）"
+                         % (bs, lv, title[:24], merged_pairs, before, len(prose_idx)))
+    new_text = "\n".join(lines)
+    if text.endswith("\n") and not new_text.endswith("\n"):
+        new_text += "\n"
+    return new_text, notes
+
+
+def _split_sentences_to_limit(text: str, limit: int) -> str:
+    """把一段超长正文按句末标点边界拆成多段（不改文字），每段 ≤ limit；做不到返回空串。"""
+    s = text.strip()
+    sents = [x.strip() for x in re.split(r"(?<=[。！？；!?;])", s) if x.strip()]
+    if len(sents) < 2:
+        return ""
+    parts: list[str] = []
+    cur = ""
+    for sen in sents:
+        if len(sen) > limit:
+            return ""
+        if cur and len(cur) + len(sen) > limit:
+            parts.append(cur)
+            cur = sen
+        else:
+            cur += sen
+    if cur:
+        parts.append(cur)
+    if len(parts) < 2:
+        return ""
+    return "\n\n".join(parts)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -501,6 +694,11 @@ def main(argv: list[str] | None = None) -> int:
         rows = [("#%d" % i, recs[i]["status"], recs[i]["in_chars"], recs[i]["out_chars"],
                  recs[i]["notes"]) for i in sorted(recs)]
 
+    new_md, merge_notes = merge_overflow_prose(new_md)
+    if merge_notes:
+        for n in merge_notes:
+            print("[refine] 段数修复 %s" % n, flush=True)
+
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     dst_path.write_text(new_md, encoding="utf-8", newline="\n")
     print("[refine] DONE ok=%d fallback=%d error=%d 用时 %.1fs"
@@ -511,7 +709,12 @@ def main(argv: list[str] | None = None) -> int:
               "- 模式：%s" % args.mode, "- 源：`%s`" % src_path, "- 产物：`%s`" % dst_path,
               "- 模型：`%s`" % (args.model or "默认"),
               "- 结果：ok=%d / fallback=%d / error=%d" % (ok, fb, er),
-              "", "## 逐块明细", "", "| 块 | 状态 | 输入 | 输出 | 说明 |", "|---|---|---|---|---|"]
+              "", "## 段数修复（G21：合并相邻短段落，不改文字）"]
+        if merge_notes:
+            rl.extend("- " + n for n in merge_notes)
+        else:
+            rl.append("- 无（无叶子节超出散文段/字数上限）")
+        rl.extend(["", "## 逐块明细", "", "| 块 | 状态 | 输入 | 输出 | 说明 |", "|---|---|---|---|---|"])
         for (rid, st, ic, oc, notes) in rows:
             rl.append("| %s | %s | %d | %d | %s |" % (
                 rid, st, ic, oc, ("；".join(notes) or "校验通过").replace("|", "/")[:180]))

@@ -1,5 +1,5 @@
 {
-  "_comment": "post_pass_terms.py 使用的上下文安全替换规则。context 为空字符串时不限制上下文。from/to 为必填。",
+  "_comment": "post_pass_terms.py 使用的上下文安全替换规则。context 为空字符串时不限制上下文。from/to 为必填。v5.3：默认库不收 ≤2 字且无 context 的短词规则（如 心里→新客 / 心客→新客，曾在三胖_全店布局实测把「中心里面」改成「中新客面」）；这类规则须补 context，或放到 --terms 项目词表显式提供。",
   "_schema": {
     "rules": [
       {
@@ -12,8 +12,6 @@
   "rules": [
     {"from": "AI助力", "to": "AI 助力", "context": ""},
     {"from": "主图点击率低", "to": "主图点击率", "context": "优化"},
-    {"from": "心里", "to": "新客", "context": ""},
-    {"from": "心客", "to": "新客", "context": ""},
     {"from": "打爆", "to": "打散", "context": "同店"},
     {"from": "万象点睛", "to": "万相点睛", "context": ""},
     {"from": "万象点金", "to": "万相点睛", "context": ""},

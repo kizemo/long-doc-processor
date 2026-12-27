@@ -7,6 +7,7 @@
 """
 import argparse
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -18,8 +19,8 @@ os.environ['TRANSFORMERS_OFFLINE'] = '1'
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
-# 必须放在 HF_HUB_OFFLINE 之后 —— 离线标志要先设好再 import
-from faster_whisper import WhisperModel
+# faster_whisper 的 import 延迟到 transcribe_segment 内（HF_HUB_OFFLINE 之后）
+# —— 无 faster_whisper 的环境也能 import 本模块（测试 / 参数解析 / 热词工具）。
 
 sys.path.insert(0, str(Path(__file__).parent))
 from memory_guard import (  # noqa: E402
@@ -55,8 +56,66 @@ def _install_ceiling() -> None:
         log(f"  进程内 commit 硬上限: {limit} MB")
 
 
+HOTWORDS_SEP_RE = re.compile(r"[\n\r,，、;；|\t]+")
+DEFAULT_HOTWORDS_MAX_CHARS = 200
+
+
+def parse_hotwords_text(text: str) -> list[str]:
+    """把热词文本拆成去重保序的词条列表（跳过 `#` 注释行）。"""
+    terms: list[str] = []
+    seen: set[str] = set()
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        line = line.lstrip("-*• ").strip()
+        for token in HOTWORDS_SEP_RE.split(line):
+            t = token.strip().strip("\"'“”「」").strip()
+            if not t or t.startswith("#"):
+                continue
+            if t in seen:
+                continue
+            seen.add(t)
+            terms.append(t)
+    return terms
+
+
+def load_hotwords(inline: str = "", files: list[str] | None = None,
+                  inline_items: list[str] | None = None) -> list[str]:
+    """合并内联热词 / --hotwords 多值 / 热词文件 ⇒ 去重保序列表。
+
+    文件不存在 ⇒ FileNotFoundError（CLI 捕获后打印 ERROR 并退出 1）。
+    """
+    chunks: list[str] = []
+    if inline:
+        chunks.append(inline)
+    for item in inline_items or []:
+        if item:
+            chunks.append(item)
+    for f in files or []:
+        p = Path(f)
+        if not p.exists():
+            raise FileNotFoundError(str(p))
+        chunks.append(p.read_text(encoding="utf-8", errors="replace"))
+    return parse_hotwords_text("\n".join(chunks))
+
+
+def build_hotwords_text(terms: list[str], max_chars: int = DEFAULT_HOTWORDS_MAX_CHARS) -> str:
+    """把词表拼成注入文本（「、」连接），超出预算按整词截断。"""
+    out = ""
+    for t in terms:
+        if not t:
+            continue
+        cand = t if not out else f"{out}、{t}"
+        if len(cand) > max_chars:
+            break
+        out = cand
+    return out
+
+
 def transcribe_segment(mp3_path: Path, output_path: Path, model_size: str = 'large-v3',
-                       split_seconds: int = 600) -> None:
+                       split_seconds: int = 600, hotwords: str = '',
+                       initial_prompt: str = '') -> None:
     """转录单段录音,输出 md 格式(含时间戳)
 
     **为什么必须分段(2026-10-24 实测事故)**
@@ -89,6 +148,14 @@ def transcribe_segment(mp3_path: Path, output_path: Path, model_size: str = 'lar
 
     _install_ceiling()
 
+    if hotwords:
+        log(f"  热词注入: {len(hotwords)} 字 ({hotwords[:60]}{'…' if len(hotwords) > 60 else ''})")
+    if initial_prompt:
+        log(f"  初始提示词注入: {len(initial_prompt)} 字")
+
+    # 必须放在 HF_HUB_OFFLINE 之后 —— 离线标志要先设好再 import
+    from faster_whisper import WhisperModel
+
     # ComfyUI portable Python with CUDA(参考 memory reference_whisper_turbo_path.md)
     # 如果在 ComfyUI 环境运行,自动使用其 python
     model = WhisperModel(model_size, device='cuda', compute_type='float16')
@@ -116,8 +183,7 @@ def transcribe_segment(mp3_path: Path, output_path: Path, model_size: str = 'lar
     for idx, offset_samples in enumerate(range(0, len(audio), step)):
         chunk = audio[offset_samples:offset_samples + step]
         offset_s = offset_samples / 16000.0
-        segments, info = model.transcribe(
-            chunk,
+        kwargs = dict(
             language='zh',
             beam_size=5,
             vad_filter=True,
@@ -125,6 +191,11 @@ def transcribe_segment(mp3_path: Path, output_path: Path, model_size: str = 'lar
             # 逐段独立解码:防止上一段的上下文把这一段带进重复循环
             condition_on_previous_text=False,
         )
+        if hotwords:
+            kwargs['hotwords'] = hotwords
+        if initial_prompt:
+            kwargs['initial_prompt'] = initial_prompt
+        segments, info = model.transcribe(chunk, **kwargs)
         lang_prob = info.language_probability or lang_prob
         for seg in segments:
             text = seg.text.strip()
@@ -178,12 +249,42 @@ def main():
     parser.add_argument('--split-seconds', type=int, default=600,
                         help='转写窗口长度(秒)。分段转写让峰值内存与片长无关,'
                              '默认 600s;调小更省内存,调大上下文更连贯')
+    parser.add_argument('--hotwords', action='append', default=[],
+                        help='领域热词(可重复;逗号/顿号/分号/换行分隔);v5.4 P2 热词注入')
+    parser.add_argument('--hotwords-file', action='append', default=[],
+                        help='热词表文件(每行一个或分隔符分隔,# 开头为注释;可重复)')
+    parser.add_argument('--initial-prompt', default='',
+                        help='ASR 初始提示词(引导专有名词/术语写法)')
+    parser.add_argument('--initial-prompt-file', default='',
+                        help='初始提示词文件(UTF-8 文本);与 --initial-prompt 取拼接')
     args = parser.parse_args()
 
     mp3_path = Path(args.input).resolve()
     if not mp3_path.exists():
         print(f"ERROR: 输入文件不存在: {mp3_path}", file=sys.stderr)
         sys.exit(1)
+
+    # v5.4 P2: 热词 / 初始提示词注入(不传 ⇒ 旧行为不变)
+    try:
+        terms = load_hotwords(inline_items=args.hotwords, files=args.hotwords_file)
+    except FileNotFoundError as exc:
+        print(f"ERROR: 热词文件不存在: {exc}", file=sys.stderr)
+        sys.exit(1)
+    hotwords = build_hotwords_text(terms)
+    initial_prompt = args.initial_prompt or ''
+    if args.initial_prompt_file:
+        prompt_path = Path(args.initial_prompt_file)
+        if not prompt_path.exists():
+            print(f"ERROR: 初始提示词文件不存在: {prompt_path}", file=sys.stderr)
+            sys.exit(1)
+        extra_prompt = prompt_path.read_text(encoding='utf-8', errors='replace').strip()
+        initial_prompt = (
+            (initial_prompt + "\n" + extra_prompt).strip() if initial_prompt else extra_prompt
+        )
+    if terms:
+        log(f"  热词: {len(terms)} 个(注入上限 {DEFAULT_HOTWORDS_MAX_CHARS} 字)")
+    if initial_prompt:
+        log(f"  初始提示词: {len(initial_prompt)} 字")
 
     # 预算层:整轨解码 64 KB/s,先算峰值再决定要不要跑
     limit = int(os.environ.get("LDP_MEM_LIMIT_MB") or 0)
@@ -216,7 +317,8 @@ def main():
         cache_dir.mkdir(parents=True, exist_ok=True)
         output_path = cache_dir / f"{mp3_path.stem}.md"
 
-    transcribe_segment(mp3_path, output_path, args.model, split_seconds=args.split_seconds)
+    transcribe_segment(mp3_path, output_path, args.model, split_seconds=args.split_seconds,
+                       hotwords=hotwords, initial_prompt=initial_prompt)
 
 
 if __name__ == '__main__':

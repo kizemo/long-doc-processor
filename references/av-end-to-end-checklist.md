@@ -200,8 +200,14 @@ python scripts/transcribe_via_crv.py \
 python scripts/asr_faster_whisper.py \
   --input <audio.mp3> \
   --output <transcript.md> \
-  --model large-v3-turbo
+  --model large-v3-turbo \
+  --hotwords-file <热词表.txt> \
+  --initial-prompt "领域术语提示（可选）"
 ```
+
+> v5.4 P2：`--hotwords`（可重复）/ `--hotwords-file`（可重复，每行一个或逗号/顿号分隔，`#` 注释）
+> 注入 faster-whisper `hotwords`（拼接口径上限 200 字）；`--initial-prompt` / `--initial-prompt-file`
+> 注入 `initial_prompt`。都不传 ⇒ 与旧版行为一致。
 
 ### 1.3 强制约束
 
@@ -290,6 +296,7 @@ python scripts/merge_documents.py \
 - N.1 全文要点回顾(bullet list)
 - N.2 可执行行动清单(表格)
 - N.3 决策流程图(`因为 ... 所以 ...` 逻辑链)
+- 合成走 `scripts/summary_guard.py --compose`（仅当总结章是文末最后一个 H2 才替换 + 字数守恒，拒绝无条件截断；v5.3）
 
 ### 4.3 HTML 渲染
 

@@ -323,7 +323,7 @@ def plan_out(doc: Doc, out_dir: Path) -> list[Path]:
                      '组名要概括该组讲了什么，不要照抄条目名；'
                      '同一组内条目必须在逻辑上属于同一主题。'),
             'constraints': [
-                f'每组至少 {GROUP_MIN_ITEMS} 条，最多 {H4_PER_H3_MAX} 条',
+                f'每组至少 {GROUP_MIN_ITEMS} 条，最多 {H4_PER_H3_MAX} 条（仅 1 个条目的章允许单条成组）',
                 '所有 idx 必须恰好出现一次，不得重复、不得遗漏',
                 '组按原文顺序排列，组内条目也按原顺序',
                 '组名 8-18 字，不得含「第一天上午」这类场次标签，不得带编号',
@@ -391,7 +391,12 @@ def validate_plan(doc: Doc, plan: dict, allow_single: bool = False) -> list[str]
             problems.append(f'{tag}：组名含场次标签')
         if parse_heading_number(title)[0] is not None:
             problems.append(f'{tag}：组名不应自带编号')
-        if len(items) < GROUP_MIN_ITEMS and not allow_single:
+        # v5.3(P1-1): 只有 1 个条目的章天然只能单条成组 ⇒ 自动放行（无需 --allow-single）；
+        # 多条目章里拆出单条组仍按 GROUP_MIN_ITEMS 拒绝
+        chapter_item_count = (len(doc.chapters[ci - 1].items)
+                              if 0 < ci <= len(doc.chapters) else 0)
+        single_item_chapter = len(items) == 1 and chapter_item_count < GROUP_MIN_ITEMS
+        if len(items) < GROUP_MIN_ITEMS and not allow_single and not single_item_chapter:
             problems.append(f'{tag}：只有 {len(items)} 条，至少要 {GROUP_MIN_ITEMS} 条')
         if len(items) > H4_PER_H3_MAX:
             problems.append(f'{tag}：{len(items)} 条超过上限 {H4_PER_H3_MAX}')
