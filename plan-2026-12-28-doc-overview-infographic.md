@@ -1,7 +1,7 @@
 # 全文版 HTML 笔记「头部信息图」实施计划（2026-12-28）
 
 > 主题：在全文版笔记 `_final.html` 的头部新增一张**全文要点速览信息图**，提炼全文重点与核心内容。
-> 状态：**棒 1、棒 2、棒 3、棒 4 已完成**（生成器 + 渲染器 + 门禁 V21/V18 窄豁免 + 四份文档 + SKILL v5.11.0 + 项目侧全链重跑 + Edge 明暗两态验收 + 5 部署点同步），**已入库 `e8a5bc6` + `a34a0b0`（未推送）**；棒 5（窄屏验收闭合 P5）见 **§10.10**；棒 4 见 **§10.6–§10.8**，收口台账见 `docs/handoff-2026-12-28-doc-overview-infographic.md`。
+> 状态：**棒 1–棒 5 已完成并入库**（`e8a5bc6` + `a34a0b0` + `3d39ee0`，**未推送**）；**棒 6（窄屏可读性修法① CSS-only 横向滚动 + 窄屏守卫 + 5 部署点同步 + SKILL v5.13.0）已完成、实测通过，但 5 个文件改动仍留工作区未入库**，见 **§10.11**；棒 5 见 §10.10，棒 4 见 §10.6–§10.8，收口台账见 `docs/handoff-2026-12-28-doc-overview-infographic.md`（棒 6 结论见其 §11）。
 > 前序：`handoff-2026-12-25-ai-recorder-v5.md` §AU（= `plan-2026-12-27-v57-notes-quality.md` §8.16，第二步 recap 质量收口）。
 > 本计划**不重做** §AU 已完成的三项（生成器去套话 / R14–R15 门禁 / Edge 肉眼验收）。
 
@@ -595,3 +595,72 @@ SVG 布局：`viewBox="0 0 900 H"`，H 按内容算（预估 520–640）。L2 �
 - ✅ **全部改动已入库**（2026-12-28，用户逐文件点名授权）：21 个文件本地提交 = **`e8a5bc6`**；入库前全量回归 1160 passed；**未推送**（ahead 1）。
 - ⬜ **窄屏可读性修法三选一**（CSS-only 横向滚动 / 堆叠版式 / 维持现状）—— 产品决策
 - ⬜ mcode 部署点 54 个范围外文件差异（另议）
+
+### 10.11 棒 6（2026-12-28 完成：窄屏可读性修法① CSS-only 横向滚动 + 窄屏守卫 + 部署点同步；**未入库**）
+
+**本棒范围**：把 §10.10 末尾「窄屏可读性修法三选一」的**选项①**（CSS-only 窄屏横向滚动）落地 ——
+改 `scripts/markdown_to_html.py` 共享 CSS → 重新基线交付物 → 重跑 17 步门禁 → 重新同步 5 部署点 → 落台账。
+**未改渲染器逻辑、未改任何图元内容、未引入 JS、未引入新依赖。**
+
+**改了什么（仓库 2 个文件）**
+
+1. `scripts/markdown_to_html.py` 共享 CSS 新增一个窄屏块（置于既有 `@media (max-width: 560px)` 块之后）：
+
+```css
+@media screen and (max-width: 768px) {
+  body:not(.recap) .fig-v-custom { overflow-x: auto; }
+  body:not(.recap) .figbox[data-visual-role="overview"] { overflow-x: auto; }
+  body:not(.recap) .figbox .figsvg { min-width: 900px; }
+  body:not(.recap) .figbox[data-visual-role="overview"] .figsvg { min-width: 900px; }
+}
+```
+
+2. `tests/test_narrow_figures.py`（**新增**，6 例静态守卫）：窄屏查询存在且 screen-only / 概览 900 /
+   通用下限 900 / 规则全部限定 `body:not(.recap)` / 横向滚动只出现在窄屏块内 / 窄屏块无脚本。
+
+**实测数字（盘上回读 · Edge 无头 + 同源 iframe 真视口探针，5 行读数）**
+
+| 视口 | 页面横向溢出 | 越界元素 | 概览 900×527 渲染宽 / 有效字号 | 648×140 族 | 900×190 族 |
+|---|---|---|---|---|---|
+| 375 | **0**（360/360） | 0 | 900×527 / **13px** | 900×194 / 20.8px | 900×190 / **12px** |
+| 420 | **0**（405/405） | 0 | 900×527 / **13px** | 900×194 / 20.8px | 900×190 / **12px** |
+| 768 | **0**（753/753） | 0 | 900×527 / **13px** | 900×194 / 20.8px | 900×190 / **12px** |
+| 800（宽屏对照） | 0（785/785） | 0 | 715.81×419.14 / 10.3px | 701.63 / 16.2px | 701.63 / 9.4px |
+| recap@375 | 0（360/360） | 0 | recap 不受新规则影响（全部 `overflowX=visible`） | — | 276.63 / 4.8px |
+
+- **修复前 → 修复后**（375px 视口）：概览图最小有效字号 **5.4px → 13px**；900×190 族 **5.0px → 12px**；
+  648×140 族 8.7px → **20.8px**（下限 900 把它放大到 1.389×）。
+- **宽屏 800px 完全未变**（`narrowMQ=False`、`overflowX=visible`、`minWidth=0px`）⇒ 宽屏渲染路径零改动。
+- **recap 页零改动**（`<body class="recap">` ⇒ `body:not(.recap)` 不命中）⇒ recap 交付物 sha256 与棒 5 基线完全相同。
+
+**门禁与同步（盘上回读）**
+
+- 项目侧全链 `python _v58_build.py` ⇒ **17 步全 rc=0、`gate_fail=0`**；
+  `[diff] added=1 removed=0 overview_lines=1`；`[nums] v57=16 v58=16 identical=True` ⇒ **正文 16 图元零位移**。
+- 5 部署点同步：白名单 19 → **20 个文件**（新增 `tests/test_narrow_figures.py`）⇒ `round_sha_mismatch=none`、
+  `fail=0` ⇒ **20 文件 × 5 点 sha256 完全一致**（首轮每点复制 2 个；SKILL.md 升 v5.13 后再同步一轮，每点 1 个
+  ⇒ 累计 D-claude 3 / E-claude 3 / C-claude 0 / mcode 3 / workbuddy 3）；范围外差异仍 mcode 54 个（另议）。
+- 仓库全量回归：**1166 passed / 8 warnings / 10 subtests passed**（rc=0）。
+- 交付物新基线（盘上回读）：`_final.html` **211,088 B** / sha `9043d1e5fb3e96f…`（前基线 210,138 B，+950 = 窄屏 CSS）；
+  `_recap.html` **65,764 B** / sha `bbb8ea1df34483d9…`（与前基线**逐字节相同**）；
+  `_cleaned.md` **155,075 B** / sha `30c527c3a699433e…`（与前基线相同 ⇒ 正文未动）。
+
+**决策与取舍（本棒裁决）**
+
+1. **修法①**：CSS-only 横向滚动（不动渲染器）—— 用户已授权「需选方向时不回问，自动采用推荐方案」。
+2. **通用下限 = 900px**（= 最宽图元固有宽）⇒ 任何图元 SVG 都不被缩小；初版 640px 实测把 900×190 族
+   压到 0.711×（8.5px）⇒ **过程自修为 900px**（1.0×、12px），未回问（根因明确 + 代价可逆 + 有守卫兜底）。
+3. **三重作用域收口**：`body:not(.recap)`（recap 手动开关机制不动）+ `screen` 媒体查询（打印不受影响）+
+   显式选择器（不用 `:has()`，避免误伤含 `.fig-inter-*` 弹层的图元）。
+4. **已知取舍**：648×140 族窄屏被放大到 1.389×（文字 20.8px，略大于正文）；窄屏下 `.fig-insight` /
+   `figcaption` 随容器横向滚动（未加 sticky，避免遮挡图面）。
+5. **不扩大范围**：recap 页窄屏仍不可读（3.7–4.8px），修它要动 recap 侧作用域 ⇒ 另记待办，不在本棒动手。
+
+**剩余任务**
+
+- ⬜ **本棒 5 个仓库文件未入库**（`scripts/markdown_to_html.py`、`tests/test_narrow_figures.py`、
+  `SKILL.md`、本计划 §10.11、`docs/handoff-2026-12-28-doc-overview-infographic.md` §11）
+  —— 等用户逐文件点名（禁 `git add -A` / `git add .`）。
+- ⬜ **recap 页窄屏可读性**（另议；375px 下 3.7–4.8px）。
+- ⬜ mcode 部署点 54 个范围外文件差异（另议）。
+- ⬜ P4（概览图可见标题）—— 待产品决策。

@@ -209,6 +209,18 @@ a.fig-ref:hover { border-bottom-style: solid; }
   .fig-inter-tabs .fig-tab-l { font-size: .82em; padding: .2em .6em; }
   .fig-inter-check .fig-check-row { flex-wrap: wrap; }
 }
+/* 窄屏（≤768px）图元可读性（v5.13）：概览图是固定 viewBox 的等比缩放 SVG，
+   视口越窄图内文字被压得越小（375px 视口实测最小有效字号 ≈5px，不可读）。
+   改为「容器横向滚动 + SVG 下限 900px」：下限取最宽图元的固有宽度（概览 900×527 /
+   关系机制 900×190）⇒ 任何图元 SVG 都不再被缩小，最小有效字号 ≥12px；页面本身仍不横向溢出。
+   口径：① 只作用于长文页（body:not(.recap)），recap 页机制不动；
+        ② 只用 screen 媒体查询 ⇒ 打印不受影响；③ 不引入任何 JS。 */
+@media screen and (max-width: 768px) {
+  body:not(.recap) .fig-v-custom { overflow-x: auto; }
+  body:not(.recap) .figbox[data-visual-role="overview"] { overflow-x: auto; }
+  body:not(.recap) .figbox .figsvg { min-width: 900px; }
+  body:not(.recap) .figbox[data-visual-role="overview"] .figsvg { min-width: 900px; }
+}
 /* --- 语义色角色体系（v4.34 P3 · G-05）----------------------------------------
    5 个角色（主强调 / 次强调 / 正面 / 负面 / 中性弱化），每个角色一深一浅两档。
    语义：同一篇里多个图元之间必须能分出「焦点 / 另一条线 / 好坏 / 辅助」，
