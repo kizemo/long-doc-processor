@@ -307,6 +307,96 @@ a.fig-ref:hover { border-bottom-style: solid; }
   --fig-accent-2: var(--ldp-steel); --fig-accent-2-soft: var(--ldp-steel-soft);
   --fig-muted: var(--ldp-muted);
 }
+/* --- 暗色 token 层（v5.11 · P2 页面级暗色）--------------------------------------
+   作用域 = 长文页（body:not(.recap)）；recap 页有自己的 #rc-theme 手动开关，不受此块影响。
+   位置 = 主题预设之后 ⇒ 同特异性下暗色取值胜出（预设的亮色取值不覆盖暗色）。
+   依据：图元颜色全部走 var(--ldp-*) / var(--fig-*) ⇒ 暗色自动覆盖，渲染器零改动；
+        页面骨架与 .fig-inter-* 交互族原为硬编码色，此处逐条给出暗色取值。 */
+body:not(.recap) { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  body:not(.recap),
+  body:not(.recap) figure[class*="ldp-theme-"] {
+    /* ---- 设计 token 层（暗色）----
+       第二条选择器同时接管「figure 级主题预设」：预设规则与 body 级同特异性
+       （0,1,1），figure 级预设若不被压过，暗色页里会留下浅底图元。 */
+    --ldp-accent: #7aa7e3;        /* 主强调 */
+    --ldp-accent-strong: #a8c8f5; /* 主强调亮档 */
+    --ldp-accent-soft: #1b2a3d;   /* 主强调浅底 */
+    --ldp-steel: #d9ab52;         /* 次强调 */
+    --ldp-steel-soft: #2a2517;    /* 次强调浅底 */
+    --ldp-steel-line: #4a4128;    /* 次强调描边 */
+    --ldp-ok: #5fb98a;            /* 正面语义 */
+    --ldp-bad: #e0776a;           /* 负面语义 */
+    --ldp-tint-a: #1b2a3d;        /* 浅底 A */
+    --ldp-tint-b: #1a212b;        /* 浅底 B */
+    --ldp-tint-g: #1a2c22;        /* 正面浅底 */
+    --ldp-tint-r: #2c1d1a;        /* 负面浅底 */
+    --ldp-tint-n: #1c222c;        /* 中性浅底 */
+    --ldp-tint-w: #2a2418;        /* 暖浅底 */
+    --ldp-tint-w2: #26211a;       /* 暖浅底 2 */
+    --ldp-line: #2a3340;          /* 主描边 */
+    --ldp-line-soft: #232b36;     /* 弱描边 */
+    --ldp-line-strong: #3d4a5c;   /* 强描边 */
+    --ldp-line-plaque: #313b49;   /* 铭牌描边 */
+    --ldp-line-accent: #2f4560;   /* 强调描边 */
+    --ldp-axis: #39434f;          /* 坐标轴 */
+    --ldp-node-line: #4a5b70;     /* 节点描边 */
+    --ldp-surface: #1c222c;       /* 卡片底 */
+    --ldp-surface-2: #171c24;     /* 图元底 */
+    --ldp-grid: rgba(255,255,255,.05);
+    --ldp-text: #e3e9f0;
+    --ldp-text-mid: #cfd8e3;
+    --ldp-text-soft: #b3c0cf;
+    --ldp-muted: #93a3b5;
+    --ldp-muted-soft: #8595a8;
+    --ldp-faint: #78889a;
+    --ldp-ink: #eef2f7;
+    --ldp-on-accent: #0d1117;
+    --ldp-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.45);
+    /* ---- 语义色角色（暗色）---- */
+    --fig-accent: #7aa7e3;
+    --fig-accent-soft: #1b2a3d;
+    --fig-accent-2: #d9ab52;
+    --fig-accent-2-soft: #2a2517;
+    --fig-ok: #5fb98a;
+    --fig-ok-soft: #1a2c22;
+    --fig-bad: #e0776a;
+    --fig-bad-soft: #2c1d1a;
+    --fig-muted: #93a3b5;
+    /* ---- 页面骨架（原为硬编码色）---- */
+    background: #14181f;
+    color: #dfe6ee;
+  }
+  body:not(.recap) h1 { color: #a8c8f5; border-bottom-color: #3d4a5c; }
+  body:not(.recap) h2 { color: #a8c8f5; }
+  body:not(.recap) h3 { color: #7aa7e3; }
+  body:not(.recap) h4 { color: #93b8e8; }
+  body:not(.recap) code { background: #1c222c; color: #e3e9f0; }
+  body:not(.recap) pre { background: #1c222c; color: #e3e9f0; }
+  body:not(.recap) blockquote { border-left-color: #3d4a5c; color: #b3c0cf; }
+  body:not(.recap) th, body:not(.recap) td { border-color: #2a3340; }
+  body:not(.recap) th { background: #1c222c; }
+  body:not(.recap) a { color: #7aa7e3; }
+  body:not(.recap) hr { border-color: #2a3340; }
+  body:not(.recap) .toc { background: #171c24; border-color: #2a3340; }
+  body:not(.recap) .toc a { color: #93b8e8; }
+  /* ---- 交互族 .fig-inter-*（原为硬编码色）---- */
+  body:not(.recap) .fig-inter-fold { background: #171c24; border-color: #2a3340; }
+  body:not(.recap) .fig-inter-fold > summary { color: #a8c8f5; }
+  body:not(.recap) .fig-inter-fold > summary::before { color: #7aa7e3; }
+  body:not(.recap) .fig-inter-item { border-top-color: #232b36; }
+  body:not(.recap) .fig-inter-t { color: #a8c8f5; }
+  body:not(.recap) .fig-inter-x { color: #b3c0cf; }
+  body:not(.recap) .fig-inter-switch-label { color: #7aa7e3; background: #1b2a3d; border-color: #2f4560; }
+  body:not(.recap) .fig-inter-switch:focus-visible + .fig-inter-switch-label { outline-color: #7aa7e3; }
+  body:not(.recap) .fig-inter-toggle .tg-off, body:not(.recap) .fig-inter-toggle .tg-on { color: #b3c0cf; }
+  body:not(.recap) .fig-inter-tip { border-bottom-color: #d9ab52; color: #7aa7e3; }
+  body:not(.recap) .fig-inter-tip-body { background: #1c222c; border-color: #2a3340; color: #dfe6ee; }
+  /* ---- SVG 族里写死的填色（亮色是 #ffffff，暗色改走 token）---- */
+  body:not(.recap) .fig-conf-sink-label { fill: var(--ldp-on-accent); }
+  body:not(.recap) .fig-hub-core-label { fill: var(--ldp-on-accent); }
+  body:not(.recap) .fig-path-item.node .fig-path-node { fill: var(--ldp-surface); }
+}
 /* --- 形态变体（shape → 版式差异）------------------------------------------------
    专属变体自带结构（类名见下）；通用变体层保证「任意族给了 shape 就有差异」。 */
 .fig-v-twocol .fig-two > div { background: var(--ldp-tint-b); }
@@ -432,10 +522,13 @@ body.recap .hero { border-bottom: 1px solid #e6edf5; padding-bottom: 1.3em; marg
 h2.part { display: flex; align-items: baseline; gap: .6em; border-bottom: 1px solid #e6edf5; padding-bottom: .35em; margin-top: 2.3em; }
 .part-no { font-size: .8rem; font-weight: 700; letter-spacing: .05em; color: #fff; background: #1a4480; border-radius: 5px; padding: .16em .55em; white-space: nowrap; }
 .part-sub { font-size: 1.22rem; color: #003070; }
-h3.module { font-size: 1.05rem; color: #1a4480; margin-top: 1.6em; padding-left: .55em; border-left: 4px solid #1a4480; }
-blockquote.q { border-left: 4px solid #1a4480; background: #f7fafd; border-radius: 0 8px 8px 0; padding: .7em 1em; color: #2c3e50; font-size: 1.02rem; }
+h3.module { font-size: 1.05rem; color: #1a4480; margin-top: 1.8em; padding: 0 0 .28em; border-left: none; border-bottom: 1px solid #e6edf5; }
+blockquote.q { border-left: 2px solid #cfd8e3; background: transparent; border-radius: 0; padding: .05em 0 .05em .75em; color: #5a6b7f; font-size: .9rem; margin: .75em 0; }
+blockquote.q::before { content: "原文"; display: inline-block; margin-right: .45em; font-size: .76rem; letter-spacing: .06em; color: #8a9aac; }
 blockquote.dim { border-left: 3px solid #cfd8e3; color: #7b8a9b; font-size: .92rem; }
-blockquote.ins { border-left: 4px solid #b8860b; background: #fffdf5; border-radius: 0 8px 8px 0; color: #5a4a1a; font-weight: 600; }
+blockquote.ins { border-left: 4px solid #b8860b; background: #fffdf5; border-radius: 0 8px 8px 0; color: #5a4a1a; font-weight: 600; margin: .9em 0; padding: .7em 1em; }
+blockquote.ins::before { content: "洞察"; display: block; margin-bottom: .18em; font-size: .72rem; font-weight: 700; letter-spacing: .1em; color: #b8860b; opacity: .85; }
+body.recap .fig-insight { margin-top: .55em; padding: 0; border: 0; background: none; border-radius: 0; color: #5a6b7f; font-size: .88em; line-height: 1.65; }
 strong.k { color: #003070; background: linear-gradient(transparent 62%, #ffe9a8 62%); padding: 0 .08em; }
 body.recap .toc { background: #fbfdff; }
 body.recap .figbox { margin: 1.3em 0; }
@@ -454,7 +547,7 @@ details.fig-fold > summary { cursor: pointer; list-style: none; }
 details.fig-fold > summary::-webkit-details-marker { display: none; }
 details.fig-fold > summary::before { content: "▸"; display: inline-block; width: 1em; color: #1a4480; }
 details.fig-fold[open] > summary::before { content: "▾"; }
-details.fig-fold > summary > h3.module { display: inline; margin: .3em 0 .1em; border-left: none; padding-left: 0; }
+details.fig-fold > summary > h3.module { display: inline; margin: .3em 0 .1em; border-left: none; border-bottom: none; padding-left: 0; }
 details.fig-fold > summary > h2.part { display: inline-flex; margin: .3em 0 .1em; border-bottom: none; }
 
 details.toc-fold { margin-bottom: 2em; }
@@ -510,10 +603,13 @@ body.recap .chip { color: var(--rc-h2); background: var(--rc-soft); border-color
 body.recap .lede { color: var(--rc-muted); }
 body.recap .part-sub { color: var(--rc-h1); }
 body.recap .part-no { background: var(--rc-h2); }
-body.recap h3.module { border-left-color: var(--rc-h2); }
-body.recap blockquote.q { color: var(--rc-fg); background: var(--rc-soft2); border-left-color: var(--rc-h2); }
+body.recap h3.module { border-bottom-color: var(--rc-line); }
+body.recap blockquote.q { color: var(--rc-faint); background: transparent; border-left-color: var(--rc-line2); }
+body.recap blockquote.q::before { color: var(--rc-faint); }
 body.recap blockquote.dim { color: var(--rc-faint); border-left-color: var(--rc-line); }
 body.recap blockquote.ins { color: var(--rc-gold); background: var(--rc-goldbg); border-left-color: var(--rc-gold); }
+body.recap blockquote.ins::before { color: var(--rc-gold); }
+body.recap .fig-insight { color: var(--rc-muted); background: none; border: 0; }
 body.recap strong.k { color: var(--rc-h1); background: linear-gradient(transparent 62%, var(--rc-goldbg) 62%); }
 body.recap .figbox, body.recap .fig-toggle { background: var(--rc-card); border-color: var(--rc-line); }
 body.recap .fig-note, body.recap .fig-toggle figcaption { color: var(--rc-muted); border-top-color: var(--rc-line); }
@@ -1059,6 +1155,9 @@ def render(
         body = link_figure_refs(body)
         head_css = CSS + RECAP_CSS
         body_cls = f' class="recap{theme_cls}"'
+        # v5.11 P2：recap 页**不声明** color-scheme —— 它有 #rc-theme 手动开关，
+        # 交给 UA 自动适配会与手动切换打架。
+        meta_color_scheme = ""
     else:
         body = "\n".join(out)
         head_css = CSS
@@ -1066,6 +1165,9 @@ def render(
         if toc_html:
             body = toc_html + body
         body = link_figure_refs(body)
+        # v5.11 P2：长文页声明「明暗两态」⇒ 浏览器停止自动反色，
+        # 由页面自身的 prefers-color-scheme 暗色层接管。
+        meta_color_scheme = '<meta name="color-scheme" content="light dark">\n'
     meta_tag = ""
     if design_direction:
         meta_tag = (
@@ -1077,6 +1179,7 @@ def render(
         f"<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
         f"<title>{escape(title)}</title>\n"
         f"{meta_tag}"
+        f"{meta_color_scheme}"
         f"<style>{head_css}</style></head>\n"
         f"<body{body_cls}>{body}</body></html>"
     )

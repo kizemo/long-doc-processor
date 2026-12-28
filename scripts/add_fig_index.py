@@ -69,7 +69,10 @@ def run(src: Path, dst: Path, spec_path: Path | None = None,
         tm = TITLE_RE.search(tag)
         titles[n] = html.unescape(tm.group(1)) if tm else ""
     for n, t in _spec_titles(spec_path).items():
-        if not titles.get(n):
+        # 只补**文档里已存在**的编号图元的标题；**不得**凭空引入文档中没有的图号。
+        # v5.11：合并契约里可能含「总览」这类**不占图号**的图元（placement="head"），
+        # 按 spec 序号回落会把它当成最后一个图号，索引章造出悬空「图N」⇒ V18 判红。
+        if n in titles and not titles.get(n):
             titles[n] = t
 
     if not titles:

@@ -2,13 +2,67 @@
 name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验), 语境级 ASR 误听审查(asr_context_audit), 长正文分组小标题(group_headings), G20/G21/G22 质量门禁(check_quality_gates). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
-  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates)
-  version: 5.9.0
+  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates) + v5.10 recap 去套话生成器 + R14/R15 强调密度与重复度门禁
+  version: 5.12.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v5.9
+# long-doc-processor v5.12
+
+> **v5.12 重大变更**（2026-12-28「全文版页面级暗色 token 层」沉淀）：
+> 全文版笔记页**自带暗色主题**：OS 深色偏好下整页（含头部总览图）自动切暗色，
+> 浏览器「强制暗色」下不再出现「深色页 + 刺眼白块图元」。**渲染器零改动**（图元颜色只走 token）。
+>
+> 1. **长文页暗色层**（`scripts/markdown_to_html.py`）：`@media (prefers-color-scheme: dark)` +
+>    作用域 `body:not(.recap)` ⇒ **recap 页的 `#rc-theme` 手动开关完全不受影响**；
+>    长文页另加 `<meta name="color-scheme" content="light dark">`（**recap 页不加**）。
+> 2. **暗色 token 齐套**：34 个 `--ldp-*` + 9 个 `--fig-*` 全部给暗色取值；
+>    页面骨架与 `.fig-inter-*` 交互族原本写死的色值逐条给暗色版本。
+> 3. **新增门禁 V22**（`scripts/dark_token_gate.py`，挂在 `check_visual_diversity.py` 末尾）：
+>    ① 长文页声明明暗两态（recap 页不得有）；② 暗色块作用域**逐条**隔离到长文页、
+>    源序晚于主题预设、token 规则同时命中 figure 级主题预设；
+>    ③ 暗色 token 集合与亮色 `:root` **完全一致**；④ 亮色 CSS 里所有硬编码色选择器**逐条覆盖**。
+> 4. **约束解除（授权记录）**：原 Gotchas v4.30「不带 `--recap` 时长文 `_final.html` 逐字节不变」
+>    与 v4.31「暗色模式别改共享 CSS」**两条现行规定被解除**（用户 2026-12-28 拍板走方案①）。
+>    现口径：**recap 路径仍逐字节不变**；长文页的 `<head>`（CSS 暗色层 + color-scheme meta）会变，
+>    **正文与图元字节不变**。
+> 5. **门禁现状**：`check_visual_diversity.py` **V1–V22**（新增 V22）。
+>
+> **v5.11 重大变更**（2026-12-28「全文版头部信息图」沉淀）：
+> 全文版笔记的头部新增一张**总览**图元：读者 15 秒内拿到核心论点 / 关键数字 / 要点 / 主线路径，
+> 且**每一条内容都落到原文的逐字依据**（聚合图元**不占图号** ⇒ 正文图号与交叉引用零位移）。
+>
+> 1. **新增族「总览」**（`scripts/render_figures.py`，共 **25 族**）：四层结构
+>    （L1 结论条 / L2 数字带 / L3 要点卡 / L4 主线路径）；颜色只走 `var(--ldp-*)` token
+>    （V16 零硬编码色值 ⇒ 页面给暗色 token 即自适应；**v5.12 起全文页已有暗色层**，见上）；
+>    几何用 `scripts/fig_layout_geom.py` 估算（V20 不出画布、不重叠）。
+> 2. **新增 `scripts/figspec_overview.py`**（生成器）：提示词 → 规范化 → 校验 → 重试四段式；
+>    每条内容带 `basis`（原文**逐字**），取不到 ⇒ **逐条丢弃**（宁缺毋滥）；
+>    条目里的数字必须出现在自己的 basis 内（拦截数字漂移）；图注只按指标单位派生，不编造时间窗。
+> 3. **新增 `scripts/overview_gate.py` + 门禁 V21**（`check_visual_diversity.py` 挂载）：
+>    「聚合图元逐项有据」—— 每条 basis 逐字命中源文、数字不漂移、条目数在上限内、
+>    caption / insight 不含处理过程话术；阈值从 `figspec_overview.LIMITS` **import**（单一来源）。
+> 4. **V18 增窄口子**：带 `data-visual-role="overview"` 的图元豁免「未编号图元」与「必须被正文引用」，
+>    反向约束「全文**仅 1 个** + 必须在**第一个 `<h2>` 之前**」⇒ 豁免口子不放开混编。
+> 5. **门禁现状**：`check_visual_diversity.py` **V1–V21**（新增 V21）。
+
+> **v5.10 重大变更**（2026-12-28「recap 去套话 + 强调密度 / 重复度门禁」沉淀）：
+> recap 的两类质量问题进入**可判定**阶段：生成侧不再吐套话，产物侧有门禁兜底。
+>
+> 1. **生成侧去套话**：新增 `scripts/recap_style_policy.py`（套话单一策略：字面串 + 带插入语的正则模板，
+>    命中判定 / 清洗 / 提示词清单三处共用）；`scripts/figspec_recap.py` 的 `MOD_PROMPT` 增加
+>    「禁用清单」与「洞察必须是新判断、不得复述摘要或引述」两条；兜底文案由模板句改为**内容型**
+>    （摘要取原文首句带事实的句子；洞察**留空**，宁缺毋滥 —— 空洞察不落占位块）。
+> 2. **门禁补 R14/R15**：新增 `scripts/recap_density_gate.py`（阈值常量集中在此，改口径必须重新标定），
+>    接入 `scripts/check_recap.py` ⇒ **R1–R15**。
+>    R14 **强调密度**：强调块（引述 + 洞察 + 图下结论）字数 /（强调 + 叙述）≤ 55%，总字数 < 400 ⇒ SKIPPED；
+>    R15 **重复度**：同 module / 跨 module 的强调块两两、强调块 vs 叙述段不得字符级近重复
+>    （SequenceMatcher ≥ 0.75 或 bigram Jaccard ≥ 0.60）。
+> 3. **阈值标定**：三胖 v57 **改前（反例 60.4%，含 seq=0.98 / jac=0.90 逐字复读）**与
+>    **改后（正例 48.0%，最高 seq=0.33 / jac=0.09）**两份真实 recap HTML 双样本标定，两侧余量均 ≥ 5 个百分点。
+> 4. **回归测试**：`tests/test_recap_density_gates.py`（10 例）+ `tests/test_recap_generator_style.py`（6 例）；
+>    全量 `pytest tests/` = **1085 passed / 0 failed**（82.53 s）。
 
 > **v5.6 重大变更**（2026-12-27「全文版质量优化：去口语化 / 语境级 ASR 误听纠正 / 长正文分组小标题」沉淀）：
 >
@@ -21,7 +75,7 @@ metadata:
 > **v5.1 / v5.2 重大变更**（2026-12-25「P9 图示表达力 v5.1 + 逐图定制 v5.2」沉淀）：
 > v4.33 把图族从 8 族扩到 16 族；v5.1 P9 再把**深提炼 + 逐图定制**做到契约层，v5.2 K/L 补齐
 > **逐图主题、图号交叉引用、交互族形态、图注去过程化、版式防重叠**。门禁现状：`check_visual_diversity.py` **V1–V20**、
-> `check_recap.py` **R1–R13**。
+> `check_recap.py` **R1–R15**。
 >
 > 1. **新增 `references/figure-contract.md`**（契约 v2）：`data-visual-type` 承载「族名｜形态说明」（全角竖线），
 >    另出 `data-visual-design`（形态说明尾串）；`sources` 多段引述用 `" / "` 连接；`insight` 结论段。
@@ -34,7 +88,7 @@ metadata:
 >    （`data-visual-type` 拆「｜」取族名前缀）。
 > 4. **v5.2 K/L 逐图定制**：逐图 `theme` → `figure` 加 `ldp-theme-<名>` 类；图号 `fig-N` +
 >    `a.fig-ref` 交叉引用；交互族按 shape 驱动**标签页 / 翻面 / 清单**三种纯 CSS 形态（零脚本不变）。
-> 5. **recap 门禁补齐**：`check_recap.py` **R1–R13**（R3 与 V2/V17 同口径：整串优先、否则按 `" / "` 拆段逐字；v5.4 补 R13 引文质量）。
+> 5. **recap 门禁补齐**：`check_recap.py` **R1–R15**（R3 与 V2/V17 同口径：整串优先、否则按 `" / "` 拆段逐字；v5.4 补 R13 引文质量）。
 > 6. **回归测试**：`tests/test_figure_depth_gates.py` / `test_figure_depth_theme.py` /
 >    `test_figure_interactive_variants.py` / `test_figure_ref_theme.py`。
 
@@ -92,7 +146,10 @@ metadata:
 > 2. **`scripts/check_recap.py` 新增 R8「零脚本纪律」**：禁内联事件属性（`onclick=` 等）与 `javascript:` URL；
 >    **R5 一行未改**（仍禁 `<script>`）⇒ R5 + R8 合起来 = 完整的零脚本约束。
 > 3. **长文路径零污染**：`RECAP_CSS` 只在 `--recap` 时拼进 `<style>`，
->    **不带 `--recap` 时长文 `_final.html` 输出逐字节不变**（已回归验证）。
+>    **不带 `--recap` 时长文 `_final.html` 不受 recap 影响**（已回归验证）。
+>    ⚠ **v5.12 起本条口径收窄**（经用户 2026-12-28 授权走方案①）：共享 `CSS` 里新增了长文页暗色层
+>    ⇒ **长文与 recap 两类页面的 HTML 字节都会变**；不变的是「recap 的视觉与交互」（暗色层作用域
+>    `body:not(.recap)`，`RECAP_CSS` 一行未改）与「长文正文 / 图元内容」。
 > 4. **交互族契约实装**：`references/figure-grammar.md` §9 从「P3 预留」改为实装契约（折叠 / 切换）。
 > 5. **明确划线**（纯 CSS 做不到，需另立提案）：真·试算滑杆、对话逐句重放。
 >
@@ -848,8 +905,15 @@ python <SKILL>/scripts/verify_all.py <OUT>/<stem>_cleaned.md \
 | `scripts/check_html_anchors.py` | v4.27 新增(2026-12-09,HTML 锚点静态检查) | 自跑 + 项目实测 + 坏样本判红 |
 | `scripts/edge_interactive_check.mjs` | v4.27 新增(2026-12-09,Edge CDP 真实点击验收) | 自跑 + 项目实测(9/9 通过) |
 | `scripts/render_figures.py` | v4.29 新增(2026-12-15,图元生成：表格/列表/年份段落 → 8 族图元, source 逐字匹配不上就不出图) | 自跑 + 样例实测(5/5 图元) |
-| `scripts/check_visual_diversity.py` | v5.7 增量(2026-12-27,图元质量门禁 **V1–V20**：V4 类型多样性**按族名统计**（拆「｜」取前缀）；v5.1 补 V13–V17；v5.2 补 V18 图号交叉引用；v5.5 补 V19 备注去过程化；v5.7 V19 策略升级 + V20 版式防重叠) | `tests/test_figure_depth_gates.py` / `test_figure_ref_theme.py` / `tests/test_timeline_layout.py` 等 |
-| `scripts/check_recap.py` | v5.4 增量(2026-12-27,recap 独立门禁 **R1–R13**：零位图/多样性/溯源(R3 整串优先、否则逐段)/锚点/自包含/骨架/密度/R8 零脚本/R9 图元密度/R10 图元保真/R11 溯源边界/R12 流水线可复现/R13 引文质量) | `tests/test_recap_pipeline.py` / `test_recap_fidelity_gates.py` / `test_recap_quote_guard.py` |
+| `scripts/check_visual_diversity.py` | v5.7 增量(2026-12-27,图元质量门禁 **V1–V20**：V4 类型多样性**按族名统计**（拆「｜」取前缀）；v5.1 补 V13–V17；v5.2 补 V18 图号交叉引用；v5.5 补 V19 备注去过程化；v5.7 V19 策略升级 + V20 版式防重叠)；v5.11 补 **V21 概览图门禁**（basis 逐字 / 数字守恒 / 条目规模 / 角色唯一 / 落位在首个 `##` 之前）+ **V18 窄豁免**（概览图不占图号 ⇒ 不算「未编号图元」)；v5.12 补 **V22 暗色 token 层门禁**（挂载 `dark_token_gate`，只对 HTML 页面生效）⇒ 现状 **V1–V22** | `tests/test_figure_depth_gates.py` / `test_figure_ref_theme.py` / `tests/test_timeline_layout.py` / `tests/test_overview_gate.py` / `tests/test_dark_tokens.py` 等 |
+| `scripts/dark_token_gate.py` | v5.12 新增(2026-12-28,**V22 页面级暗色 token 层判定**：① 长文页声明 `color-scheme: light dark`（recap 页不得有）；② 暗色块每条选择器都带 `body:not(.recap)`、源序晚于主题预设、token 规则命中 figure 级预设；③ 暗色 token 集合与亮色 `:root` 完全一致；④ 亮色 CSS 里的硬编码色选择器逐条覆盖) | `tests/test_dark_tokens.py` |
+| `scripts/render_figures.py` | v5.11 增量(2026-12-28,**25 族图元**：新增「总览」族 —— `svg_overview()` 四层 builder（论点 / 指标 / 要点 / 路径）；`placement:"head"` 头部注入（H1 之后、首个 `##` 之前，不分配 `data-figure-number`、不占图号）；输出 `data-visual-role` / `data-visual-basis`（可见文字 + basis 序列化，V21 据此判数字漂移）) | `tests/test_overview_render.py` / `tests/test_figure_p3_families.py` |
+| `scripts/figspec_overview.py` | v5.11 新增(2026-12-28,**总览图元规格生成器**：提示词 → 规范化 → 校验 → 重试四段式；`thesis`/`metrics`/`items`/`path` 四层结构，每层带 `basis` 原文出处并逐字接地；阈值 `LIMITS` 为**单一来源**，`overview_gate.py` 从此 import) | `tests/test_overview_spec.py` |
+| `scripts/overview_gate.py` | v5.11 新增(2026-12-28,**总览图元门禁库**：V21 判定 —— basis 存在且逐字命中、数字不漂移、条目数在 `LIMITS` 区间、caption/insight 无处理过程话术；概览图角色唯一 + 必须在首个 `##` 之前落位；阈值 import `figspec_overview.LIMITS`，不另立一份) | `tests/test_overview_gate.py` |
+| `scripts/check_recap.py` | v5.10 增量(2026-12-28,recap 独立门禁 **R1–R15**：零位图/多样性/溯源(R3 整串优先、否则逐段)/锚点/自包含/骨架/密度/R8 零脚本/R9 图元密度/R10 图元保真/R11 溯源边界/R12 流水线可复现/R13 引文质量/R14 强调密度/R15 重复度) | `tests/test_recap_pipeline.py` / `test_recap_fidelity_gates.py` / `test_recap_quote_guard.py` / `test_recap_density_gates.py` |
+| `scripts/recap_density_gate.py` | v5.10 新增(2026-12-28,R14 强调密度 + R15 重复度的判定与阈值常量；口径变更必须重新用双样本标定) | `tests/test_recap_density_gates.py` |
+| `scripts/recap_style_policy.py` | v5.10 新增(2026-12-28,recap 套话单一策略：命中判定 / 清洗 / 生成侧提示词清单三处共用) | `tests/test_recap_density_gates.py` |
+| `scripts/figspec_recap.py` | v5.10 增量(2026-12-28,recap 生成器：模块摘要/洞察提示词去套话 + 兜底改内容型 + 空洞察不落占位块) | `tests/test_recap_pipeline.py` |
 | `scripts/recap_quote_guard.py` | v5.4 新增(2026-12-27,P1-4 引文质量守卫：错词库+破碎句+口癖+长度+引号括号；`--pick-from` 选句 / `--recap` 校验；兼作 check_recap R13) | `tests/test_recap_quote_guard.py` |
 | `scripts/heading_numbering.py` | v4.32 新增(2026-12-18,标题编号公共工具：R1/R2 互斥剥离 + 形态校验) | `tests/test_heading_numbering.py`(21 例通过) |
 
@@ -999,8 +1063,8 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 ## v4.30 新增 Gotchas（8 条）
 
 - **recap 不是长文的缩写版**（v4.30 新增）：recap 是**重排 + 图元化 + 语义化**后的独立产物，骨架固定为 kicker → hero H1 → lede → chips → PART → module（`references/recap-spec.md` §2）。把长文删几段当 recap ⇒ 读者仍要逐段扫，recap 失去意义。
-- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R13），与长文门禁互不干涉。
-- **别改长文的默认渲染行为去适配 recap**（v4.30 新增）：`markdown_to_html.py` 的 `--recap` 是**可选开关**，默认关闭；v4.30 已回归验证「不带 `--recap` 时输出逐字节不变」。改默认路径会污染 `_final.html`。
+- **别拿 refine 的守恒门禁卡 recap**（v4.30 新增）：六重守恒要求「数值/术语零丢失」，recap 要求「提炼」，二者**语义直接冲突**。recap 走 `scripts/check_recap.py` 独立门禁（R1–R15），与长文门禁互不干涉。
+- **别改长文的默认渲染行为去适配 recap**（v4.30 新增；v5.12 口径更新）：`markdown_to_html.py` 的 `--recap` 是**可选开关**，默认关闭；v4.30 已回归验证「不带 `--recap` 时输出不受 recap 影响」（v5.12 起共享 CSS 增长文暗色层，长文 HTML 字节会变，见 v5.12 变更块）。改默认路径去迁就 recap 会污染 `_final.html`。
 - **recap 的图只能画「原话」**（v4.30 新增）：`data-visual-source` 必须是**原始长文**的逐字子串（`check_recap.py` R3）。LLM 重排时顺手「润色」句子 ⇒ 溯源失效，recap 变成二次创作。
 - **recap 必须单文件自包含 + 零位图**（v4.30 新增）：零 `<img>`、零 `<script>`、零外链资源（R1 / R5）。「图文并茂」靠矢量 / HTML 组件，不靠位图；插一张外链配图会让分享立刻挂图。
 - **recap 的骨架元素不是可选的**（v4.30 新增）：kicker / 唯一 H1 / lede / PART / module 五者齐备（R6）；每个 module 内洞察 ≤1、关键词 ≤3（R7）。旁注（`> [!note]`）不得承载唯一信息量。
@@ -1012,7 +1076,11 @@ Claude Code / Codex / 弱 runtime 之间的工具与路径差异见 `references/
 - **recap 的交互一律走纯 CSS**（v4.31 新增）：折叠用 `<details>`、切换用 `:checked`、主题用 `:has()`。**不写 `<script>`、不写 `onclick=`** —— R5 挡 `<script>`、R8 挡内联事件与 `javascript:` URL。理由不是洁癖：recap 是**可分享的单文件**，部分渠道会剥离脚本 ⇒ 交互静默失效而读者以为坏了。
 - **折叠靠骨架指令 `<!-- fold -->`，别手搓 HTML**（v4.31 新增）：写在标题**下一行**（`###` / `##` 都行），渲染成 `details.fig-fold` + 标题进 `<summary>`（点标题即折叠）。手写 `<details>` 会让正文**绕过 Markdown 解析**（`collect_raw_block()` 是原样透传，块内 Markdown 不解析）。
 - **目录折叠后 R4 仍要能命中 TOC**（v4.31 新增）：`<details class="toc-fold">` 只做**外层**包裹，内层必须保留 `<div class="toc">` —— `check_recap.py` 的 `TOC_RE` 是 `<div class="toc">.*?</div>`，把 class 改成 details 会让 R4 静默变成「0 锚点」（不判红、但门禁形同虚设）。
-- **暗色模式别改共享 CSS**（v4.31 新增）：颜色变量层写在 `RECAP_CSS`（只在 `--recap` 时拼进 `<style>`）⇒ 长文 `_final.html` 输出**逐字节不变**。改共享 `CSS` 会连带改掉长文输出，破坏 v4.30 的「开关隔离」承诺。已知限制：暗色下 inline SVG 仍是浅色（SVG 内部填色不跟随 CSS 变量）。
+- **recap 的暗色变量层写在 `RECAP_CSS`**（v4.31 新增；**v5.12 口径更新**）：recap 的手动主题开关（`#rc-theme`）
+  仍只由 `RECAP_CSS` 承担 ⇒ **recap 的暗色行为一行未改**。但「暗色模式一律别改共享 `CSS`」这条
+  **已被解除**（用户 2026-12-28 拍板走方案①）：共享 `CSS` 里新增了**作用域 `body:not(.recap)`** 的
+  长文页暗色 token 层（`@media (prefers-color-scheme: dark)`），由门禁 **V22** 守住
+  （作用域逐条隔离 + token 齐套 + 硬编码色全覆盖）。**别把暗色层写成全局选择器** —— 那会抢走 recap 的手动开关。
 
 ## v4.33 新增 Gotchas（3 条）
 

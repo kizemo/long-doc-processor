@@ -232,9 +232,10 @@ class TestP3Registration(unittest.TestCase):
         missing = [t for t in rf.FIG_TYPES if t not in rf.BUILDERS]
         self.assertEqual(missing, [], f"这些族没有 builder：{missing}")
 
-    def test_type_count_grew_to_24(self):
-        self.assertEqual(len(rf.FIG_TYPES), 24)
-        self.assertEqual(len(rf.BUILDERS), 24)
+    def test_type_count_grew_to_25(self):
+        # v5.11：新增「总览」族（全文版头部信息图）⇒ 24 → 25
+        self.assertEqual(len(rf.FIG_TYPES), 25)
+        self.assertEqual(len(rf.BUILDERS), 25)
 
 
 # ---------------------------------------------------------------------------

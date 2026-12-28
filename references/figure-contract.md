@@ -1,6 +1,6 @@
 # 图元契约 v2（Figure Contract v2）· 逐图定制路线的唯一接口
 
-> 状态：**已落地** —— `scripts/render_figures.py --spec` 实现 24 族（`FIG_TYPES`）与 `data` 必填字段 / 最小规模校验（`validate_spec`）。
+> 状态：**已落地** —— `scripts/render_figures.py --spec` 实现 25 族（`FIG_TYPES`）与 `data` 必填字段 / 最小规模校验（`validate_spec`）。
 > 2026-12-26 用真实清洗稿（`G:\study\阿伟低价引流\output\低价引流_cleaned.md`）验证全链路通过：3 张图（流程 / 账本铭牌 / 分支卡）、`schema_rc: 0`、S1–S5 全绿（证据：`.tmp_probe/schema-real/`）。
 > 2026-12-26 第二份真实清洗稿（`G:\study\老六线上课\2026年最新课程\如何来梳理SOP流程\如何来梳理SOP流程_cleaned.md`，20,986 B）验证 7 module / 7 族（步骤卡 / 时间线 / 对照 / 流程 / 闭环流程 / 账本铭牌 / 分支卡）与 waiver 路径：base 与「缺指标卡 + 合法 waiver」均 `schema_rc=0`（后者 `[WAIVED] 6 指标卡`）；4 个负例（waiver 空理由 / 3 条 waiver / 分支标题脱离 source / 指标卡顺序倒置）全部命中（证据：`.tmp_probe/schema-sop/`）。
 > 2026-12-26 第三份真实清洗稿（`G:\study\蒋鹏11月份\01.AI电商货盘运营培训\AI电商货盘运营培训-详细笔记_cleaned.md`，78,966 B / 512 行）验证 17 个未验证族 + 3 个锚点族（流程 / 账本铭牌 / 分支卡），因默认 `--max-figures 12` 分两页：page A 12 图 12 族、page B 11 图 11 族，两页均 `schema_rc=0` / `- PASS 全部通过`；多段 `sources` 正例随页通过（关系机制 / 阶梯递进各一组），改序负例命中 `R12: figure source not verbatim in input md (1/12): figure#4`（证据：`.tmp_probe/schema-hp/`）。
@@ -27,7 +27,7 @@
   "figures": [
     {
       "id": "venture-timeline",             // slug，唯一；正文可用「图N」引用
-      "type": "时间线",                      // 族名（与 family 可互换），取值见 §2.1 的 24 族
+      "type": "时间线",                      // 族名（与 family 可互换），取值见 §2.1 的 25 族
       "shape": "时间线｜竖排里程碑",           // 含「｜」⇒ 整串为 data-visual-type；不含 ⇒ 拼成「type｜shape」
       "anchor": "### 模块标题",              // 该图归属的正文行（决定插入位置）
       "title": "融资刻度：四年才到 A 轮",      // 结论性短标题（≤24 字）
@@ -53,6 +53,9 @@
 - 顶层：`theme`、`design_direction`、`number_figures`、`figures`。
 - 每项：`id`、`type` 或 `family`（可互换）、`shape`、`source`（单串）或 `sources`（数组，用 `" / "` 连接）、
   `title`、`relation`、`caption`、`insight`、`note`、`theme`、`anchor`、**`data`（必填）**。
+- **总览图元专属字段（v5.11）**：`role`（固定 `"overview"`）、`placement`（固定 `"head"`）、
+  以及 `data` 顶层的**四层结构** `thesis` / `metrics` / `items` / `path`（每层元素都带 `basis` 原文出处）。
+  详见 §7。
 - **`labels` 不是 `--spec` 字段**：图上看得见的字一律由 `data` 提供（如 `steps[].label`、`cards[].title`、`plaques[].value/.label`），仍须逐字有据。
 - **`sources` 多段的 R12 陷阱（已实测）**：`check_recap.py` 用整串 `data-visual-source`（段间 `" / "` 拼接）比对骨架 md；
   每段各自在 md 里不够 —— 必须让**整串拼接结果**原样出现在骨架 md（可写成 module 内一句正文），否则 `R12: figure source not verbatim in input md`。
@@ -87,9 +90,9 @@
 | 卡片矩阵 | 多个并列实体 | 卡片、宫格 |
 | 交互试算 / 切换 | 可操作的演示 | 试算、切换（**只许纯 CSS**） |
 
-### 2.1 实现族（24 族）与 `data` 必填字段 / 最小规模
+### 2.1 实现族（25 族）与 `data` 必填字段 / 最小规模
 
-`FIG_TYPES` 全量 24 族；`validate_spec` 先查必填键存在（缺失报 `missing data.<key>`），再查最小规模：
+`FIG_TYPES` 全量 25 族；`validate_spec` 先查必填键存在（缺失报 `missing data.<key>`），再查最小规模：
 
 | 族 | `data` 必填键 | 最小规模 / 结构门槛 |
 |---|---|---|
@@ -117,6 +120,7 @@
 | 实比柱 | `bars` | ≥2 柱且每柱 `value` 可解析为数值 |
 | 上下文块 | `blocks` | ≥2 块且每块 `kind` ∈ `repeat`/`new` |
 | 路径链 | `path` | ≥3 节点 |
+| **总览**（v5.11） | `thesis` / `metrics` / `items` / `path` | 四层齐全；`thesis.text` ≤60 字；`metrics` 3–5 条（`value` ≤16 字、`label` ≤8 字）；`items` 5–8 条（`title` ≤10 字、`text` ≤24 字）；`path` 3–5 步（`label` ≤12 字）；每层元素必带 `basis`（≤120 字、原文逐字连续子串） |
 
 > **分支卡的额外约束（S5）**：分支卡渲染的 `fig-br-h`（若无则 `fig-br-d`）文本去空白后须逐字出现在该图
 > `data-visual-source` 中（≥2 条）⇒ 卡片的 `title`/`desc` 直接取原文短句，不要改写。
@@ -134,6 +138,7 @@
 | `source` / `sources` | 每段各自是原文**连续**子串；**不许**跨行拼接；`sources` 多段受 R12 整串约束，建议单串 `source` | `"A / B"` 拼接两个非连续片段 |
 | `caption` | 只在读者需要时写：**单位 / 时间范围**（平实表述，不加「口径：」前缀）；**不得写笔记处理过程 / 溯源口吻**（「口径：…」「本图无数值换算」「文字均取自原文」「均为文中数值」「正文披露的约数或确切值」「示例口径」「以正文数据为准」等；v5.7 起策略单一来源 `scripts/fig_note_policy.py`，V19 判红）；无可写 ⇒ **留空**（不显示图注） | 「口径：本图无数值换算，文字均取自原文逐字片段。」 |
 | `insight` | 1–2 句**业务 / 知识结论**，≤120 字；把图与正文结论连起来；**不得写处理过程自述** | 「把原文原句拆成可视化结构，便于与上下文对照理解。」 |
+| `role` / `placement`（v5.11，仅「总览」族） | `role` 固定 `"overview"`、`placement` 固定 `"head"`；头部注入，**不占图号** | `placement: "body"` |
 
 **宁缺毋滥**：口径写不出、关系句写不出、或标签无据 ⇒ **不出这张图**，不许编。
 （注：本表原 `labels` 行的准则现由 `data` 承载；`labels` 不是 `--spec` 字段。）
@@ -150,7 +155,7 @@
 
 硬规则：
 1. 每个 ### 模块至少 1 张图；一张图只服务一个模块；全篇图元总数 ≥ ceil(总字数/800)。
-2. 族只能从下面 24 族里选，且 data 必填键齐全、达到最小规模：{族清单 + figure-contract.md §2.1}。
+2. 族只能从下面 25 族里选，且 data 必填键齐全、达到最小规模：{族清单 + figure-contract.md §2.1}。
 3. shape 用一句话描述版式（≤40 字）。同一族出现多张时，每张的 shape 必须不同。
 4. data 里的每个可见字符串（label/value/title/desc/tag）都必须在正文中逐字出现（不得改写、不得换算单位、不得加词）。
 5. source 用单串，且是正文中的一段连续原文（单行，不许用省略号或斜杠拼接）；同时写进 recap 骨架的 > [!quote]。
@@ -172,7 +177,7 @@
 
 ---
 
-## 5. 提交前自检（16 条）
+## 5. 提交前自检（17 条）
 
 1. 每个 `###` 模块 ≥1 图；`anchor` 与正文模块标题一致。
 2. 图元数 ≥ `ceil(总字数/800)`。
@@ -191,6 +196,9 @@
     正文每个「图N」都能解析到已有图，且每个编号图至少被引用一次（V18 判红）。
 15. 每张图 `data` 含 §2.1 必填键且达到最小规模（否则渲染被拒、不出图，日志写 rejected=N）。
 16. 走总结九段模板时另跑 `check_summary_schema.py --summary-schema`（见 `references/recap-spec.md` §9）。
+17. 有「总览」图元时：四层（`thesis`/`metrics`/`items`/`path`）齐全且每层元素带 `basis`；
+    每条 `basis` 逐字命中正文、数字不漂移；`role`=`"overview"`、`placement`=`"head"`；
+    全文仅一张概览图且落在首个 `##` 之前；概览图**不带** `data-figure-number`（V21 + V18 窄豁免会判红）。
 
 ---
 
@@ -209,6 +217,78 @@
 | V18 | 图号交叉引用（仅编号图元） | `number_figures` 开启 ⇒ id/data-figure-number 一致且连续、无悬空「图N」、每图至少被引用一次 |
 | V19 | 备注去过程化 | 图注 / `fig-insight` 不得写「口径：…」「本图无数值换算」「文字均取自原文」「均为文中数值」「正文披露的约数或确切值」「把原文原句拆成可视化结构」等处理过程话术 |
 | V20 | 版式防重叠（v5.7） | SVG `<text>` 文本 bbox 不得越出 viewBox，同图文本两两不得重叠；时间线文字不得含整句标点（`。？！?!；;`）⇒ 判红（`check_visual_diversity.audit_layout_overflow`；几何估算 `fig_layout_geom.py`；时间线数据契约 3–6 节点、`time` ≤8 汉字/≤12 含数字、禁句末标点与口语残句、`label` ≤18 汉字） |
+| V21 | 概览图元门禁（v5.11，仅「总览」族） | 四层（`thesis`/`metrics`/`items`/`path`）齐全且每层元素带 `basis`；`basis` 逐字命中正文且数字不漂移；条目数在 `LIMITS` 区间；`caption`/`insight` 无处理过程话术；概览图全文唯一且落在首个 `##` 之前（`check_visual_diversity.overview_gate`） |
 | S1–S6 | 总结九段结构（`check_summary_schema.py --summary-schema`，默认 SKIPPED） | 流程族 / 账本铭牌 / 分支卡 / 洞察各有最低规模与顺序要求 |
 
 > 红线不变：溯源逐字、标签逐字、不伪造关系、宁缺毋滥、recap 零脚本。
+
+---
+
+## 7. 概览图的 basis 契约（v5.11 ·「总览」族）
+
+「总览」是**唯一带 `basis` 溯源层**的族：它一次说完全文的论点、指标、要点、路径，
+所以每一处可见文字都必须能落回原文某一句 —— 没有 `basis` 的概览图 **不出**。
+
+### 7.1 角色与落位
+
+| 字段 | 取值 | 含义 |
+|---|---|---|
+| `role` | `"overview"` | 标记这是总览图元；门禁据此切换到 V21 判定 |
+| `placement` | `"head"` | 头部注入：**H1 之后、首个 `##` 之前**；不分配 `data-figure-number`、**不占图号** |
+
+- 全文**只允许一张**概览图（`overview_gate.MAX_OVERVIEW_FIGURES = 1`）。
+- 概览图**不参与图号编排**：正文 16 个图元编号零位移（`fig-1..fig-16` 不变）。
+- V18 因此对概览图**窄豁免**：它不是「忘了编号的图元」，而是「按设计不编号」。
+
+### 7.2 四层结构与 basis 规则
+
+| 层 | 字段 | 条数 | 每条必带 |
+|---|---|---|---|
+| 论点 | `thesis` | 1 | `text`（≤60 字）+ `basis` |
+| 指标 | `metrics` | 3–5 | `value`（≤16 字）+ `label`（≤8 字）+ `basis` |
+| 要点 | `items` | 5–8 | `title`（≤10 字）+ `text`（≤24 字）+ `basis` |
+| 路径 | `path` | 3–5 | `label`（≤12 字）+ `basis` |
+
+`basis` 规则（V21 判定，与生成器 `figspec_overview.py` 的校验同口径）：
+
+1. **存在**：每层每个元素都必须有非空 `basis`；缺一个即判红。
+2. **逐字**：`basis` 必须是正文的**连续逐字子串**（换行也算漂移）。
+3. **数字不漂移**：`basis` 里出现的数字 token 必须原样出现在该元素可见文字里
+   （`442.7万人` 不能由 basis 里的 `442.7` 改写单位，`3.5%` 不能写成 `3.5`）。
+4. **长度**：`basis` ≤120 字。
+
+### 7.3 最小示例
+
+```jsonc
+{
+  "id": "ov-01",
+  "role": "overview",
+  "placement": "head",
+  "type": "总览",
+  "shape": "总览｜四层要点卡版式",
+  "title": "全文要点总览",
+  "relation": "以利润为核心，用人群、货品与价格带联动推动转化和规模增长",
+  "caption": "单位：万人、%",                  // 只写单位，不写时间窗（正文无出处 ⇒ 不造）
+  "insight": "增长不能只看规模，必须让客户数、客单价、转化率与利润同步增长。",
+  "source": "用客户数、客单价、转化率和利润同步增长识别真实增长",
+  "thesis": { "text": "经营应围绕利润，用人群资产与货品架构持续转化",
+              "basis": "用客户数、客单价、转化率和利润同步增长识别真实增长" },
+  "metrics": [ { "value": "442.7万人", "label": "人群资产",
+                 "basis": "人群资产442.7万人" } ],
+  "items": [ { "title": "利润增长线", "text": "客户、客单、转化与利润同步增长",
+               "basis": "用客户数、客单价、转化率和利润同步增长识别真实增长" } ],
+  "path": [ { "label": "核算利润与转化",
+              "basis": "复盘客户、转化、客单价与利润，定位下滑原因" } ]
+}
+```
+
+> 图注**不写**「口径：」前缀、不写时间窗（除非正文有出处）、不写处理过程话术
+> （V19 策略单一来源 `scripts/fig_note_policy.py`，V21 同时校验）。
+
+### 7.4 生成与门禁入口
+
+| 环节 | 脚本 | 说明 |
+|---|---|---|
+| 生成 | `scripts/figspec_overview.py` | 提示词 → 规范化 → 校验 → 重试；阈值 `LIMITS` **单一来源** |
+| 门禁 | `scripts/overview_gate.py` | V21 判定 + 概览角色/落位约束；阈值从 `figspec_overview.LIMITS` **import**（不另立一份） |
+| 挂载 | `scripts/check_visual_diversity.py` | `audit_figures` 内挂 V21；`audit_figure_refs` 内做 V18 窄豁免 |

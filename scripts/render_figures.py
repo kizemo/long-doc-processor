@@ -73,6 +73,8 @@ FIG_TYPES = [
     "实比柱",
     "上下文块",
     "路径链",
+    # v5.11 新增 1 族（全文版头部「全文要点总览」信息图；不占图号）
+    "总览",
 ]
 
 # 各族的 data 契约必填字段
@@ -102,6 +104,8 @@ REQUIRED_DATA = {
     "实比柱": ("bars",),
     "上下文块": ("blocks",),
     "路径链": ("path",),
+    # v5.11：总览（聚合图元：四层结构，data 里带 thesis / metrics / items / path）
+    "总览": ("thesis", "metrics", "items", "path"),
 }
 
 DATA_ATTRS = (
@@ -122,6 +126,11 @@ DATA_ATTRS = (
 # 没有 shape 的老图元：type 保持族名、design 为空串（输出与改动前逐字一致）。
 
 SHAPE_SEP = "｜"
+
+# 无变体族（v5.11）：该族有**专属 builder**，版式差异已由 builder 提供；
+# 不套通用变体层（否则会白拿通用变体的装饰，如 custom 的虚线强调边 + 左缩进）。
+# 总览：四层结构（L1 结论条 / L2 数字带 / L3 要点卡 / L4 主线路径）本身就是专属版式。
+NO_VARIANT_FAMILIES: frozenset[str] = frozenset({"总览"})
 
 # 形态变体表：族 → ((关键词…, 变体名), …)，按顺序匹配形态说明文本。
 # 命中即用该变体（专属变体优先于通用变体层）。
@@ -232,7 +241,14 @@ def resolve_variant(family: str, design: str) -> str:
     """形态说明 → 变体名。
 
     专属变体优先，其次通用变体层；都没命中 ⇒ ``custom``（仍产出可观察差异）。
+
+    v5.11：**无变体族**（``NO_VARIANT_FAMILIES``）返回空串 —— 该族有自己的专属 builder，
+    版式差异已由 builder 提供，再套通用变体只会带上**通用变体的装饰**（如 ``custom`` 的
+    虚线强调边 + 左缩进）。实测：总览图（头部信息图）被套 ``fig-v-custom`` 后，左侧多出一条
+    贯穿全高的竖虚线，对头部信息图纯属多余装饰。
     """
+    if family in NO_VARIANT_FAMILIES:
+        return ""
     text = str(design or "").strip()
     if not text:
         return ""
@@ -1435,8 +1451,186 @@ def html_path(spec: dict) -> str:
     return "".join(out)
 
 
+# ---------------------------------------------------------------------------
+# 总览（v5.11 · 全文版头部信息图）
+# ---------------------------------------------------------------------------
+
+
+def svg_overview(spec: dict) -> str:
+    """总览：四层要点卡（L1 结论条 / L2 数字带 / L3 要点卡 / L4 主线路径）。
+
+    v5.11：全文版笔记头部的「全文要点总览」信息图。
+    - 几何全部用 fig_layout_geom 估算（与 V20 同一套算法）⇒ 不出画布、不重叠；
+    - 颜色只走 ``var(--ldp-*)`` token（V16 零硬编码色值 + 暗色主题自适应）；
+    - 图内不出现原文没有的数字（V7 数值一致）——所有数字都来自 spec 的原文条目。
+    """
+    d = spec.get("data") or {}
+    thesis = d.get("thesis") or {}
+    metrics = [m for m in (d.get("metrics") or []) if isinstance(m, dict)]
+    items = [i for i in (d.get("items") or []) if isinstance(i, dict)]
+    path = [p for p in (d.get("path") or []) if isinstance(p, dict)]
+
+    W = 900.0
+    PAD = 30.0
+    CW = W - 2 * PAD
+    GAP = 18.0
+    out: list[str] = []
+    y = PAD
+
+    # ---------- L1 结论条 ----------
+    t_text = str(thesis.get("text") or "").strip()
+    t_fs = 19.0
+    t_lh = t_fs * 1.18
+    t_lines = wrap_by_px(t_text, CW - 44, t_fs) if t_text else []
+    if t_lines:
+        box_h = 20 + len(t_lines) * t_lh + 16
+        out.append(
+            f'<rect x="{PAD:.1f}" y="{y:.1f}" width="{CW:.1f}" height="{box_h:.1f}" '
+            f'rx="10" fill="var(--ldp-accent-soft)" stroke="var(--ldp-line-accent)"/>'
+        )
+        ty = y + 20 + t_fs * 0.82
+        for ln in t_lines:
+            out.append(
+                f'<text x="{W / 2:.1f}" y="{ty:.1f}" text-anchor="middle" '
+                f'font-size="{t_fs:.0f}" font-weight="600" fill="var(--ldp-text)">'
+                f"{esc(ln)}</text>"
+            )
+            ty += t_lh
+        y += box_h + GAP
+
+    # ---------- L2 数字带 ----------
+    n = len(metrics)
+    if n:
+        cgap = 14.0
+        cw = (CW - cgap * (n - 1)) / n
+        avail = cw - 22.0
+        v_fs = 26.0
+        widest = max(
+            (estimate_text_width(str(m.get("value") or ""), v_fs) for m in metrics), default=0.0
+        )
+        if widest > avail > 0:
+            v_fs = max(13.0, v_fs * avail / widest)
+        l_fs = 13.0
+        l_lh = l_fs * 1.18
+        lab_lines = [
+            wrap_by_px(str(m.get("label") or ""), avail, l_fs, max_lines=2) or [""]
+            for m in metrics
+        ]
+        lab_rows = max(len(x) for x in lab_lines)
+        card_h = 16 + v_fs * 1.18 + 8 + lab_rows * l_lh + 14
+        for i, m in enumerate(metrics):
+            x = PAD + i * (cw + cgap)
+            out.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{card_h:.1f}" '
+                f'rx="9" fill="var(--ldp-surface-2)" stroke="var(--ldp-line)"/>'
+            )
+            vy = y + 16 + v_fs * 0.82
+            out.append(
+                f'<text x="{x + cw / 2:.1f}" y="{vy:.1f}" text-anchor="middle" '
+                f'font-size="{v_fs:.0f}" font-weight="700" fill="var(--ldp-accent)">'
+                f'{esc(str(m.get("value") or ""))}</text>'
+            )
+            ly = vy + v_fs * 0.24 + 8 + l_fs * 0.82
+            for ln in lab_lines[i]:
+                out.append(
+                    f'<text x="{x + cw / 2:.1f}" y="{ly:.1f}" text-anchor="middle" '
+                    f'font-size="{l_fs:.0f}" fill="var(--ldp-muted)">{esc(ln)}</text>'
+                )
+                ly += l_lh
+        y += card_h + GAP
+
+    # ---------- L3 要点卡 ----------
+    if items:
+        cols = 2
+        cgap = 18.0
+        cw = (CW - cgap * (cols - 1)) / cols
+        iw = cw - 26.0
+        ti_fs = 15.0
+        tx_fs = 13.0
+        tx_lh = tx_fs * 1.18
+        cells = []
+        for it in items:
+            ti_lines = wrap_by_px(str(it.get("title") or ""), iw, ti_fs, max_lines=2) or [""]
+            tx_lines = wrap_by_px(str(it.get("text") or ""), iw, tx_fs, max_lines=3) or [""]
+            cells.append((ti_lines, tx_lines))
+        ti_rows = max(len(a) for a, _b in cells)
+        tx_rows = max(len(b) for _a, b in cells)
+        row_h = 12 + ti_rows * ti_fs * 1.18 + 8 + tx_rows * tx_lh + 12
+        for k, (ti_lines, tx_lines) in enumerate(cells):
+            r, c = divmod(k, cols)
+            x = PAD + c * (cw + cgap)
+            yy = y + r * (row_h + 14)
+            out.append(
+                f'<rect x="{x:.1f}" y="{yy:.1f}" width="{cw:.1f}" height="{row_h:.1f}" '
+                f'rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/>'
+            )
+            ty = yy + 12 + ti_fs * 0.82
+            for ln in ti_lines:
+                out.append(
+                    f'<text x="{x + 13:.1f}" y="{ty:.1f}" font-size="{ti_fs:.0f}" '
+                    f'font-weight="600" fill="var(--ldp-text-mid)">{esc(ln)}</text>'
+                )
+                ty += ti_fs * 1.18
+            ty2 = ty + 8 + tx_fs * 0.82
+            for ln in tx_lines:
+                out.append(
+                    f'<text x="{x + 13:.1f}" y="{ty2:.1f}" font-size="{tx_fs:.0f}" '
+                    f'fill="var(--ldp-text-soft)">{esc(ln)}</text>'
+                )
+                ty2 += tx_lh
+        rows = (len(cells) + cols - 1) // cols
+        y += rows * row_h + (rows - 1) * 14 + GAP
+
+    # ---------- L4 主线路径 ----------
+    if path:
+        n = len(path)
+        agap = 34.0
+        nw = (CW - agap * (n - 1)) / n
+        p_fs = 15.0
+        p_lh = p_fs * 1.18
+        plines = [
+            wrap_by_px(str(p.get("label") or ""), nw - 18.0, p_fs, max_lines=2) or [""]
+            for p in path
+        ]
+        prows = max(len(x) for x in plines)
+        node_h = 16 + prows * p_lh + 14
+        for i, p in enumerate(path):
+            x = PAD + i * (nw + agap)
+            out.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{nw:.1f}" height="{node_h:.1f}" '
+                f'rx="9" fill="var(--ldp-tint-a)" stroke="var(--ldp-line-strong)"/>'
+            )
+            ty = y + 16 + p_fs * 0.82
+            for ln in plines[i]:
+                out.append(
+                    f'<text x="{x + nw / 2:.1f}" y="{ty:.1f}" text-anchor="middle" '
+                    f'font-size="{p_fs:.0f}" fill="var(--ldp-text-mid)">{esc(ln)}</text>'
+                )
+                ty += p_lh
+            if i < n - 1:
+                ax1 = x + nw + 8.0
+                ax2 = x + nw + agap - 8.0
+                ay = y + node_h / 2.0
+                out.append(
+                    f'<line x1="{ax1:.1f}" y1="{ay:.1f}" x2="{ax2 - 7:.1f}" y2="{ay:.1f}" '
+                    f'stroke="var(--ldp-line-strong)" stroke-width="2"/>'
+                )
+                out.append(
+                    f'<polygon points="{ax2:.1f},{ay:.1f} {ax2 - 8:.1f},{ay - 5:.1f} '
+                    f'{ax2 - 8:.1f},{ay + 5:.1f}" fill="var(--ldp-line-strong)"/>'
+                )
+        y += node_h
+
+    height = y + PAD
+    parts = [_svg_open(f"0 0 {W:.0f} {height:.0f}", spec.get("data-visual-title") or "总览")]
+    parts.extend(out)
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 BUILDERS = {
     "时间线": svg_timeline,
+    "总览": svg_overview,
     "流程": svg_flow,
     "关系机制": svg_mechanism,
     "对照": html_compare,
@@ -1904,6 +2098,16 @@ def validate_spec(spec: dict) -> str:
                 return "ctxblock kind must be repeat/new"
     if ftype == "路径链" and len(data["path"]) < 3:
         return "path needs >= 3 nodes"
+    # ---- v5.11：总览（聚合图元）最小规模门槛 ----
+    if ftype == "总览":
+        if not str((data.get("thesis") or {}).get("text") or "").strip():
+            return "overview needs thesis.text"
+        if len(data.get("metrics") or []) < 3:
+            return "overview needs >= 3 metrics"
+        if len(data.get("items") or []) < 3:
+            return "overview needs >= 3 items"
+        if len(data.get("path") or []) < 3:
+            return "overview needs >= 3 path nodes"
     # ---- v5.7：图注 / 结论段去过程化（与 V19 同源策略）----
     if spec.get("caption") is not None:
         probs = note_problems(str(spec.get("caption") or ""))
@@ -1956,7 +2160,9 @@ def render_figure(spec: dict) -> str:
     if design:
         # 新契约图元：SVG 走 token 层 + 变体包裹层（版式差异可观察）
         inner = _tokenize_paint(inner)
-        inner = f'<div class="fig-v-{esc(variant)}">{inner}</div>'
+        # v5.11：无变体族（总览）不套包裹层 —— 避免通用变体的装饰（如 custom 虚线强调边）
+        if variant:
+            inner = f'<div class="fig-v-{esc(variant)}">{inner}</div>'
     # v5.2 K1：逐图主题（figure 级 token 预设作用域；缺省 / default ⇒ 不加 class）
     theme = str(spec.get("theme") or "").strip()
     theme_cls = f" ldp-theme-{theme}" if theme in THEME_NAMES and theme != "default" else ""
@@ -1969,8 +2175,16 @@ def render_figure(spec: dict) -> str:
     attrs = " ".join(f'{a}="{esc(spec[a])}"' for a in DATA_ATTRS)
     # design 是**额外属性**（不进 DATA_ATTRS：老图元的 5 属性校验不能被撑破）
     attrs += f' data-visual-design="{esc(design)}"'
-    if design:
+    if design and variant:
         attrs += f' data-visual-variant="{esc(variant)}"'
+    # v5.11：聚合图元（role="overview"）额外输出 role / basis 两个属性
+    #   —— basis 是逐条依据的 JSON 序列化，供 V21「聚合图元逐项有据」判定。
+    role = str(spec.get("role") or "").strip()
+    if role:
+        attrs += f' data-visual-role="{esc(role)}"'
+    basis_payload = spec.get("_basis")
+    if basis_payload:
+        attrs += f' data-visual-basis="{esc(basis_payload)}"'
     # 图注回落链：caption → note → relation → title（caption 是可选新字段，向后兼容）
     # 显式 caption="" ⇒ 作者主动不要图注：输出空 figcaption[hidden]（V3 仍见 <figcaption> 标签）
     if "caption" in spec:
@@ -2892,6 +3106,24 @@ def _block_end(lines: list[str], start: int) -> int:
     return j
 
 
+def head_insert_index(lines: list[str]) -> int:
+    """头部图元（总览）的插入位置：**H1 标题行之后、第一个 ``## `` 章节之前**。
+
+    找不到 H1 时退到第一个 ``## `` 之前；再不行退到 YAML front matter 之后。
+    """
+    for i, ln in enumerate(lines):
+        if re.match(r"^#\s+\S", ln):
+            return i + 1
+    for i, ln in enumerate(lines):
+        if re.match(r"^##\s+\S", ln):
+            return i
+    if lines and lines[0].strip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].strip() == "---":
+                return i + 1
+    return 0
+
+
 def build_output(
     md: str, specs: list[dict], replace: bool, number_figures: bool = False
 ) -> tuple[str, list[dict]]:
@@ -2910,7 +3142,11 @@ def build_output(
     report: list[dict] = []
     out: list[str] = []
     by_anchor: dict[int, list[dict]] = {}
-    for spec in specs:
+    # v5.11：头部图元（placement="head"，即全文版总览）单独处理 —— 插到 H1 标题行
+    # 之后、第一个 ## 章节之前，且**不参与图号编号**（正文 15 图号零位移）。
+    head_specs = [s for s in specs if str(s.get("placement") or "").strip() == "head"]
+    body_specs = [s for s in specs if str(s.get("placement") or "").strip() != "head"]
+    for spec in body_specs:
         anchor = spec.get("_anchor")
         if anchor is None:
             report.append(
@@ -2937,7 +3173,27 @@ def build_output(
         return html
 
     idx = 0
+    head_parts: list[str] = []
+    for spec in head_specs:
+        html = render_figure(spec)  # 不带 _number ⇒ 不占图号，正文图号零位移
+        if not html:
+            report.append(
+                {
+                    "id": spec.get("data-visual-id", ""),
+                    "status": "SKIP_NO_BUILDER",
+                    "reason": f"族 {spec.get('data-visual-type', '?')} 无 builder，已跳过",
+                }
+            )
+            continue
+        head_parts.append(html)
+        report.append({"id": spec["data-visual-id"], "status": "OK"})
+    head_html = "\n".join(head_parts)
+    head_at = head_insert_index(lines) if head_html else -1
+
     while idx < len(lines):
+        if head_at >= 0 and idx >= head_at:
+            out.append(head_html)
+            head_at = -1
         specs_here = by_anchor.get(idx)
         if specs_here:
             if any(s.get("_auto") for s in specs_here):
@@ -2988,6 +3244,47 @@ def build_output(
     return "\n".join(out) + "\n", report
 
 
+def overview_basis_payload(data: dict) -> dict:
+    """总览图元的**逐条依据**（thesis / metrics / items / path）。
+
+    序列化进 ``data-visual-basis`` 属性，供 V21「聚合图元逐项有据」判定：
+    每条都带「可见文字 + 逐字依据」，门禁据此核对数字漂移与逐字命中。
+    """
+    thesis = data.get("thesis") or {}
+    return {
+        "thesis": {
+            "text": str(thesis.get("text") or ""),
+            "basis": str(thesis.get("basis") or ""),
+        },
+        "metrics": [
+            {
+                "value": str(m.get("value") or ""),
+                "label": str(m.get("label") or ""),
+                "basis": str(m.get("basis") or ""),
+            }
+            for m in (data.get("metrics") or [])
+            if isinstance(m, dict)
+        ],
+        "items": [
+            {
+                "title": str(i.get("title") or ""),
+                "text": str(i.get("text") or ""),
+                "basis": str(i.get("basis") or ""),
+            }
+            for i in (data.get("items") or [])
+            if isinstance(i, dict)
+        ],
+        "path": [
+            {
+                "label": str(p.get("label") or ""),
+                "basis": str(p.get("basis") or ""),
+            }
+            for p in (data.get("path") or [])
+            if isinstance(p, dict)
+        ],
+    }
+
+
 def _build_specs(items: list, md: str) -> list[dict]:
     """契约条目 → 内部 spec 列表。
 
@@ -3015,13 +3312,18 @@ def _build_specs(items: list, md: str) -> list[dict]:
         else:
             segments = []
         source_text = " / ".join(segments) if segments else str(item.get("source") or "")
+        # v5.11：聚合图元（总览）的四层数据放在**顶层**（thesis / metrics / items / path），
+        # data 缺省时在此收拢成标准 data 契约（其余族不受影响）。
+        data = item.get("data")
+        if not isinstance(data, dict) or not data:
+            data = {k: item.get(k) for k in ("thesis", "metrics", "items", "path") if k in item}
         spec = {
             "data-visual-id": item.get("id", ""),
             "data-visual-type": type_text,
             "data-visual-title": item.get("title", ""),
             "data-visual-relation": item.get("relation", ""),
             "data-visual-source": source_text,
-            "data": item.get("data", {}),
+            "data": data,
             "note": item.get("note", ""),
             # caption 是可选字段（图注口径提示，如「单位：万元」），缺省时按
             # caption -> note -> relation -> title 回落（向后兼容）
@@ -3030,7 +3332,14 @@ def _build_specs(items: list, md: str) -> list[dict]:
             "insight": item.get("insight", ""),
             # theme 是可选的逐图主题（token 预设名）
             "theme": item.get("theme", ""),
+            # v5.11：role（overview）与 placement（head）是聚合图元专用字段
+            "role": str(item.get("role") or "").strip(),
+            "placement": str(item.get("placement") or "").strip(),
         }
+        if any(k in data for k in ("thesis", "metrics", "items", "path")):
+            spec["_basis"] = json.dumps(
+                overview_basis_payload(data), ensure_ascii=False, separators=(",", ":")
+            )
         if segments:
             spec["_sources"] = segments
         anchor = item.get("anchor")

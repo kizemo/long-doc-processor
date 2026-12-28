@@ -2,7 +2,7 @@
 
 > 目标：把「图文并茂」从口号变成**可生成、可校验、可拒绝**的工程契约。
 > 上位文档：`references/editorial-grammar.md`（正文语义层 + 图形元数据 5 属性）。
-> 本页定义**24 族图元**（8 族基础 + 8 族版式密度 + 8 族结构型 P3）的数据契约、渲染实现、自动发现规则、以及每族的**禁用场景与反例**。
+> 本页定义**25 族图元**（8 族基础 + 8 族版式密度 + 8 族结构型 P3 + v5.11 新增 1 族「总览」）的数据契约、渲染实现、自动发现规则、以及每族的**禁用场景与反例**。
 
 ---
 
@@ -724,7 +724,10 @@ YAML frontmatter → `markdown_to_html.py` 读 frontmatter（CLI `--theme` / `--
 | V15 | 新契约图元 | 必须有非空 `fig-insight`；量化族图注必须带口径词 |
 | V16 | 新契约图元 | figure 块内 `style` / `fill` / `stroke` **不得**有 `#rgb` `#rrggbb` |
 | V17 | 全部图元 | 溯源整串逐字优先，否则按 `" / "` 拆段、每段各自逐字 |
-| V18 | 编号图元（开启 number_figures） | 文档级六条：编号连续/id-属性一致/不混编/无悬空链接/无悬空「图N」/每图至少被引用一次；无编号图元 SKIPPED |
+| V18 | 编号图元（开启 number_figures） | 文档级六条：编号连续/id-属性一致/不混编/无悬空链接/无悬空「图N」/每图至少被引用一次；无编号图元 SKIPPED；**概览图窄豁免**（`role="overview"` ⇒ 按设计不编号，不算「未编号图元」） |
+| V19 | 全部图元 | `caption` / `fig-insight` 不得写笔记处理过程 / 溯源口术（策略单一来源 `scripts/fig_note_policy.py`） |
+| V20 | 全部图元 | SVG `<text>` bbox 不越 viewBox、同图文本不重叠（几何估算 `scripts/fig_layout_geom.py`） |
+| V21 | 概览图元（`role="overview"`） | 四层 `thesis`/`metrics`/`items`/`path` 齐全、每层元素带 `basis` 且逐字命中原文、数字不漂移、条目数在 `LIMITS` 区间、caption/insight 无过程话术；概览图全文唯一且落在首个 `##` 之前（`scripts/overview_gate.py`） |
 
 老图元（无 shape）**不受 V13–V16 约束**：其 SVG 保留原硬编码色值，输出逐字不变。
 
@@ -752,7 +755,90 @@ YAML frontmatter → `markdown_to_html.py` 读 frontmatter（CLI `--theme` / `--
     成对且一致；③文档序连续 `1..M`；④`href="#fig-N"` 不得悬空；⑤非链接 / 非图元 / 非代码文本里
     的「图N」不得悬空；⑥每个编号图至少被正文引用一次；
   - OK 行格式：`V18 figure refs: OK ({m}/{n} numbered, {k} refs)`；V18 不并入
-    `## 图元错误清单（V7–V17）` 报告段，只进门禁 `issues` 与输出行。
+    `## 图元错误清单（V7–V21）` 报告段，只进门禁 `issues` 与输出行。
 - 实测（真实交付物 v438）：13 图 `id="fig-1..13"` + 13 处 `a.fig-ref`，V18 `OK (13/13 numbered, 13 refs)`，
   R1–R12 与 V1–V17 全绿；逐图 theme 未用于该交付物（保持整篇 industrial），K1 由单测覆盖。
+
+---
+
+## 19. 总览（overview）· v5.11 · 头部信息图
+
+### 19.1 定位与落位
+
+「总览」是**全文头部信息图**：一图说完全文的论点、关键指标、要点与路径，放在正文开头，
+让读者先拿到全局地图再往下读。
+
+| 字段 | 取值 | 含义 |
+|---|---|---|
+| `type` | `"总览"` | 族名（`FIG_TYPES` 第 25 族） |
+| `role` | `"overview"` | 角色标记；门禁据此切 V21 判定 |
+| `placement` | `"head"` | 头部注入：**H1 之后、首个 `##` 之前** |
+
+- **不占图号**：`build_output()` 的头部注入路径**不分配** `id="fig-N"` / `data-figure-number`，
+  正文 16 个图元编号零位移（`fig-1..fig-16` 不变）。
+- **不参与自动发现**：「总览」只走 `--spec` 契约路线，不从正文表格/列表自动提升。
+- **零脚本**：纯内联 SVG + CSS；颜色全部取自 `--ldp-*` token ⇒ **页面一旦提供暗色 token 层即可自适应**
+  （**v5.12 起全文页已有暗色层**：`scripts/markdown_to_html.py` 里 `@media (prefers-color-scheme: dark)`
+  + `body:not(.recap)` 作用域 ⇒ OS 深色偏好下总览图自动跟随；门禁 **V22** 守住
+  「token 齐套 + 硬编码色全覆盖」，见 `references/qa-gates.md` Phase 3 V22）。
+
+### 19.2 四层数据契约
+
+| 层 | 字段 | 条数 | 元素字段 |
+|---|---|---|---|
+| 论点 | `thesis` | 1 | `text` ≤60 字 + `basis` |
+| 指标 | `metrics` | 3–5 | `value` ≤16 字 + `label` ≤8 字 + `basis` |
+| 要点 | `items` | 5–8 | `title` ≤10 字 + `text` ≤24 字 + `basis` |
+| 路径 | `path` | 3–5 | `label` ≤12 字 + `basis` |
+
+阈值集中在 `scripts/figspec_overview.py` 的 `LIMITS`（**单一来源**），
+`scripts/overview_gate.py` 从那里 import —— 改口径只改一处。
+
+### 19.3 basis 溯源层（V21）
+
+「总览」是唯一带 `basis` 层的族：**每层每个元素都必须能落回原文某一句**。
+
+1. `basis` 必填且非空；
+2. `basis` 是正文**连续逐字子串**（换行即判漂移）；
+3. `basis` 里的数字 token 必须原样出现在该元素可见文字里（`3.5%` 不许写成 `3.5`）；
+4. `basis` ≤120 字；
+5. 条目数必须落在 19.2 的区间内（少一条、多一条都判红）。
+
+门禁落点：`check_visual_diversity.py` 的 `audit_figures` 内挂 `overview_gate.audit_overview_figure()`；
+概览图**唯一性**与**落位（首个 `##` 之前）**由 `audit_overview_placement()` 判定。
+
+### 19.4 示例
+
+```jsonc
+{
+  "id": "ov-01", "role": "overview", "placement": "head",
+  "type": "总览", "shape": "总览｜四层要点卡版式",
+  "title": "全文要点总览",
+  "relation": "以利润为核心，用人群、货品与价格带联动推动转化和规模增长",
+  "caption": "单位：万人、%",          // 只写单位；正文无出处 ⇒ 不写时间窗
+  "insight": "增长不能只看规模，必须让客户数、客单价、转化率与利润同步增长。",
+  "thesis": { "text": "经营应围绕利润，用人群资产与货品架构持续转化",
+              "basis": "用客户数、客单价、转化率和利润同步增长识别真实增长" },
+  "metrics": [ { "value": "442.7万人", "label": "人群资产",
+                 "basis": "人群资产442.7万人" } ],
+  "items":  [ { "title": "利润增长线", "text": "客户、客单、转化与利润同步增长",
+                "basis": "用客户数、客单价、转化率和利润同步增长识别真实增长" } ],
+  "path":   [ { "label": "核算利润与转化",
+                "basis": "复盘客户、转化、客单价与利润，定位下滑原因" } ]
+}
+```
+
+渲染产物额外带两个属性：`data-visual-role="overview"`、`data-visual-basis`（**可见文字 + basis** 序列化，
+供 V21 判数字漂移；不是只给 basis）。
+
+### 19.5 禁用场景与反例
+
+| 反例 | 为什么不行 |
+|---|---|
+| 图注写「口径：本图数值均取自原文」 | 处理过程话术，V19 / V21 判红；正文无出处就留空或只写单位 |
+| `metrics.value` 写「442.7 万」，basis 里是「442.7万人」 | 数字单位漂移，V21 判红 |
+| `items[].basis` 跨行拼两句 | 非连续逐字子串，V21 判红 |
+| 图注写「时间：2026 年 8 月至 10 月」而正文无此出处 | 造时间窗 ⇒ 溯源红线 |
+| 一篇文章放两张总览图 | 概览角色唯一性判红 |
+| 把概览图放进正文某个 `##` 之后 | 落位判红（必须在首个 `##` 之前） |
 

@@ -38,6 +38,16 @@ V17. 溯源逐段   —— **所有图元**：data-visual-source 先整串逐字
 V19. 备注去过程化 —— **所有图元**（文档级，v5.5）：图注（figcaption）与结论段（fig-insight）
                     不得出现「本图无数值换算」「文字均取自原文」「均为文中数值」这类
                     笔记处理过程 / 溯源口吻 ⇒ 命中即判红。
+V21. 聚合图元逐项有据 —— **role="overview" 的图元**（v5.11）：每一条内容
+                    （thesis / metrics / items / path）都必须带 basis，且 basis
+                    **逐字命中源文**；条目里的数字必须出现在自己的 basis 内
+                    （拦截数字漂移）；缺 basis / 条目数为 0 / 超上限 ⇒ 判红。
+                    判定逻辑在 scripts/overview_gate.py（与 recap_density_gate.py 同风格）。
+V22. 页面级暗色 token 层 —— **长文页 HTML**（v5.12）：必须有
+                    @media (prefers-color-scheme: dark) 暗色块，作用域逐条隔离到
+                    body:not(.recap)（recap 页的手动主题开关不受影响）；暗色 token 集合与
+                    亮色 :root 完全一致；亮色 CSS 里所有硬编码色选择器暗色块逐条覆盖。
+                    判定逻辑在 scripts/dark_token_gate.py。
 
 任一项不过 ⇒ 退出码 1。
 
@@ -61,6 +71,14 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
+# v5.11：V21「聚合图元逐项有据」的判定逻辑放在独立模块（常量集中、调用点不硬编码）
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import overview_gate  # noqa: E402
+import dark_token_gate  # noqa: E402
+
 try:  # v5.7：图注去过程化策略 + 版式几何估算（与 render_figures 共用）
     from fig_note_policy import BAD_NOTE_PATTERNS, note_problems
     from fig_layout_geom import boxes_overlap, text_bbox
@@ -83,10 +101,10 @@ REQUIRED_ATTRS = (
 
 MAX_TYPE_RATIO = 0.6
 
-# 图元错误清单（报告「图元错误清单（V7–V17）」段）收录的规则
+# 图元错误清单（报告「图元错误清单（V7–V21）」段）收录的规则
 FIGURE_ERROR_RULES = (
     "V7", "V8", "V9", "V10", "V11", "V12",
-    "V13", "V14", "V15", "V16", "V17",
+    "V13", "V14", "V15", "V16", "V17", "V21",
 )
 
 
@@ -105,6 +123,7 @@ def collect_figures(text: str) -> list[dict]:
                 "attrs": attrs,
                 "inner": inner,
                 "block": m.group(0),
+                "start": m.start(),
                 "has_note": "<figcaption" in inner.lower(),
                 "note_text": note_text,
                 "has_img": bool(IMG_RE.search(inner)),
@@ -834,10 +853,12 @@ def _check_relation_quality(relation: str, labels: list[str]) -> str | None:
     return None
 
 
-def _check_deep_caption(fig: dict, root: "_El") -> str | None:
+def _check_deep_caption(fig: dict, root: "_El", require_insight: bool = True) -> str | None:
     """V15：深提炼双段（量化族图注带口径 + 图元自带 fig-insight 结论段）。
 
     仅对新契约图元生效；通过返回 None，否则返回原因。
+    recap 模式（require_insight=False）下图下结论可留空：结论由节级
+    blockquote.ins 承担，避免图下结论与节洞察重复造成满屏强调。
     """
     if _is_quant_family(fig["attrs"].get("data-visual-type", "")):
         cap = (fig.get("note_text") or "").strip()
@@ -846,9 +867,11 @@ def _check_deep_caption(fig: dict, root: "_El") -> str | None:
         if not (any(w in cap for w in _V15_SCOPE_WORDS) or _units_in(cap)):
             return "量化图元图注未写明单位 / 口径 / 时间范围"
     insights = [el for el in root.walk() if "fig-insight" in _class_list(el)]
-    if not insights:
-        return "缺少 <div class=\"fig-insight\"> 结论段（深提炼的另一半）"
     if not any(el.text().strip() for el in insights):
+        if not require_insight:
+            return None
+        if not insights:
+            return "缺少 <div class=\"fig-insight\"> 结论段（深提炼的另一半）"
         return "<div class=\"fig-insight\"> 文本为空"
     return None
 
@@ -877,7 +900,7 @@ def _check_token_layer(fig: dict) -> str | None:
     return None
 
 
-def audit_figures(text: str, origin: str | None = None) -> list[dict]:
+def audit_figures(text: str, origin: str | None = None, recap: bool = False) -> list[dict]:
     """逐图元审计：返回问题清单（供 check_visual_diversity 与 verify_all 共用）。
 
     每条形如 {"index": 1, "type": "账本铭牌", "rules": ["V7"], "reasons": [...]}。
@@ -920,12 +943,25 @@ def audit_figures(text: str, origin: str | None = None) -> list[dict]:
             v14 = _check_relation_quality(attrs.get("data-visual-relation", ""), claims["labels"])
             if v14:
                 hit("V14", v14)
-            v15 = _check_deep_caption(f, root)
+            v15 = _check_deep_caption(f, root, require_insight=not recap)
             if v15:
                 hit("V15", v15)
             v16 = _check_token_layer(f)
             if v16:
                 hit("V16", v16)
+
+        # V21 聚合图元逐项有据（v5.11）—— 只对 role="overview" 的图元生效
+        if overview_gate.is_overview(attrs):
+            insight_text = ""
+            im = re.search(
+                r'<div[^>]*class="[^"]*fig-insight[^"]*"[^>]*>(.*?)</div>', f["inner"], re.S | re.I
+            )
+            if im:
+                insight_text = html.unescape(re.sub(r"<[^>]+>", "", im.group(1))).strip()
+            for reason in overview_gate.audit_overview_figure(
+                attrs, f.get("note_text", ""), insight_text, origin
+            ):
+                hit("V21", reason)
 
         if origin is not None:
             source = attrs.get("data-visual-source", "")
@@ -980,6 +1016,7 @@ def audit_figure_refs(text: str) -> tuple[list[str], list[str]]:
     """
     figs = list(FIG_RE.finditer(text))
     entries: list[tuple[int, int | None, int | None]] = []
+    fig_infos: list[dict] = []
     for pos, m in enumerate(figs, 1):
         opening = m.group(1)
         nm = _FIG_NUM_RE.search(opening)
@@ -987,12 +1024,36 @@ def audit_figure_refs(text: str) -> tuple[list[str], list[str]]:
         entries.append(
             (pos, int(nm.group(1)) if nm else None, int(im.group(1)) if im else None)
         )
+        fig_infos.append(
+            {
+                "start": m.start(),
+                "attrs": {
+                    k.lower(): html.unescape(v) for k, v in ATTR_RE.findall(opening)
+                },
+            }
+        )
+    # v5.11：概览图元（role="overview"）**不占图号** ⇒ 豁免「未编号图元」与
+    #   「必须被正文引用」两条；反向约束（全文仅 1 个 + 必须在第一个 <h2> 之前）
+    #   由 overview_gate 判定（豁免口子必须窄，否则等于放开混编）。
+    overview_positions = {
+        pos
+        for pos, info in enumerate(fig_infos, 1)
+        if overview_gate.is_overview(info["attrs"])
+    }
+    placement_issues = overview_gate.audit_overview_placement(fig_infos, text)
     numbered = [e for e in entries if e[1] is not None or e[2] is not None]
     if not numbered:
+        if placement_issues:
+            return placement_issues, [
+                "V18 figure refs: SKIPPED (no numbered figures)",
+                "V18 overview placement: FAIL (%d issue(s))" % len(placement_issues),
+            ]
         return [], ["V18 figure refs: SKIPPED (no numbered figures)"]
 
     issues: list[str] = []
-    unnumbered = [pos for pos, n, i in entries if n is None and i is None]
+    unnumbered = [
+        pos for pos, n, i in entries if n is None and i is None and pos not in overview_positions
+    ]
     if unnumbered:
         issues.append(
             "V18: 存在未编号图元 "
@@ -1065,6 +1126,7 @@ def audit_figure_refs(text: str) -> tuple[list[str], list[str]]:
         issues.append(
             "V18: 编号图元未被正文引用：" + ", ".join(f"图{n}" for n in unreferenced)
         )
+    issues.extend(placement_issues)
     if issues:
         return issues, [f"V18 figure refs: FAIL ({len(issues)} issue(s), {len(refs)} refs)"]
     return [], [
@@ -1222,7 +1284,7 @@ def main(argv: list[str]) -> int:
         print("[OK] check_visual_diversity passed")
         return 0
 
-    per_fig = audit_figures(text, origin)
+    per_fig = audit_figures(text, origin, recap=args.recap)
 
     # V1 元数据完整性
     missing = []
@@ -1303,11 +1365,11 @@ def main(argv: list[str]) -> int:
                 f"(type={p['type']}) " + "; ".join(p["reasons"])
             )
         lines.append(
-            f"V7–V17 figure fidelity: {len(figure_errors)}/{len(figs)} figure(s) "
+            f"V7–V21 figure fidelity: {len(figure_errors)}/{len(figs)} figure(s) "
             "judged wrong (see 图元错误清单)"
         )
     else:
-        lines.append(f"V7–V17 figure fidelity: OK ({len(figs)}/{len(figs)})")
+        lines.append(f"V7–V21 figure fidelity: OK ({len(figs)}/{len(figs)})")
     if origin is None:
         lines.append("V2 / V7–V11 / V17 figure fidelity: SKIPPED (no --source)")
 
@@ -1326,6 +1388,16 @@ def main(argv: list[str]) -> int:
     issues.extend(v20_issues)
     lines.extend(v20_lines)
 
+    # V21 聚合图元逐项有据（v5.11；逐图判定在 audit_figures 内，这里只汇总报告行）
+    lines.append(overview_gate.overview_summary(figs))
+
+    # V22 页面级暗色 token 层（v5.11 · P2 方案①；文档级，只对 HTML 页面生效）
+    if "<style" in text.lower():
+        issues.extend(dark_token_gate.audit_dark_theme(text))
+        lines.append(dark_token_gate.dark_summary(text))
+    else:
+        lines.append("V22 dark token layer: SKIPPED (no <style> in input)")
+
     report = ["# check_visual_diversity 报告", "", f"- 输入：`{src}`", ""]
     if args.source:
         report.append(f"- 溯源基准：`{args.source}`")
@@ -1335,11 +1407,11 @@ def main(argv: list[str]) -> int:
     for line in lines:
         report.append(f"- {line}")
     report.append("")
-    report.append("## 图元错误清单（V7–V17）")
+    report.append("## 图元错误清单（V7–V21）")
     report.append("")
     report.append(
-        "> 旧标题「## 图元错误清单（V7–V12）」已并入本段"
-        "（V13–V17 为 v5.1 P9 深度门禁新增项）。"
+        "> 旧标题「## 图元错误清单（V7–V12）」与「## 图元错误清单（V7–V17）」已并入本段"
+        "（V13–V17 为 v5.1 P9 深度门禁新增项；V21 为 v5.11 聚合图元逐项有据）。"
     )
     report.append("")
     if figure_errors:

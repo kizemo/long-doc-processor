@@ -73,6 +73,27 @@ def test_spec_fills_missing_title(tmp_path):
     assert "- 图1\u3000来自 spec 的标题" in out.read_text(encoding="utf-8")
 
 
+def test_spec_does_not_introduce_phantom_figure_numbers(tmp_path):
+    """spec 里多出的图元（**不占图号**，如 v5.11 总览图）不得在索引章造出悬空「图N」。
+
+    背景（v5.11 真实产物实测）：合并契约 = 正文 16 图元 + 总览 1 图元，
+    旧回落逻辑按 spec 序号把总览当成「图17」写进索引章 ⇒ V18 判红（悬空引用 图17）。
+    """
+    src = tmp_path / "in.md"
+    src.write_text(
+        '<figure id="fig-1" data-figure-number="1" data-visual-title="正文图一">\n</figure>\n',
+        encoding="utf-8")
+    spec = tmp_path / "spec.json"
+    spec.write_text(
+        '{"figures": [{"title": "正文图一"}, {"title": "不占图号的概览图"}]}', encoding="utf-8")
+    out = tmp_path / "out.md"
+    add_fig_index.run(src, out, spec_path=spec)
+    txt = out.read_text(encoding="utf-8")
+    assert "- 图1\u3000正文图一" in txt
+    assert "图2" not in txt
+    assert "不占图号的概览图" not in txt
+
+
 def test_rendered_html_passes_v18(tmp_path):
     """端到端：索引章 → markdown_to_html 链图号 → V18 通过。"""
     src = tmp_path / "in.md"

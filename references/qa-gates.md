@@ -175,10 +175,10 @@
 > 工具：`scripts/edge_interactive_check.mjs <html> [--out <report.json>]`（用 Edge；Node ≥22 自带全局 WebSocket，无需 npm 依赖）。
 > 断言要**等滚动稳定/目标到位**，不要固定 sleep。
 
-## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17 · v5.2 K 补 V18 · v5.5 补 V19 · v5.7 补 V20）· 20 项
+## Phase 3 · 图元质量（v4.28 P1 新增 · v4.33 P1 补 V7–V11 · v4.34 补 V12 · v5.1 P9 补 V13–V17 · v5.2 K 补 V18 · v5.5 补 V19 · v5.7 补 V20 · v5.11 补 V21 · v5.12 补 V22）· 22 项
 
-> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69、73–78）。工具：`scripts/check_visual_diversity.py`。
-> V1–V20 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
+> 规约 `VISUAL-*`（`references/规约清单.md` 54–56、62–69、73–78、85）。工具：`scripts/check_visual_diversity.py`。
+> V1–V22 任一项不过 ⇒ 该**图元门禁**退出码 1。生成侧：`scripts/render_figures.py`（契约见 `references/figure-grammar.md`）。
 
 - **V1 · 元数据完整性** —— 每个 `<figure>` 带齐 5 个 `data-visual-*` 属性（且非空），覆盖率 100%；
 - **V2 · 溯源有效性** —— `data-visual-source` 必须是源文（cleaned.md）的**逐字子串**，覆盖率 100%
@@ -217,20 +217,42 @@
   ⑤ 正文（非链接 / 非图元 / 非代码）里的「图N」不得悬空；
   ⑥ 每个编号图至少被正文引用一次；违者判红（计入 `issues`）。
   无编号图元 ⇒ `V18 figure refs: SKIPPED (no numbered figures)`（老产物不炸红）；OK 行 `V18 figure refs: OK (m/n numbered, k refs)`。
+  **v5.11 窄豁免（概览角色）**：带 `data-visual-role="overview"` 的图元**不占图号** ⇒ 豁免 ①「未编号图元」与 ⑥「必须被正文引用」两条；
+  反向约束：**全文 `role="overview"` 的图元有且仅有 1 个**，且必须出现在**第一个 `<h2>` 章节之前**（位置错 ⇒ 判红）。豁免仅限该角色，不放开混编。
 - **V19 · 备注去过程化**（v5.5 新增 · 文档级）—— 图注（`figcaption`）与结论段（`fig-insight`）不得写**笔记处理过程 / 溯源口吻**
   （「本图无数值换算」「文字均取自原文」「均为文中数值」「示例口径」「以正文数据为准」「把原文原句拆成可视化结构，便于与上下文对照理解」等）⇒ 命中判红；
   没有可写的就留空（`caption=""` ⇒ 隐藏图注）；OK 行 `V19 meta note: OK (no process-meta wording)`。
   v5.7 起判定策略单一来源 `scripts/fig_note_policy.py`（新增禁「口径 / 正文 / 原文 / 披露 / 约数 / 确切值 / 便于…理解」等）。
 - **V20 · 图元版式（溢出 / 重叠）**（v5.7 新增 · 文档级）—— SVG 内 `<text>` 文本 bbox 越出 viewBox、或同一张图内两段文本相交重叠 ⇒ 判红；
   时间线文字含整句标点（`。？！?!；;`）同样判红；OK 行 `V20 figure layout: OK (n figure(s), no overflow/overlap)`。
+- **V21 · 聚合图元逐项有据**（v5.11 新增 · 只对 `data-visual-role="overview"` 的图元生效）——
+  概览图元把每一条内容（thesis / metrics / items / path）的「可见文字 + 逐字依据」序列化进 `data-visual-basis` 属性，门禁逐条核对：
+  ① 每条都有 basis；② basis 必须是源文的**逐字单行子串**（逐字比对须带 `--source`，否则跳过）；
+  ③ 条目里的**每个数字**必须出现在自己的 basis 内（拦截数字漂移）；
+  ④ caption / insight 不得含处理过程话术（复用 `scripts/fig_note_policy.py`，**不新增词表**）；
+  ⑤ 缺 `data-visual-basis` / 条目数为 0 / 条目数超上限 ⇒ 判红。
+  判定逻辑在 `scripts/overview_gate.py`（阈值从 `scripts/figspec_overview.py` 的 `LIMITS` **import**，单一来源）；
+  OK 行 `V21 overview per-item evidence: n overview figure(s) checked`。
+- **V22 · 页面级暗色 token 层**（v5.12 新增 · 文档级 · 只对 HTML 页面生效）——
+  全文版笔记页提供 `@media (prefers-color-scheme: dark)` 暗色层（作用域 `body:not(.recap)`），
+  门禁逐条核对：① 长文页声明 `<meta name="color-scheme" content="light dark">`
+  （**recap 页不得有** —— 它有 `#rc-theme` 手动开关，交给 UA 自动适配会与手动切换打架）；
+  ② 暗色块内**每条选择器**都带 `body:not(.recap)`，且源序上**晚于**主题预设（`ldp-theme-*`）、
+  token 规则同时命中 **figure 级**主题预设；③ 暗色 token 集合与亮色 `:root` **完全一致**（不缺、不多）；
+  ④ 亮色 CSS 里所有带硬编码色的选择器（页面骨架 / `.fig-inter-*` 交互族 / SVG 族写死填色）
+  暗色块**逐条覆盖**（选择器归一化后一一对应）。
+  判定逻辑在 `scripts/dark_token_gate.py`；
+  OK 行 `V22 dark token layer: OK (n tokens, m hardcoded selectors covered)`。
 
 > **迁移原则（v5.1 P9）**：V13 / V14 / V15 / V16 只对**新契约图元**（`data-visual-design` 非空）生效
 > ⇒ 老图元（design 为空）、老产物与老夹具**不炸红**；V17 对所有图元生效，但它**只放宽不收紧**
 > （整串优先，整串不中才拆段逐段逐字）；V18（v5.2 K）只在存在编号图元时生效，无编号的老产物 SKIPPED；V19（v5.5）与 V20（v5.7）对所有图元生效、与源文无关（始终生效）。
+> **V21（v5.11）** 只对 `role="overview"` 的图元生效；其中「逐字比对」部分须带 `--source`（与 V2 / V7–V11 / V17 同口径），结构与话术判定始终生效。
 
 ```bash
 python scripts/render_figures.py cleaned.md cleaned_fig.md --report tmp/fig_report.md
 # V13–V16 / V18 / V19 / V20 与源文无关 ⇒ 没有 --source 也生效；V2 / V7–V11 / V17 须带 --source
+# V21（聚合图元）只有「basis 逐字比对」须带 --source；结构与话术判定始终生效
 python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --recap
 ```
 
@@ -255,7 +277,7 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V20 判红退出码 1 —— 两套门禁各自独立。
 
 
-## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径 · v5.4 P1-4 补 R13）· 13 项
+## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径 · v5.4 P1-4 补 R13 · v5.10 补 R14/R15）· 15 项
 
 > recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
 > 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60、68、70–71。
@@ -294,6 +316,17 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
   （须传 `--input-md`，与 R12 同开关；未传 ⇒ SKIPPED；可加 `--quote-terms <json>` 追加项目词表）：
   含已知 ASR/领域错词（默认库 `references/asr_corrections.yaml` + `scripts/safe_replacements_2.json`）/
   长度不在 8–90 字符 / 以悬空标点或连接词结尾的破碎句 / 口癖碎片 / 引号括号不配对 ⇒ 判红并点名 module 与引文。
+- **R14 · 强调密度**（v5.10 新增）—— recap 正文的**强调块**（`blockquote.q` 引述 + `blockquote.ins` 洞察 +
+  `div.fig-insight` 图下结论）字数不得超过「强调 + 叙述」总字数的 **55%**：
+  强调块不得淹没叙述正文。标定：三胖 v57 **改前**真实 recap = 60.4%（判红）、**改后** = 48.0%（通过），
+  两侧余量均 ≥ 5 个百分点。**小样本保护**：强调+叙述总字数 < **400** 时 SKIPPED（不判红）——
+  微型夹具的密度比没有统计意义。阈值常量 `MAX_EMPHASIS_RATIO` 在 `scripts/recap_density_gate.py` 顶部。
+- **R15 · 重复度**（v5.10 新增）—— 同一 module 内「强调块两两」「强调块 vs 叙述段」，
+  以及跨 module「强调块两两」之间不得出现**字符级近重复**
+  （SequenceMatcher ≥ **0.75** 或 bigram Jaccard ≥ **0.60**）：
+  典型形态是「图下结论把引述逐字复读一遍」或「洞察复述本 module 正文」。
+  标定：改前最高 seq = 0.98 / jac = 0.90（判红）、改后最高 seq = 0.33 / jac = 0.09（通过）。
+  阈值常量 `DUP_SEQ_THRESHOLD` / `DUP_JACCARD_THRESHOLD`。
 
 ```bash
 python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md

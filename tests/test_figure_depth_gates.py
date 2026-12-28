@@ -187,6 +187,22 @@ def test_v15_ignores_old_figure_without_design() -> None:
     assert "V15" not in rules_of(text)
 
 
+def test_v15_recap_allows_missing_insight_block() -> None:
+    text = figure(vtype="时间线｜竖排里程碑加橙点", design="竖排里程碑加橙点")
+    out = cvd.audit_figures(text, None, recap=True)
+    assert all("V15" not in issue["rules"] for issue in out)
+
+
+def test_v15_recap_still_requires_quant_caption() -> None:
+    text = figure(
+        vtype="实比柱｜左侧刻度加橙点",
+        design="左侧刻度加橙点",
+        note="三个柱子的对比",
+    )
+    out = cvd.audit_figures(text, None, recap=True)
+    assert any("V15" in issue["rules"] for issue in out)
+
+
 # ---------------------------------------------------------------------------
 # V16 · token 层完整
 # ---------------------------------------------------------------------------
@@ -357,7 +373,7 @@ def test_r3_rejects_non_verbatim_source(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_report_has_v17_figure_error_section(tmp_path: Path) -> None:
+def test_report_has_v21_figure_error_section(tmp_path: Path) -> None:
     md = tmp_path / "fig.md"
     md.write_text(
         figure(vtype="时间线", design="竖排里程碑加橙点", body="") + "\n",
@@ -367,7 +383,9 @@ def test_report_has_v17_figure_error_section(tmp_path: Path) -> None:
     rc = cvd.main(["check_visual_diversity.py", str(md), "--report", str(rep)])
     text = rep.read_text(encoding="utf-8")
     assert rc == 1
-    assert "## 图元错误清单（V7–V17）" in text
+    # v5.11：报告段扩到 V7–V21（V21 = 聚合图元逐项有据）
+    assert "## 图元错误清单（V7–V21）" in text
     assert "命中 V13、V15" in text
     # 旧标题锚点保留（旧脚本 / 旧文档按它定位）
     assert "## 图元错误清单（V7–V12）" in text
+    assert "## 图元错误清单（V7–V17）" in text
