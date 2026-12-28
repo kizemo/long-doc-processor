@@ -1,7 +1,7 @@
 # handoff · 全文版 HTML 头部信息图（总览图元）· 棒 4 收口
 
 - **日期**：2026-12-28
-- **仓库**：`F:\soft\00selfmade\long-doc-processor`（HEAD `526356b`，本地 **ahead 4 / 未推送**；**棒 6 的 5 个文件已入库**）
+- **仓库**：`F:\soft\00selfmade\long-doc-processor`（棒 6 已入库：**`526356b`** 工作本体 + **`1075672`** 台账回填；**未推送**，`origin/main` 仍为 `434e4a0`）
 - **项目**：`G:\study\2026-12-26_三胖_全店布局`（中间产物在 `tmp/`，交付物在 `output/`）
 - **计划台账**：`plan-2026-12-28-doc-overview-infographic.md`（执行记录在 §10.1–§10.11；与计划正文冲突时**以 §10.* 为准**）
 - **本文件是本轮收口台账**：下一棒判断「还有哪些没做完」只认本文件 + 计划 §10.*（棒 6 结论见 §11）。
@@ -285,8 +285,8 @@
 
 - 仓库 HEAD `3d39ee0`；`git status -sb` = `## main...origin/main [ahead 3]`（**未推送**）。
 - ✅ **本棒 5 个仓库文件已入库**（2026-12-28 用户逐文件点名授权）：本地提交 **`526356b`**
-  （5 files changed, 287 insertions(+), 7 deletions(-)）；入库前全量回归 **1166 passed / rc=0**；
-  **未推送**（`git status -sb` = `## main...origin/main [ahead 4]`）。
+  （5 files changed, 287 insertions(+), 7 deletions(-)）；台账回填提交 **`1075672`**；
+  入库前全量回归 **1166 passed / rc=0**；**未推送**（`origin/main` 仍为 `434e4a0`）。
 - ⬜ **recap 页窄屏仍不可读**（375px 下 3.7–4.8px）—— 修它要动 recap 侧作用域（与 `#rc-theme` 机制相邻）⇒ 单开决策。
 - ⬜ mcode 部署点 54 个范围外文件差异（另议）。
 - ⬜ P4（概览图可见标题）—— 待产品决策。
