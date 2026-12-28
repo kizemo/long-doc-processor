@@ -1,7 +1,7 @@
 # handoff · 全文版 HTML 头部信息图（总览图元）· 棒 4 收口
 
 - **日期**：2026-12-28
-- **仓库**：`F:\soft\00selfmade\long-doc-processor`（棒 6 已入库：**`526356b`** 工作本体 + **`1075672`** 台账回填；**未推送**，`origin/main` 仍为 `434e4a0`）
+- **仓库**：`F:\soft\00selfmade\long-doc-processor`（棒 6 已入库：**`526356b`** 工作本体 + **`1075672`** 台账回填；棒 7 已入库：**`6150c3f`** 工作本体（recap 窄屏修法 + 长文页窄屏暗态复验 + SKILL v5.14.0）+ 5 个部署点已同步（21 文件 sha256 一致）；**推送待执行**，`origin/main` 仍为 `434e4a0`）
 - **项目**：`G:\study\2026-12-26_三胖_全店布局`（中间产物在 `tmp/`，交付物在 `output/`）
 - **计划台账**：`plan-2026-12-28-doc-overview-infographic.md`（执行记录在 §10.1–§10.11；与计划正文冲突时**以 §10.* 为准**）
 - **本文件是本轮收口台账**：下一棒判断「还有哪些没做完」只认本文件 + 计划 §10.*（棒 6 结论见 §11）。
@@ -287,7 +287,43 @@
 - ✅ **本棒 5 个仓库文件已入库**（2026-12-28 用户逐文件点名授权）：本地提交 **`526356b`**
   （5 files changed, 287 insertions(+), 7 deletions(-)）；台账回填提交 **`1075672`**；
   入库前全量回归 **1166 passed / rc=0**；**未推送**（`origin/main` 仍为 `434e4a0`）。
-- ⬜ **recap 页窄屏仍不可读**（375px 下 3.7–4.8px）—— 修它要动 recap 侧作用域（与 `#rc-theme` 机制相邻）⇒ 单开决策。
+- ✅ **recap 页窄屏已修**（棒 7，见 §12）：`RECAP_CSS` 内补 `@media screen and (max-width: 768px)` 块（`body.recap` 作用域，不碰 `#rc-theme`）⇒ 375px 下 rc-01 15.6px / rc-05 12px，零横向溢出。
 - ⬜ mcode 部署点 54 个范围外文件差异（另议）。
 - ⬜ P4（概览图可见标题）—— 待产品决策。
 - ⬜ 窄屏暗色态单独验收（可与上条合并做）。
+
+## 12. 棒 7（2026-12-28）· recap 窄屏图元可读性 + 长文页窄屏暗态复验
+
+> 完整背景 / 方案 / 实测表 / 门禁 / 基线见计划 `plan-2026-12-28-doc-overview-infographic.md` §10.12；
+> 本节只列**接手须知**（事实，勿凭记忆）。
+
+### 12.1 做了什么
+1. `scripts/markdown_to_html.py` 的 `RECAP_CSS` 末尾新增一个窄屏块
+   （`@media screen and (max-width: 768px)`：`body.recap .fig-v-custom { overflow-x: auto; }` +
+   `body.recap .figbox .figsvg { min-width: 900px; }`）⇒ recap 侧图元不再被压到 3.7–4.8px。
+2. 新增守卫 `tests/test_narrow_recap.py`（5 例）；放宽 `tests/test_narrow_figures.py` 的
+   「横向滚动只出现在窄屏块内」口径为**两块**（长文页 + recap 页）。
+3. `SKILL.md` 升 **v5.14.0**（新增 v5.14 变更块）。
+4. recap 交付物**重新生成**（棒 6 之后 recap 交付物是旧版本，未含棒 6 窄屏块）。
+
+### 12.2 关键事实（盘上回读，别猜）
+- recap 交付物生成命令：
+  `python scripts/markdown_to_html.py <项目>/tmp/recap_fig_v57.md <output>/三胖_全店布局_recap.html --recap`
+  —— 输入必须是 **`recap_fig_v57.md`**（已内联 8 个图元 HTML 块）；用 `recap_v57.md` 会**丢掉 8 个图元**。
+- 长文页交付物由项目侧链 `tmp/_v58_build.py` 重建并跑 17 步门禁（**它只对 recap 交付物跑门禁、不重建**）。
+- `RECAP_CSS` 只在 `--recap` 时拼进 `<style>`（`head_css = CSS + RECAP_CSS`）⇒ **改 RECAP_CSS 不影响长文页字节**。
+- 长文页窄屏块作用域是 `body:not(.recap)` ⇒ recap 页里出现该块属正常（不生效）。
+
+### 12.3 实测结论（棒 7 新证据）
+- recap@375/420/768：页面横向溢出 **0**、越界元素 0；rc-01 → 900×145.48（1.039×，**15.6px**）、rc-05 → 900×190（1.0×、**12px**）。
+- 长文页窄屏**暗态**复验：暗色层生效（页底 rgb(20,24,31) / 文字 rgb(223,230,238) / 图元底 rgb(23,28,36) / SVG 文字转亮色），溢出 0，字号与明态一致；800px 宽屏暗态同样正常。
+- recap 在暗态下**不被自动反色**（recap 不声明 `color-scheme`）⇒ 符合设计，手动 `#rc-theme` 开关未被动过。
+- 证据文件：`tmp/_narrow_probe3.html`、`tmp/_narrow_server3.py`、`tmp/_narrow_result3_light.json`、`tmp/_narrow_result3_dark.json`。
+
+### 12.4 状态与剩余任务（下一棒起点）
+- ✅ **本棒 4 个仓库文件已入库**（2026-12-28 用户逐文件点名授权）：`scripts/markdown_to_html.py`、`tests/test_narrow_figures.py`、
+  `tests/test_narrow_recap.py`（新增）、`SKILL.md`（v5.14.0）⇒ 本地提交 **`6150c3f`**（4 files changed, 150 insertions(+), 7 deletions(-)）；
+  入库前全量回归 **1171 passed / rc=0**；**5 个部署点已同步**（21 文件 sha256 一致）；**推送待执行**（`origin/main` 仍为 `434e4a0`）。
+- 仓库分支 `main`；本地提交数会随台账回填变动 ⇒ 以 `git status -sb` 的 ahead 数为准（全部推送后应为 0）。
+- ⬜ mcode 部署点 54 个范围外文件差异（另议）。
+- ⬜ P4（概览图可见标题）—— 待产品决策。
