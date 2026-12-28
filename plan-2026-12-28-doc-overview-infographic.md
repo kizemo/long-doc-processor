@@ -714,5 +714,6 @@ SVG 布局：`viewBox="0 0 900 H"`，H 按内容算（预估 520–640）。L2 �
 - ✅ **本棒 4 个仓库文件已入库**（2026-12-28 用户逐文件点名授权）：`scripts/markdown_to_html.py`、`tests/test_narrow_figures.py`、
   `tests/test_narrow_recap.py`（新增）、`SKILL.md`（v5.14.0）⇒ 本地提交 **`6150c3f`**（4 files changed, 150 insertions(+), 7 deletions(-)）；
   入库前全量回归 **1171 passed / rc=0**；**5 个部署点已同步**（21 文件 sha256 一致）；**已推送 `origin/main`**（本地与远端一致）。
+- ✅ **长文页窄屏暗态已复验**（棒 7）：暗色层生效（页底 rgb(20,24,31)、文字 rgb(223,230,238)）、零横向溢出、字号与明态一致；800px 宽屏暗态同样正常。
 - ⬜ mcode 部署点 54 个范围外文件差异（另议）。
 - ⬜ P4（概览图可见标题）—— 待产品决策。
