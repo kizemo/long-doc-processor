@@ -432,3 +432,10 @@
 - ⬜ 老草 窄屏/暗态未单独截图（沿用三胖同版本渲染器实测证据）。
 - ⬜ 老草 词法/单位保真三道「交付前必跑」仍未跑（`lexicon_lock.py` / `lexical_fidelity_audit.py` / `unit_fidelity_audit.py`）。
 - ⬜ mcode 52 文件 CRLF/LF 差异未归一（内容一致，可另议）。
+
+### 14.7 入库 / 推送 / 部署 / 备份（2026-12-28 23:0x）
+- **入库**：提交 **`acc2848`**（33 files changed，含 SKILL v5.15、render_figures 图元修复、recap 质量门禁 R14/R15、ASR 审查补丁与 4 个新测试、新增 2 个策略/门禁脚本、新台账文档）；**已推送 `origin/main`**（`d0c66c2..acc2848`；推送需绕过本机代理：`git -c http.proxy= -c https.proxy= push origin main`）。
+- **部署同步**：5 个部署点（D/E/C claude、**D minimax**、C workbuddy）**202 个技能文件逐字节 sha256 一致**（`.tmp_p3/sync_all_v515.py`，`round_sha_mismatch=none`；minimax 点复制 55 个 = 52 个换行归一同源 + 本轮 3 个新改动）。
+- **项目目录备份更新**：`G:\study\2026-12_智篆\tmp\_bak_before_overview` 已更新为当前交付物（final 156,123 B / cleaned 104,368 B / recap 67,887 B）；老草/三胖项目 `tmp` 的旧生成器副本 `_longfigs_gen_v52.py` / `_recap_gen_v52.py` 已刷新为仓库当前 `figspec_long.py`（7A37ABEA5B）/ `figspec_recap.py`（36E1EC9239）。
+- **备注**：老草 `output\` 中交付物文件名已被改为 `2026-12-28_老草_利润投放,人群经营与预算调整.{html,md,recap.html}`（大小与 sha 与本节基线一致：156,123 / 104,368 / 67,887）。
+- 未入库：`.tmp_p3/`、`.tmp_probe/`、空文件 `_polish.py`（工作区草稿，按惯例不入库）。
