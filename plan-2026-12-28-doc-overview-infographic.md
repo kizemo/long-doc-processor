@@ -1,7 +1,7 @@
 # 全文版 HTML 笔记「头部信息图」实施计划（2026-12-28）
 
 > 主题：在全文版笔记 `_final.html` 的头部新增一张**全文要点速览信息图**，提炼全文重点与核心内容。
-> 状态：**棒 1–棒 5 已完成并入库**（`e8a5bc6` + `a34a0b0` + `3d39ee0`，**未推送**）；**棒 6（窄屏可读性修法① CSS-only 横向滚动 + 窄屏守卫 + 5 部署点同步 + SKILL v5.13.0）已完成、实测通过，但 5 个文件改动仍留工作区未入库**，见 **§10.11**；棒 5 见 §10.10，棒 4 见 §10.6–§10.8，收口台账见 `docs/handoff-2026-12-28-doc-overview-infographic.md`（棒 6 结论见其 §11）。
+> 状态：**棒 1–棒 6 已完成并入库**（`e8a5bc6` + `a34a0b0` + `3d39ee0` + **`526356b`**（棒 6 窄屏修法① + SKILL v5.13.0），**全部未推送**）；棒 6 结论见 **§10.11**；棒 5 见 §10.10，棒 4 见 §10.6–§10.8，收口台账见 `docs/handoff-2026-12-28-doc-overview-infographic.md`（棒 6 结论见其 §11）。
 > 前序：`handoff-2026-12-25-ai-recorder-v5.md` §AU（= `plan-2026-12-27-v57-notes-quality.md` §8.16，第二步 recap 质量收口）。
 > 本计划**不重做** §AU 已完成的三项（生成器去套话 / R14–R15 门禁 / Edge 肉眼验收）。
 
@@ -658,9 +658,9 @@ SVG 布局：`viewBox="0 0 900 H"`，H 按内容算（预估 520–640）。L2 �
 
 **剩余任务**
 
-- ⬜ **本棒 5 个仓库文件未入库**（`scripts/markdown_to_html.py`、`tests/test_narrow_figures.py`、
-  `SKILL.md`、本计划 §10.11、`docs/handoff-2026-12-28-doc-overview-infographic.md` §11）
-  —— 等用户逐文件点名（禁 `git add -A` / `git add .`）。
+- ✅ **本棒 5 个仓库文件已入库**（2026-12-28 用户逐文件点名授权）：本地提交 **`526356b`**
+  （5 files changed, 287 insertions(+), 7 deletions(-)）；入库前全量回归 **1166 passed / rc=0**；
+  **未推送**（`git status -sb` = `## main...origin/main [ahead 4]`）。
 - ⬜ **recap 页窄屏可读性**（另议；375px 下 3.7–4.8px）。
 - ⬜ mcode 部署点 54 个范围外文件差异（另议）。
 - ⬜ P4（概览图可见标题）—— 待产品决策。
