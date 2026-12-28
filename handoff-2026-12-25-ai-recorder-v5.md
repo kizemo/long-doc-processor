@@ -2240,3 +2240,86 @@ axis · node-line · surface(+2) · grid · text(+mid/soft) · muted(+soft) · f
 - 遗留：① L216「18.48 再乘以相应比例，得到 2,788 万人」到「442.7 万人」的换算比例依据仍缺（作者未给），现仅替换目标值、保留「相应比例」原表述，待作者补；② L76「9.10%」三次听读分歧保留原值待作者核原 PPT；③ `unit_keep_v57.txt` 中 `515万人`/`257万人` 两条已无对应文本（保留未删，不影响审计）。
 - 本轮改 clean_v57 / longfig_spec_v57 + tmp 文档 + 仓库 handoff/plan 两文档；未改仓库代码、未动 5 部署点；仓库两文档提交推送见 git log。
 
+---
+
+## §AT recap 三层样式分层 + 重复强调清理（2026-12-28，第一步）
+
+### AT1 问题与测量
+- `G:\study\2026-12-26_三胖_全店布局\output\三胖_全店布局_recap.html` 改前：正文可读文本 1,465 字符，强调类 20 块占 820 字符（56%）——fig-insight 8 块 378 字 26%、blockquote.q 6 块 242 字 17%、blockquote.ins 6 块 200 字 14%；普通段落仅 465 字 32%。三类强调块都带左色条和浅色底，样式相同，无层级。
+- 重复证据：rc-08 fig-insight 与 quote 逐字相同；rc-06 复述同节正文；rc-05 与 quote 撞句；rc-01/rc-03/rc-07 与节洞察同义；rc-02 与 ins 同义；rc-04 复述自身卡片。
+
+### AT2 仓库改动（未 commit）
+- `scripts/markdown_to_html.py` RECAP_CSS：L1 `blockquote.ins` 金色卡片+「洞察」小标；L2 `blockquote.q` 去底色圆角，灰字 `.9rem` + 2px 灰左边线 + 「原文」标；L3 `body.recap .fig-insight` 无边框底色 `.88em` 灰字；`h3.module` 去左色条改底部细线；明暗主题同步；`details.fig-fold` 内标题去底边。
+- `scripts/check_visual_diversity.py`：`_check_deep_caption(..., require_insight=True)`、`audit_figures(..., recap=False)`，recap 模式下允许图下结论留空（由节级 `blockquote.ins` 承担），量化族图注口径仍强制；main 传 `recap=args.recap`。
+- `tests/test_figure_depth_gates.py`：新增 `test_v15_recap_allows_missing_insight_block`、`test_v15_recap_still_requires_quant_caption`。
+
+### AT3 产物改动（备份 `G:\study\2026-12-26_三胖_全店布局\tmp\_bak_v57_before_recap_tier\`）
+- `tmp/recap_spec_v57.json`：8 条 `insight` 全部置空（均与模块洞察/引述/正文重复）；HTML 中 `div.fig-insight` 8→0。
+- `tmp/recap_v57.md`：删除 4 处与引述/图元重复的分句——L21 去「转化率达3.5%可盈亏平衡」（与 L31 重复）；L31 去「渠道无天然优劣，应以获客成本与最终盈利判断」（与 quote/图关系重复）；L41 去「策略应以需求覆盖度替代单一商品承接」（与 rc-06 标题/关系重复）；L53 去「第三张地图」（与 quote[9] 重复）。
+
+### AT4 验证（盘上回读）
+- `python tmp\_v57_build.py` → **gate_fail=0**（18 步 rc=0；产物 cleaned 146,205 B / final 196,289 B / recap 60,833 B）。
+- HTML 回读：`fig-insight` div=0，blockquote.q=6，blockquote.ins=6；可读文本 1,028 字——p 406 字 39%、q 242 字 24%（灰字次要）、ins 200 字 19%（唯一高亮）、其余 18%。
+- `tmp\recap_report_v57.md`：R1–R13 全 PASS（R12 6/6 quote、R13 6 quotes pass）；`pytest tests` = **1069 passed**。
+- 未做：生成器 prompt 去套话 + R14/R15 密度与重复度门禁（方案第二步）；Edge 截图肉眼验收未做。记录：`tmp\v57_build_report.md`、`tmp\recap_report_v57.md`、plan §8.15。
+
+---
+
+## §AU recap 生成器去套话 + R14/R15 密度与重复度门禁 + Edge 肉眼验收（2026-12-28，方案第二步）
+
+### AU1 目标与背景
+- 承接 §AT4 的三项「未做」：① 生成器 prompt 去套话（`scripts/figspec_recap.py` 的模块摘要 / 洞察）；② recap 成品门禁补 R14「强调密度」与 R15「重复度」；③ 用 **Edge** 对成品做肉眼验收。
+- 计划与 handoff 原文均**未定义** R14/R15 的具体阈值 ⇒ 本轮用「改前（反例）vs 改后（正例）」两份真实 recap HTML 做双样本标定，取中间值。
+
+### AU2 阈值标定（盘上实测；脚本 `G:\study\2026-12-26_三胖_全店布局\tmp\_v57_calib_density.py` / `_v57_calib_density2.py`）
+| 样本 | 强调/(强调+叙述) | 逐 module 范围 | 强调块最高相似度 |
+|---|---|---|---|
+| 改前（反例）`tmp\_bak_v57_before_recap_tier\三胖_全店布局_recap.html` | **60.4%**（820/1,358） | 58.9%–70.7% | seq=0.98 / jac=0.90（module6 引述 ~ 图下结论） |
+| 改后（正例）`output\三胖_全店布局_recap.html` | **48.0%**（442/921） | 48.4%–61.1% | seq=0.33 / jac=0.09 |
+
+- 判定：密度上限 **55%**（改前判红 / 改后通过，两侧余量 ≥ 5 个百分点）；重复阈值 **SequenceMatcher ≥ 0.75 或 bigram Jaccard ≥ 0.60**。
+- 口径与阈值常量集中在 `scripts/recap_density_gate.py` 顶部（`MAX_EMPHASIS_RATIO` / `DUP_SEQ_THRESHOLD` / `DUP_JACCARD_THRESHOLD` / `MIN_TOTAL_CHARS_FOR_R14`），调用点不硬编码；改口径必须重新用双样本标定。
+
+### AU3 仓库改动（全部未 commit）
+**新增**
+- `scripts/recap_style_policy.py`：套话判定**单一策略**。字面串 `CLICHE_PATTERNS`（「这组要点」「便于理解」「梳理了原文」「速览」…）+ 带插入语的正则 `CLICHE_REGEXES`（如 `抓住[^，。；]{0,24}的要点`）；对外 `cliche_hits()` / `is_cliche()` / `sanitize_cliche()` / `cliche_prompt_hint()`。
+- `scripts/recap_density_gate.py`：R14/R15 判定与阈值。强调块口径 = `blockquote.q` + `blockquote.ins` + `div.fig-insight`；叙述段 = 剥掉强调块后的 `<p>`；`measure_density()` / `r14_errors()` / `r15_errors()`。
+- `tests/test_recap_density_gates.py`（10 例）、`tests/test_recap_generator_style.py`（6 例）。
+**修改**
+- `scripts/figspec_recap.py`：`MOD_PROMPT` 加第 4/5 条（禁用清单 `{cliche_hint}`；洞察必须是**新判断**、不得复述摘要或引述、宁缺毋滥）；`parse_mod_summary()` 洞察兜底改**空字符串**（不再补「抓住…的要点，是落到执行的关键一步」），摘要兜底改「本节要点：{title}。」；新增 `first_concrete_sentence(body)`（取原文首句带数字/方法词的句子，截 110 字）；`write_mod_summary()` 摘要命中套话 / <8 字 / 只剩「本节要点：<标题>」结构性占位 ⇒ 改用 `first_concrete_sentence`（内容型兜底优先，标题行仅作最后兜底）；组装 recap.md 时 `if md_["insight"]:` 才写 `> [!insight]` 块（不落空占位块）。
+- `scripts/check_recap.py`：接入 R14/R15（issues + notes），docstring 补说明。
+- `tests/test_check_summary_schema.py`：九段夹具 `fig-branch` 的 `insight` 与骨架节级洞察**逐字相同**（真实重复，正是 R15 要抓的形态）⇒ 改为不重复的句子，断言未动。
+- 文档：`references/qa-gates.md`（Phase 4 段「13 项」→「15 项」+ R14/R15 条目）、`references/recap-spec.md`（R 表补 R14/R15 行）、`references/规约清单.md`（表补 83/84 条 + 详细定义）、`SKILL.md`（version 5.9.0 → **5.10.0**、标题 v5.9 → v5.10、v5.10 变更块、脚本表补 3 个新脚本、门禁计数 R1–R13 → R1–R15）。
+
+### AU4 门禁设计决定
+- **R14 小样本保护**：`MIN_TOTAL_CHARS_FOR_R14 = 400`。强调+叙述总字数不足 ⇒ R14 SKIPPED（不判红）：74 字（`tests/test_recap_pipeline.py` 夹具，正文是表格几乎没有叙述段）与 250 字（九段夹具）量级的密度比没有统计意义；真实成品 1,358 / 921 字远高于下限 ⇒ 门禁对真实产物照常生效。
+- **夹具真实重复改夹具、不放宽 R15**：九段夹具的「节级洞察」与「图下结论」逐字相同正是 R15 的目标形态，且该文案无任何断言依赖 ⇒ 改夹具文案，保持门禁严格。
+- **门禁挂在 `check_recap.py` 而非新脚本**：`check_summary_schema.py` 的 S5 会 subprocess 调 `check_recap.py` ⇒ 新门禁自动传导到 summary schema 链路；判定逻辑仍拆到独立模块以便单测与复用。
+
+### AU5 验证（盘上回读）
+- `python -m pytest tests/ -q` ⇒ **1085 passed / 0 failed**（82.53 s，8 warnings 均为既有 gbk 解码告警，10 subtests passed）。中途 5 项失败已全部定位并修复：2 项是 R14 误伤小夹具（加小样本保护），2 项是九段夹具真实重复（改夹具文案），1 项是 LLM 失败兜底仍写结构性占位（见 AU8）。
+- 双样本复验 `_v57_verify_density.py`：改前 density=60.4% ⇒ R14 issues 非空（module1=64%…module6=59%）+ R15 2 条（module6 引述 ~ 图下结论 seq=0.98 jac=0.90）；改后 density=48.0% ⇒ R14/R15 issues 均为 none。
+- 五部署点同步 `.tmp_p3\sync_v58.py` ⇒ D-claude / E-claude / C-claude / mcode / workbuddy 全部 `mismatch=none`、key 文件 `same_as_src=True`（SRC 194 文件）。收尾补同步结果见 AU8。
+
+### AU6 Edge 肉眼验收（本轮新做）
+- 打开方式：MCode 浏览器扩展**禁止 `file://`** ⇒ 本机 `python -m http.server 8765 --directory "G:\study\2026-12-26_三胖_全店布局\output"` 托管**同一份** `三胖_全店布局_recap.html`（60,833 B，单文件自包含，验收对象不变），用 **Edge** 打开 `http://127.0.0.1:8765/…_recap.html`。
+- 明色主题实测（computed style 回读）：`blockquote.ins` 底 `rgb(255,253,245)` + 左线 `4px solid rgb(184,134,11)` + 字色同金 + `::before` 内容「洞察」；`blockquote.q` 底透明 + 左线 `1.71px solid rgb(208,216,224)` + 灰字 `rgb(123,138,155)` + `::before`「原文」；`h3.module` 底边 `0.57px solid rgb(219,228,239)`。计数：module 6 / q 6 / ins 6 / fig-insight 0。
+- 暗色主题实测（点右上角主题按钮后）：body 底 `rgb(16,22,31)`；`blockquote.ins` 底 `rgb(32,29,19)` + 金 `rgb(217,180,90)`；`blockquote.q` 透明底 + 灰字 `rgb(132,150,168)`；`h3.module` 底边 `rgb(42,57,73)`。三层样式在明暗两态都成立。
+- 结论：**通过**（三层样式 + 明暗主题）。成品内 6 条洞察均为内容型判断（如「真正有效的增长不是持续买流量，而是经营已获用户并用货品架构、价格梯度与触达提升转化。」），无套话。
+- **遗留（不在本步范围）**：暗色主题下**图元卡片仍是白底**（分支卡等 HTML 组件不跟随 recap CSS 变量）—— `references/recap-spec.md` §6 已记录的已知限制（inline SVG / 组件不跟随主题变量）。本步未修：修它要覆盖 24 个图元族的配色，属独立提案。
+
+### AU7 本轮工具坑
+- `bash` 工具在 `Set-Location` 后写文件会被本地硬安全策略拦（`write/delete targets cannot be verified safely after a command working directory change`）⇒ 一律用 `write` 工具落盘脚本，再用 `python <绝对路径>` 跑。
+- `git stash push -- <paths>` 遇未跟踪新文件整体失败（`pathspec ... did not match any file(s) known to git`）⇒ 验证既有失败不能靠 stash，改用直接读文件判断。
+- `python -m pytest` 全量在本机约 40–85 s（收尾实测 82.53 s），超过前台 60 s 上限会转后台任务 ⇒ 用 `task_output` 取结果；后台任务跑完会推送完成通知，别高频轮询。
+- MCode 浏览器扩展禁止 `file://` ⇒ 本地 HTML 验收走 `http.server` + `127.0.0.1`（验收对象不变，只是换个加载通道）。
+
+### AU8 收尾补修与最终验证（最后一处兜底修复）
+- 问题：LLM 调用失败时 `parse_mod_summary` 先产出结构性占位「本节要点：<标题>。」——它长度 ≥ 8 且不命中套话 ⇒ 内容型兜底不触发，摘要仍是空话（`tests/test_recap_generator_style.py::test_llm_failure_falls_back_to_body_sentence` 判红）。
+- 修法（`scripts/figspec_recap.py:296-298`）：判定条件加上 `summary == "本节要点：%s。" % title`，兜底赋值改为 `summary = fallback or summary`（内容型兜底优先，标题行仅作最后兜底）。
+- 最终全量回归：`python -m pytest tests/ -q` ⇒ **1085 passed / 0 failed**（82.53 s，8 warnings 均为既有 gbk 解码告警，10 subtests passed）。
+- 部署点补同步：`.tmp_p3\sync_v58.py` 重跑 ⇒ 5 点全部 `mismatch=none`；D-claude / E-claude / mcode / workbuddy 各 `copied=2`（`scripts/figspec_recap.py` 修复 + `tests/test_recap_generator_style.py`），C-claude `copied=0`（已同源）；SRC 194 文件；`scripts/figspec_recap.py` 在 5 点 sha 一致 = `36e1ec9239c3`。
+- **未做**：本轮改动全部**未入库、未推送**（等用户逐文件点名）；暗色主题下图元卡片白底属独立提案（`references/recap-spec.md` §6 已记录的已知限制）。
+
+
+

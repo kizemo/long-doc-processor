@@ -437,6 +437,32 @@ def tag_cooccur_anomaly(text: str, candidates: dict[str, dict],
                     break
 
 
+def mark_keep_candidates(text: str, rules: list[dict], cands: dict[str, dict]) -> None:
+    """项目 keep 词条 = 人工放行出口：命中候选标记 keep 直接豁免。
+
+    此前 keep 仅在 mine_known_rule 里被跳过，候选若同时被 near_term/numeric
+    触发仍会进入待确认 todo 并让 G20b 永久失败（2026-12-28 老草实测修复）。
+    """
+    for r in rules:
+        if not r.get("keep"):
+            continue
+        frm = r.get("from", "")
+        if not frm or frm not in cands:
+            continue
+        ctx = r.get("context", "")
+        if ctx:
+            hit = False
+            for m in re.finditer(re.escape(frm), text):
+                win = text[max(0, m.start() - 50): m.end() + 50]
+                if _context_match(ctx, win):
+                    hit = True
+                    break
+            if not hit:
+                continue
+        cands[frm]["keep"] = True
+        cands[frm]["keep_reason"] = r.get("reason") or "项目词条保留"
+
+
 def mine_candidates(text: str, rules: list[dict], terms: list[str],
                     note_text: str = "", max_candidates: int = 200) -> list[dict]:
     known_rule = mine_known_rule(text, rules)
@@ -466,6 +492,8 @@ def mine_candidates(text: str, rules: list[dict], terms: list[str],
             else:
                 merged[w] = c
     tag_cooccur_anomaly(text, merged, terms)
+
+    mark_keep_candidates(text, rules, merged)
 
     def rank(c: dict) -> tuple:
         if "known_rule" in c["triggers"]:
@@ -647,7 +675,13 @@ def _is_boundary_char(ch: str) -> bool:
     """
     if not ch:
         return True
-    return not ("\u4e00" <= ch <= "\u9fff")
+    if "\u4e00" <= ch <= "\u9fff":
+        return False
+    # 紧贴数字/百分号/小数点的候选多为「15元成交」「98元成交」式数额片段，
+    # 不算独立词边界（2026-12-28 老草实测：元成交→净成交 改坏两处正文）
+    if ch.isdigit() or ch in "%％.．":
+        return False
+    return True
 
 
 def all_occurrences_bounded(text: str, frm: str) -> bool:
@@ -764,6 +798,16 @@ def classify_and_apply(text: str, cands: list[dict], judgments: dict[str, dict],
             items.append(item)
             continue
 
+        # 正文切片/普通词（非完整词边界）不属于人工裁决对象：降级为「待回听」。
+        # 2026-12-28 老草实测：近音候选在无空格中文里会产出大量跨词片段
+        # （成成交 / 点击成 / 产表现……），一律升「待确认」会让 G20b 永久 FAIL，
+        # 且每补一批 keep 规则又从长尾冒出新片段 —— 片段应只留在回听清单里。
+        if "known_rule" not in cand.get("triggers", []) and not all_occurrences_bounded(cur_text, frm):
+            item["category"], item["status"] = "todo_listen", "待回听"
+            item["note"] = "候选在正文中未处于完整词边界（疑似正文切片/普通词），不进入人工裁决队列"
+            items.append(item)
+            continue
+
         sources = evidence_sources(cand, j, terms, note_text, doc_text=cur_text)
         item["hard_evidence"] = "；".join(sources)
         item["evidence_sources"] = sources
@@ -777,15 +821,16 @@ def classify_and_apply(text: str, cands: list[dict], judgments: dict[str, dict],
             items.append(item)
             continue
 
-        # 非规则命中的候选须处于完整词边界，防止片段/普通词被改坏
-        if "known_rule" not in cand.get("triggers", []) and not all_occurrences_bounded(cur_text, frm):
-            item["category"], item["status"] = "todo_listen", "待确认"
-            item["note"] = "候选在正文中未处于完整词边界（疑似片段/普通词），未自动改"
-            items.append(item)
-            continue
         if len(sources) < 2:
             item["category"], item["status"] = "todo_listen", "待确认"
             item["note"] = f"高置信但仅 1 源证据（{sources[0]}），未自动改，待确认"
+            items.append(item)
+            continue
+
+        # 修正词必须可在正文/术语表/AI 笔记中找到依据，防止模型臆造新词
+        if not ((to and to in cur_text) or to in terms or (note_text and to in note_text)):
+            item["category"], item["status"] = "todo_listen", "待确认"
+            item["note"] = f"修正词「{to}」未在正文/术语表出现（疑似臆造），未自动改"
             items.append(item)
             continue
 

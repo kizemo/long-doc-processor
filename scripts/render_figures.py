@@ -554,7 +554,7 @@ def svg_mechanism(spec: dict) -> str:
         if label:
             mid = (x1 + x2) / 2.0
             for t in range(8):
-                rel_y = -(67 + 22 * t) if long_edge else (-16 - 20 * t)
+                rel_y = -(67 + 22 * t) if long_edge else (42 + 20 * t)
                 bb = text_bbox(label, mid, rel_y, label_fs, "middle")
                 if not any(boxes_overlap(bb, p, tol=2.0) for p in placed_boxes):
                     placed_boxes.append(bb)
@@ -564,15 +564,21 @@ def svg_mechanism(spec: dict) -> str:
                 track = 7
         rel_items.append((x1, x2, label, long_edge, track))
 
-    # 依据最高层把节点行整体下移，保证最上方文字 bbox 仍在 viewBox 内
+    # 依据最高层把节点行整体下移，保证最上方文字 bbox 仍在 viewBox 内；
+    # 短边标签放在节点框**下方**（cy+42 起），避开节点框带与跨节点弧线。
     top_need = 0.0
+    bottom_need = 0.0
     for _x1, _x2, label, long_edge, track in rel_items:
         if not label:
             continue
-        rel_y = -(67 + 22 * track) if long_edge else (-16 - 20 * track)
-        top_need = max(top_need, -rel_y + 0.82 * label_fs + 10)
+        if long_edge:
+            rel_y = -(67 + 22 * track)
+            top_need = max(top_need, -rel_y + 0.82 * label_fs + 10)
+        else:
+            rel_y = 42 + 20 * track
+            bottom_need = max(bottom_need, rel_y + 0.82 * label_fs + 12)
     cy = max(96.0, top_need)
-    height = int(round(cy + 94))
+    height = int(round(max(cy + 94, cy + bottom_need)))
 
     out = [_svg_open(f"0 0 {width} {height}", spec.get("title", "关系机制"))]
     node_parts: list[str] = []
@@ -583,7 +589,7 @@ def svg_mechanism(spec: dict) -> str:
             f'<rect x="{x - w / 2:.1f}" y="{cy - 26:.1f}" width="{w}" height="52" rx="10" '
             f'fill="#eef4fb" stroke="#7f9dc4" stroke-width="1.5"/>'
         )
-        for j, ln in enumerate(_wrap(nd.get("label", ""), 8, max_lines=2)):
+        for j, ln in enumerate(_wrap(nd.get("label", ""), 6, max_lines=2)):
             node_parts.append(
                 f'<text x="{x:.1f}" y="{cy - 2 + j * 19:.1f}" text-anchor="middle" '
                 f'font-size="14" font-weight="600" fill="#003070">{esc(ln)}</text>'
@@ -612,7 +618,7 @@ def svg_mechanism(spec: dict) -> str:
                 f'stroke-width="2" marker-end="url(#ldpArrow2)"/>'
             )
             if label:
-                ly = cy - 16 - 20 * track
+                ly = cy + 42 + 20 * track
                 edge_parts.append(
                     f'<text x="{mid:.1f}" y="{ly:.1f}" text-anchor="middle" '
                     f'font-size="{label_fs}" fill="#5a6b7f">{esc(label)}</text>'

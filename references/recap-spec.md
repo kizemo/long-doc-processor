@@ -168,6 +168,8 @@ python scripts/check_summary_schema.py recap.html --source $SRC --input-md recap
 | R11 | 溯源边界 | 长溯源串（≥40 字符）在原文里被词内字符切断（截到半个词） |
 | R12 | 流水线可复现 | 骨架 md 有 module 缺 `> [!quote]` 引述块 / 图元 `data-visual-source` 不是骨架 md 的逐字子串 / 引述块不是原文逐字 / HTML 的 module 数与骨架 md 不一致（须传 `--input-md`；未传 ⇒ SKIPPED） |
 | R13 | 引文质量 | 引述块含已知错词 / 过短或过长（8–90 字符外）/ 破碎句（悬空标点或连接词结尾）/ 口癖碎片 / 引号括号不配对（须传 `--input-md`，可加 `--quote-terms`；未传 ⇒ SKIPPED） |
+| R14 | 强调密度 | 强调块字数（`blockquote.q` + `blockquote.ins` + `div.fig-insight`）/（强调 + 叙述）字数 > 55%；强调+叙述总字数 < 400 ⇒ SKIPPED（不判红） |
+| R15 | 重复度 | 同 module 强调块两两 / 强调块 vs 叙述段 / 跨 module 强调块两两出现字符级近重复（SequenceMatcher ≥ 0.75 或 bigram Jaccard ≥ 0.60） |
 
 任一项不过 ⇒ 退出码 1。完整定义见 `references/qa-gates.md`「Phase 4 · recap 产物」。
 

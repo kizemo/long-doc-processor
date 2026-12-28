@@ -64,9 +64,16 @@ def _first_group(m: re.Match | None) -> str:
 
 
 def parse_inline_yaml_rules(text: str) -> list[dict]:
-    """解析 `references/asr_corrections.yaml` 的内联规则行 `- {from: "...", to: "..."}`。"""
+    """解析 `references/asr_corrections.yaml` 的规则行。
+
+    同时支持两种写法：
+    * 内联行：`- {from: "...", to: "..."}`
+    * 块式 YAML：`- from: ...` 下一行缩进 `  to: ...` / `  context: ...`
+      （项目级 yaml 被 `yaml.dump` 写回后即为此形态）
+    """
     rules: list[dict] = []
-    for raw in text.splitlines():
+    lines = text.splitlines()
+    for idx, raw in enumerate(lines):
         line = raw.strip()
         if not line.startswith("-"):
             continue
@@ -76,13 +83,21 @@ def parse_inline_yaml_rules(text: str) -> list[dict]:
         frm = _first_group(fm)
         if not frm:
             continue
-        rules.append(
-            {
-                "from": frm,
-                "to": _first_group(_TO_RE.search(line)),
-                "context": bool(_CTX_RE.search(line)),
-            }
-        )
+        to_val = _first_group(_TO_RE.search(line))
+        ctx = bool(_CTX_RE.search(line))
+        if not to_val:
+            for nxt_raw in lines[idx + 1:]:
+                nxt = nxt_raw.strip()
+                if not nxt or nxt.startswith("-") or not nxt_raw[:1].isspace():
+                    break
+                if not to_val:
+                    tm = _TO_RE.search(nxt)
+                    if tm:
+                        to_val = _first_group(tm)
+                        continue
+                if _CTX_RE.search(nxt):
+                    ctx = True
+        rules.append({"from": frm, "to": to_val, "context": ctx})
     return rules
 
 

@@ -1,0 +1,4049 @@
+[
+ {
+  "file": "vt1_frame.html",
+  "bytes": 38618,
+  "css_bytes": 17094,
+  "tags": {
+   "html": 1,
+   "head": 1,
+   "meta": 4,
+   "title": 1,
+   "style": 4,
+   "body": 1,
+   "div": 78,
+   "header": 1,
+   "p": 52,
+   "h1": 1,
+   "span": 34,
+   "blockquote": 1,
+   "cite": 1,
+   "section": 4,
+   "h2": 4,
+   "article": 14,
+   "h3": 14,
+   "figure": 10,
+   "b": 24,
+   "ul": 3,
+   "li": 18,
+   "ol": 3,
+   "i": 1,
+   "button": 2,
+   "em": 2,
+   "figcaption": 1,
+   "template": 1,
+   "svg": 1,
+   "rect": 5,
+   "circle": 1,
+   "path": 1
+  },
+  "classes": {
+   "page": 1,
+   "hero": 1,
+   "kicker": 1,
+   "hl": 1,
+   "lede": 1,
+   "epigraph": 1,
+   "part": 4,
+   "part-head": 4,
+   "part-no": 4,
+   "part-sub": 4,
+   "module": 14,
+   "figbox": 10,
+   "tl": 1,
+   "tl-item": 6,
+   "tl-dot": 6,
+   "tl-when": 6,
+   "hot": 2,
+   "k": 9,
+   "dim": 5,
+   "q": 5,
+   "ms": 1,
+   "ms-col": 2,
+   "ms-tag": 2,
+   "ms-verdict": 2,
+   "bad": 1,
+   "ms-arrow": 1,
+   "new": 1,
+   "good": 2,
+   "ctx": 1,
+   "ctx-chip": 2,
+   "hi": 1,
+   "steps": 3,
+   "outcome": 2,
+   "cond": 1,
+   "ins": 2,
+   "ins-tag": 2,
+   "phone": 1,
+   "phone-head": 1,
+   "chat": 1,
+   "phone-ctrl": 1,
+   "dots": 1,
+   "primary": 1,
+   "rev-row": 2,
+   "rev-lit": 2,
+   "rev-arrow": 2,
+   "rev-true": 2,
+   "fig-note": 3,
+   "pace-bar": 1,
+   "seg": 2,
+   "travel": 1,
+   "work": 1,
+   "pace-why": 1,
+   "para": 1,
+   "para-card": 2,
+   "para-a": 2,
+   "para-b": 2,
+   "para-vs": 1,
+   "br": 1,
+   "br-card": 2,
+   "br-h": 2,
+   "br-tag": 2,
+   "ok": 1,
+   "no": 1,
+   "cost": 1,
+   "cost-col": 3,
+   "cbar": 3,
+   "low": 1,
+   "lbl": 3,
+   "mid": 1,
+   "high": 1,
+   "figcap": 1
+  },
+  "class_count": 71,
+  "ids": {
+   "recording-agent-mobile-safety": 1,
+   "recording-agent-first-viewport-safety": 1,
+   "repair-arrow-label-orientation-v1": 1,
+   "counter": 1,
+   "chat": 1,
+   "prevBtn": 1,
+   "dots": 1,
+   "nextBtn": 1,
+   "share-cover": 1
+  },
+  "var_defs": {
+   "--page-bg": "#F3F5F9",
+   "--surface": "#FFFFFF",
+   "--surface-2": "#EEF2F8",
+   "--text": "#1C2433",
+   "--muted": "#5D6880",
+   "--accent": "#C8481F",
+   "--on-accent": "#FFFFFF",
+   "--accent-soft": "#FBE9E1",
+   "--accent-2": "#2F6D62",
+   "--on-accent-2": "#FFFFFF",
+   "--accent-2-soft": "#E3EEEA",
+   "--border": "#E1E6EF",
+   "--radius": "14px",
+   "--theme-font": "-apple-system,\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",sans-serif"
+  },
+  "var_use": {
+   "--page-bg": 1,
+   "--theme-font": 1,
+   "--text": 2,
+   "--muted": 17,
+   "--accent": 26,
+   "--surface": 12,
+   "--border": 18,
+   "--radius": 2,
+   "--surface-2": 3,
+   "--accent-2-soft": 3,
+   "--accent-2": 9,
+   "--on-accent": 5,
+   "--accent-soft": 4,
+   "--on-accent-2": 1
+  },
+  "colors": {
+   "#f3f5f9": 1,
+   "#ffffff": 3,
+   "#eef2f8": 1,
+   "#1c2433": 1,
+   "#5d6880": 1,
+   "#c8481f": 1,
+   "#fbe9e1": 1,
+   "#2f6d62": 1,
+   "#e3eeea": 1,
+   "#e1e6ef": 1,
+   "#12161f": 1,
+   "#1a212d": 1,
+   "#212a38": 1,
+   "#e8ebf1": 1,
+   "#9aa4b8": 1,
+   "#f08050": 1,
+   "#1a120d": 1,
+   "#33231a": 1,
+   "#63bfa8": 1,
+   "#0f1d19": 1,
+   "#1b2b27": 1,
+   "#2b3546": 1
+  },
+  "svg_count": 1,
+  "svg_detail": [
+   {
+    "len": 564,
+    "tags": [
+     "circle",
+     "path",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 512 512",
+    "context": "\"k\">真正变态的是活着的人，死人不会变态。</span></p> </article> </section> </div> <template id=\"share-cover\"><svg height=\"512\" viewBox=\"0 0 512 512\" width=\"512\" xmlns=\"http://www.w3.org/2000/svg\"><re"
+   }
+  ],
+  "figure_count": 10,
+  "figure_detail": [
+   {
+    "classes": [
+     "figbox",
+     "hot",
+     "tl",
+     "tl-dot",
+     "tl-item",
+     "tl-when"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "div",
+     "figure",
+     "p",
+     "span"
+    ],
+    "context": "ass=\"part-sub\">债怎么压垮人，又怎么翻篇。</p></div> </div> <article class=\"module\"> <h3>五年，还清六个多亿</h3> <figure class=\"figbox\" data-visual-id=\"wang-zhen-timeline\" data-visual-relation=\"29岁财富自由→2"
+   },
+   {
+    "classes": [
+     "bad",
+     "figbox",
+     "good",
+     "ms",
+     "ms-arrow",
+     "ms-col",
+     "ms-tag",
+     "ms-verdict",
+     "new"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "div",
+     "figure",
+     "li",
+     "ul"
+    ],
+    "context": "的错误，是天天想还债</b>。你应该盯着思考：为这个世界解决什么问题——顺便赚点钱，再把你的问题解决掉。天天算着还多少、挣多少、怎么分，『你只要这样，你就完蛋了。』」</div> <figure class=\"figbox\" data-visual-id=\"mindset-shift\" data-visual-relation=\"天天盯着还债、算分成→完蛋；"
+   },
+   {
+    "classes": [
+     "cond",
+     "ctx",
+     "ctx-chip",
+     "figbox",
+     "hi",
+     "outcome",
+     "steps"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "b",
+     "div",
+     "figure",
+     "li",
+     "ol",
+     "span"
+    ],
+    "context": "我本来要自杀了。」道理他懂：跟台上的人比，「我欠2000万算个屁呀」；可回去又回到老样子，于是来讨个方子。回应的开头是句原话：「你这种人，我真想扇你一巴掌。」然后是三步。</p> <figure class=\"figbox\" data-visual-id=\"comeback-logic\" data-visual-relation=\"看清谁盼你好→看清债主是赌"
+   },
+   {
+    "classes": [
+     "chat",
+     "dots",
+     "figbox",
+     "phone",
+     "phone-ctrl",
+     "phone-head",
+     "primary"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "button",
+     "div",
+     "figure",
+     "i",
+     "span"
+    ],
+    "context": "p>交不起房租、连孩子学费都凑不齐的时候，他给房东打了通电话，开口就是「告诉你个好消息」。点开下面这通电话，看他是怎么把「催租」讲成「机会」的——点画面或按钮可逐句重放。</p> <figure class=\"figbox\" data-visual-id=\"landlord-pitch\" data-visual-relation=\"报好消息→提议一年房租换股"
+   },
+   {
+    "classes": [
+     "fig-note",
+     "figbox",
+     "rev-arrow",
+     "rev-lit",
+     "rev-row",
+     "rev-true"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "b",
+     "div",
+     "figure",
+     "p"
+    ],
+    "context": "e\"> <h3>关明生：正话反说</h3> <p>他花180万买了关明生18个小时——一小时10万，站着聊，听阿里巴巴最早的事、马云的事。开场得到的，是几句得反着听的话。</p> <figure class=\"figbox\" data-visual-id=\"guan-reverse\" data-visual-relation=\"字面反话与真意一一对应：不懂管"
+   },
+   {
+    "classes": [
+     "fig-note",
+     "figbox",
+     "pace-bar",
+     "pace-why",
+     "seg",
+     "travel",
+     "work"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "b",
+     "div",
+     "em",
+     "figure",
+     "li",
+     "p",
+     "span",
+     "ul"
+    ],
+    "context": "OO」。</p> </figure> <p>这位前COO的做派同样反着来：加微信？他掏出一部诺基亚——「我不是不加你，我谁都不加，加不了。」如今他一年一半时间环游世界——</p> <figure class=\"figbox\" data-visual-id=\"guan-pace\" data-visual-relation=\"一年对半：180天环游世界，180天"
+   },
+   {
+    "classes": [
+     "figbox",
+     "steps"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "b",
+     "figure",
+     "li",
+     "ol"
+    ],
+    "context": "人，「我们村」第一任首富：全村还没有电视机时，他开着北京吉普回村；第一个离婚、第一个有两个老婆、第一个一年赚到20万。少年王振在他砖厂拉板车，后来管付砖——凭票看着装车。</p> <figure class=\"figbox\" data-visual-id=\"chang-bao-sheng\" data-visual-relation=\"两巴掌逼出记账习惯→15"
+   },
+   {
+    "classes": [
+     "fig-note",
+     "figbox",
+     "good",
+     "para",
+     "para-a",
+     "para-b",
+     "para-card",
+     "para-vs"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "div",
+     "figure",
+     "p"
+    ],
+    "context": "module\"> <h3>董事长的悖论</h3> <p>从老板到打工者的那次「贱卖」，他自嘲是唐僧取经归来、被驮着的最后一难——每天要面对汇报对象，「一下子把我打醒了」。</p> <figure class=\"figbox\" data-visual-id=\"chairman-paradox\" data-visual-relation=\"董事长强势则身边全是奴"
+   },
+   {
+    "classes": [
+     "br",
+     "br-card",
+     "br-h",
+     "br-tag",
+     "figbox",
+     "no",
+     "ok"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "div",
+     "figure",
+     "p",
+     "span"
+    ],
+    "context": "个名字：邵逸夫。做网红当然难——「你难得过明星吗？」TVB证明明星可以批量生产：有造梦厂，也有造星厂。缺的不是天赋，是<span class=\"k\">方法</span>。</p> <figure class=\"figbox\" data-visual-id=\"bun-vs-rocket\" data-visual-relation=\"火箭都能标准化；包子教不会，"
+   },
+   {
+    "classes": [
+     "cbar",
+     "cost",
+     "cost-col",
+     "figbox",
+     "figcap",
+     "high",
+     "lbl",
+     "low",
+     "mid"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "示意：比较成本高低，非实际数值。",
+    "caption_len": 16,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "lass=\"part-sub\">止损、边界，和活着的仪式。</p></div> </div> <article class=\"module\"> <h3>死不起的是ICU</h3> <figure class=\"figbox\" data-visual-id=\"downside-cost\" data-visual-relation=\"死掉成本不高，重启成本高，半"
+   }
+  ],
+  "counts": {
+   "module": 14,
+   "page": 1,
+   "section": 4,
+   "h2": 4,
+   "h3": 14,
+   "article": 14,
+   "figure": 10,
+   "svg": 1,
+   "img": 0,
+   "script": 2,
+   "table": 0
+  },
+  "rule_colors": [
+   [
+    ":root",
+    "#ffffff",
+    3
+   ],
+   [
+    ":root",
+    "#f3f5f9",
+    1
+   ],
+   [
+    ":root",
+    "#eef2f8",
+    1
+   ],
+   [
+    ":root",
+    "#1c2433",
+    1
+   ],
+   [
+    ":root",
+    "#5d6880",
+    1
+   ],
+   [
+    ":root",
+    "#c8481f",
+    1
+   ],
+   [
+    ":root",
+    "#fbe9e1",
+    1
+   ],
+   [
+    ":root",
+    "#2f6d62",
+    1
+   ],
+   [
+    ":root",
+    "#e3eeea",
+    1
+   ],
+   [
+    ":root",
+    "#e1e6ef",
+    1
+   ],
+   [
+    ":root",
+    "#12161f",
+    1
+   ],
+   [
+    ":root",
+    "#1a212d",
+    1
+   ],
+   [
+    ":root",
+    "#212a38",
+    1
+   ],
+   [
+    ":root",
+    "#e8ebf1",
+    1
+   ],
+   [
+    ":root",
+    "#9aa4b8",
+    1
+   ],
+   [
+    ":root",
+    "#f08050",
+    1
+   ],
+   [
+    ":root",
+    "#1a120d",
+    1
+   ],
+   [
+    ":root",
+    "#33231a",
+    1
+   ],
+   [
+    ":root",
+    "#63bfa8",
+    1
+   ],
+   [
+    ":root",
+    "#0f1d19",
+    1
+   ],
+   [
+    ":root",
+    "#1b2b27",
+    1
+   ],
+   [
+    ":root",
+    "#2b3546",
+    1
+   ]
+  ],
+  "class_groups": {
+   "page": [
+    "page"
+   ],
+   "hero": [
+    "hero"
+   ],
+   "kicker": [
+    "kicker"
+   ],
+   "hl": [
+    "hl"
+   ],
+   "lede": [
+    "lede"
+   ],
+   "epigraph": [
+    "epigraph"
+   ],
+   "part": [
+    "part",
+    "part-head",
+    "part-no",
+    "part-sub"
+   ],
+   "module": [
+    "module"
+   ],
+   "figbox": [
+    "figbox"
+   ],
+   "tl": [
+    "tl",
+    "tl-dot",
+    "tl-item",
+    "tl-when"
+   ],
+   "hot": [
+    "hot"
+   ],
+   "k": [
+    "k"
+   ],
+   "dim": [
+    "dim"
+   ],
+   "q": [
+    "q"
+   ],
+   "ms": [
+    "ms",
+    "ms-arrow",
+    "ms-col",
+    "ms-tag",
+    "ms-verdict"
+   ],
+   "bad": [
+    "bad"
+   ],
+   "new": [
+    "new"
+   ],
+   "good": [
+    "good"
+   ],
+   "ctx": [
+    "ctx",
+    "ctx-chip"
+   ],
+   "hi": [
+    "hi"
+   ],
+   "steps": [
+    "steps"
+   ],
+   "outcome": [
+    "outcome"
+   ],
+   "cond": [
+    "cond"
+   ],
+   "ins": [
+    "ins",
+    "ins-tag"
+   ],
+   "phone": [
+    "phone",
+    "phone-ctrl",
+    "phone-head"
+   ],
+   "chat": [
+    "chat"
+   ],
+   "dots": [
+    "dots"
+   ],
+   "primary": [
+    "primary"
+   ],
+   "rev": [
+    "rev-arrow",
+    "rev-lit",
+    "rev-row",
+    "rev-true"
+   ],
+   "fig": [
+    "fig-note"
+   ],
+   "pace": [
+    "pace-bar",
+    "pace-why"
+   ],
+   "seg": [
+    "seg"
+   ],
+   "travel": [
+    "travel"
+   ],
+   "work": [
+    "work"
+   ],
+   "para": [
+    "para",
+    "para-a",
+    "para-b",
+    "para-card",
+    "para-vs"
+   ],
+   "br": [
+    "br",
+    "br-card",
+    "br-h",
+    "br-tag"
+   ],
+   "ok": [
+    "ok"
+   ],
+   "no": [
+    "no"
+   ],
+   "cost": [
+    "cost",
+    "cost-col"
+   ],
+   "cbar": [
+    "cbar"
+   ],
+   "low": [
+    "low"
+   ],
+   "lbl": [
+    "lbl"
+   ],
+   "mid": [
+    "mid"
+   ],
+   "high": [
+    "high"
+   ],
+   "figcap": [
+    "figcap"
+   ]
+  }
+ },
+ {
+  "file": "vt2_frame.html",
+  "bytes": 65786,
+  "css_bytes": 14344,
+  "tags": {
+   "html": 1,
+   "head": 1,
+   "meta": 5,
+   "title": 1,
+   "style": 3,
+   "body": 1,
+   "div": 135,
+   "header": 1,
+   "span": 51,
+   "h1": 1,
+   "p": 19,
+   "figure": 19,
+   "svg": 10,
+   "g": 6,
+   "line": 36,
+   "rect": 33,
+   "path": 24,
+   "section": 16,
+   "h3": 16,
+   "b": 36,
+   "text": 71,
+   "defs": 4,
+   "marker": 4,
+   "figcaption": 15,
+   "circle": 22,
+   "h2": 5,
+   "h4": 10,
+   "ul": 13,
+   "li": 48,
+   "button": 4,
+   "i": 3,
+   "template": 1
+  },
+  "classes": {
+   "page": 1,
+   "module": 17,
+   "hero": 1,
+   "m-head": 17,
+   "unit": 17,
+   "mono": 40,
+   "hero-body": 1,
+   "hero-text": 1,
+   "lede": 1,
+   "chips": 1,
+   "chip": 3,
+   "hero-art": 1,
+   "float-g": 1,
+   "m-body": 16,
+   "kn": 5,
+   "duo": 3,
+   "part": 5,
+   "part-rule": 5,
+   "part-head": 5,
+   "part-no": 5,
+   "part-sub": 5,
+   "cmp": 5,
+   "cmp-col": 10,
+   "bad": 2,
+   "good": 4,
+   "plate": 3,
+   "plate-title": 3,
+   "ledger": 2,
+   "led-src": 13,
+   "led-txt": 13,
+   "insight": 4,
+   "demo": 2,
+   "demo-head": 2,
+   "demo-title": 2,
+   "seg": 2,
+   "on": 2,
+   "chart": 1,
+   "mid": 1,
+   "months": 1,
+   "legend": 1,
+   "demo-out": 1,
+   "demo-note": 2,
+   "fu-out": 1,
+   "ok": 1,
+   "fu-t": 1,
+   "num-strip": 2,
+   "num-cell": 8,
+   "nv": 8,
+   "nl": 8,
+   "risk": 1,
+   "eco": 1
+  },
+  "class_count": 51,
+  "ids": {
+   "recording-agent-mobile-safety": 1,
+   "recording-agent-first-viewport-safety": 1,
+   "pdArrow": 1,
+   "rcArrow": 1,
+   "slArrow": 1,
+   "loanOff": 1,
+   "loanOn": 1,
+   "loanChart": 1,
+   "loanMonths": 1,
+   "loanOut": 1,
+   "fuYes": 1,
+   "fuNo": 1,
+   "fuOut": 1,
+   "fuTxt": 1,
+   "sdArrow": 1,
+   "share-cover": 1
+  },
+  "var_defs": {
+   "--page-bg": "#eef1f4",
+   "--surface": "#ffffff",
+   "--surface-2": "#f6f8fa",
+   "--text": "#1d2733",
+   "--muted": "#5a6b7d",
+   "--accent": "#e05d16",
+   "--accent-soft": "#fdeadd",
+   "--line": "#c5cfd9",
+   "--grid": "rgba(29,39,51,.045)",
+   "--ok": "#2e7d4f",
+   "--ok-soft": "#e4f2e9",
+   "--danger": "#c23a2b",
+   "--danger-soft": "#fbe6e2",
+   "--shadow": "0 1px 0 rgba(16,24,34,.03),0 10px 26px rgba(16,24,34,.07)",
+   "--page-gutter": "20px"
+  },
+  "var_use": {
+   "--page-bg": 1,
+   "--grid": 2,
+   "--text": 1,
+   "--page-gutter": 1,
+   "--accent": 9,
+   "--surface": 10,
+   "--line": 24,
+   "--shadow": 1,
+   "--surface-2": 8,
+   "--muted": 14,
+   "--danger": 4,
+   "--danger-soft": 3,
+   "--accent-soft": 1,
+   "--ok": 1,
+   "--ok-soft": 1
+  },
+  "colors": {
+   "#eef1f4": 1,
+   "#ffffff": 1,
+   "#f6f8fa": 1,
+   "#1d2733": 1,
+   "#5a6b7d": 1,
+   "#e05d16": 1,
+   "#fdeadd": 1,
+   "#c5cfd9": 1,
+   "#2e7d4f": 1,
+   "#e4f2e9": 1,
+   "#c23a2b": 1,
+   "#fbe6e2": 1,
+   "#12181f": 1,
+   "#1a232d": 1,
+   "#212d39": 1,
+   "#e7edf3": 1,
+   "#93a5b8": 1,
+   "#ff8a3d": 1,
+   "#3a2c20": 1,
+   "#2d3a48": 1,
+   "#5fc48c": 1,
+   "#1e3229": 1,
+   "#f07a67": 1,
+   "#3a2421": 1,
+   "#fff": 1,
+   "#4a7ba6": 1,
+   "rgba(29,39,51,.045)": 1,
+   "rgba(16,24,34,.03)": 1,
+   "rgba(16,24,34,.07)": 1,
+   "rgba(231,237,243,.05)": 1,
+   "rgba(0,0,0,.2)": 1,
+   "rgba(0,0,0,.35)": 1
+  },
+  "svg_count": 10,
+  "svg_detail": [
+   {
+    "len": 1372,
+    "tags": [
+     "g",
+     "line",
+     "path",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 208 150",
+    "context": "ual-relation=\"无接触悬浮正是让访谈发起人一见种草的东西\" data-visual-source=\"我在他那儿看的那个磁悬浮，然后我就很感兴趣\"> <svg width=\"208\" height=\"150\" viewBox=\"0 0 208 150\" role=\"img\" aria-label=\"磁悬浮装置示意\">"
+   },
+   {
+    "len": 1905,
+    "tags": [
+     "defs",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 360 250",
+    "context": "扩大后，价格从十几万一路降到约 3 万\" data-visual-source=\"他当时应该15万一 / 我们现在也就差不多3万左右 / 成本差不多有一半\"> <svg width=\"360\" height=\"250\" viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"每米价格三柱对比\">"
+   },
+   {
+    "len": 2353,
+    "tags": [
+     "circle",
+     "line",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 360 200",
+    "context": "带线专用卖不掉，磁悬浮像乐高一样可拼可复用、可二手交易\" data-visual-source=\"过去我们是皮带线…它不能复用 / 就像模块一样它可以复用\"> <svg width=\"360\" height=\"200\" viewBox=\"0 0 360 200\" role=\"img\" aria-label=\"皮带线与磁悬浮线对比\">"
+   },
+   {
+    "len": 1676,
+    "tags": [
+     "circle",
+     "line",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 380 160",
+    "context": "公寓→新能源→养老→回学校，严格先后顺序\" data-visual-source=\"14年特批离岗创业 / 16年长租公寓 / 又搞了两年养老 / 回学校\"> <svg width=\"380\" height=\"160\" viewBox=\"0 0 380 160\" role=\"img\" aria-label=\"四段创业履历时间线\">"
+   },
+   {
+    "len": 2321,
+    "tags": [
+     "defs",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 380 248",
+    "context": "N+1 被叫停、国家队入场两头挤压，模式随之崩塌\" data-visual-source=\"后来突然就叫停了 / 国家队又入场 / 青客崩了 / 蛋壳崩了\"> <svg width=\"380\" height=\"248\" viewBox=\"0 0 380 248\" role=\"img\" aria-label=\"长租公寓模式崩塌因果\">"
+   },
+   {
+    "len": 2056,
+    "tags": [
+     "defs",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 380 214",
+    "context": "硅片台运动与检测必须构成闭环，对振动和精度要求极高\" data-visual-source=\"弄得准就必须下面要走得准 / 眼睛要看得准 / 它是一个闭环系统\"> <svg width=\"380\" height=\"214\" viewBox=\"0 0 380 214\" role=\"img\" aria-label=\"硅片台闭环控制\">"
+   },
+   {
+    "len": 2368,
+    "tags": [
+     "circle",
+     "line",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 380 316",
+    "context": "加天使与 A 轮接住，23 年估值约 30 亿\" data-visual-source=\"A轮差不多在19 20年 / 23年是最后一轮，差不多在30个亿左右\"> <svg width=\"380\" height=\"316\" viewBox=\"0 0 380 316\" role=\"img\" aria-label=\"融资轮次时间线\">"
+   },
+   {
+    "len": 1284,
+    "tags": [
+     "line",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 380 176",
+    "context": "随企业成长与银行关系逐步放大，多银行合计\" data-visual-source=\"授信个两三百…后面又变成500万，后面又变成1000万，后面再到几千万\"> <svg width=\"380\" height=\"176\" viewBox=\"0 0 380 176\" role=\"img\" aria-label=\"授信规模阶梯\">"
+   },
+   {
+    "len": 2570,
+    "tags": [
+     "circle",
+     "defs",
+     "g",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 380 216",
+    "context": "tion=\"装备自带海量传感数据，是做工业 AI 的天然优势\" data-visual-source=\"定子上面其实是布满了这个传感器的…必须把这些数据用起来\"> <svg width=\"380\" height=\"216\" viewBox=\"0 0 380 216\" role=\"img\" aria-label=\"定子数据基座流向\">"
+   },
+   {
+    "len": 1625,
+    "tags": [
+     "circle",
+     "g",
+     "line",
+     "path",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 512 512",
+    "context": "“把它摆到最中央——这是全场最有技术含量的东西。”</p> </div> </section> </div> <template id=\"share-cover\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\">"
+   }
+  ],
+  "figure_count": 19,
+  "figure_detail": [
+   {
+    "classes": [
+     "float-g"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "figure",
+     "g",
+     "line",
+     "path",
+     "rect",
+     "svg"
+    ],
+    "context": "p\">形式：现场访谈 · 展厅参观</span> </div> </div> <div class=\"hero-art\"> <figure data-visual-id=\"maglev-device\" data-visual-title=\"磁悬浮装置悬浮示意\" data-visual-type=\"机制示"
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "40 万是当年销售的报价，15 万是受访时的口径修正，3 万是如今国产现价；成本约占一半（受访者口径）。",
+    "caption_len": 52,
+    "inner_tags": [
+     "defs",
+     "figcaption",
+     "figure",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": ">，成本约占一半。加上“像乐高一样可复用、可当标准品二手交易”的路线认同，他把这家企业报进了科委调研名单。</p> <div class=\"duo\"> <figure data-visual-id=\"price-drop-chart\" data-visual-title=\"磁悬浮每米价格三级降\" data-visual-type="
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "发起人推荐的核心理由：旧生产线是卖不掉的专用资产，磁悬浮线是标准模块——他正是据此向科委推荐的。",
+    "caption_len": 48,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "万是当年销售的报价，15 万是受访时的口径修正，3 万是如今国产现价；成本约占一半（受访者口径）。</figcaption> </figure> <figure data-visual-id=\"track-compare\" data-visual-title=\"皮带线与磁悬浮线对比\" data-visual-type=\"双景"
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "福赛特完成了股份化改造，他按约定放弃了股份——这段履历让他后来判定“每个行业都能做一点，但不至于特别跨行”。",
+    "caption_len": 54,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "svg",
+     "text"
+    ],
+    "context": "寓、新能源、养老，2023 年回上海大学。为不带走老团队，他放弃了那边的股份——约定上市前离开就全部放弃。</p> <div class=\"duo\"> <figure data-visual-id=\"venture-timeline\" data-visual-title=\"离岗创业四段履历时间线\" data-visual-type"
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "16 年旭辉投 10 亿做长租公寓，他们还做成民企第一单 REITs（浦江镇两栋楼）。但 N+1 被叫停、建行与上海地产等国家队抢进场，青客、蛋壳（都曾在美国上市）先后爆雷——18 年他判断退场，团队想坚持，他走了。",
+    "caption_len": 108,
+    "inner_tags": [
+     "defs",
+     "figcaption",
+     "figure",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "成了股份化改造，他按约定放弃了股份——这段履历让他后来判定“每个行业都能做一点，但不至于特别跨行”。</figcaption> </figure> <figure data-visual-id=\"rent-collapse-flow\" data-visual-title=\"长租公寓模式崩塌因果图\" data-visual-ty"
+   },
+   {
+    "classes": [
+     "bad",
+     "cmp",
+     "cmp-col",
+     "good",
+     "kn"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "退休人群有钱又愿养生之后，这门生意才成立。他由此感叹：做信息化、推新装备，都不能太早。",
+    "caption_len": 43,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "li",
+     "ul"
+    ],
+    "context": "· TIMING</span> <h3>养老太早，艾灸正当时：时机定盈亏</h3> </div> <div class=\"m-body\"> <figure data-visual-id=\"timing-compare\" data-visual-title=\"养老太早与艾灸正当时的对照\" data-visual-type"
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "光刻要准，硅片台既要走得准、又要看得准，两者闭环互校——对振动与精度的苛刻要求，正是磁悬浮技术不可替代的原因。当年国内智能制造近乎空白：机器人只有新松等少数几家，汇川也刚起步，富士康还在大量用人工。他判断自动化、智能化、无人化必然到来，于是出来创业。",
+    "caption_len": 125,
+    "inner_tags": [
+     "defs",
+     "figcaption",
+     "figure",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "始人 04 年从交大毕业进上海微电子（尚微），负责磁悬浮硅片台研发，做了约 10 年，把 90nm 工艺的相关技术基本突破；15 年带七八名研发骨干全职创业。</p> <figure data-visual-id=\"stage-loop\" data-visual-title=\"硅片台闭环控制示意\" data-visual-type=\"闭环机制图｜"
+   },
+   {
+    "classes": [
+     "kn",
+     "led-src",
+     "led-txt",
+     "ledger",
+     "mono",
+     "plate",
+     "plate-title"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "天使是认识创始人的个人投资者——“知道你是个干事的人”，所以没设回购条款。他判断制造业融资本来就晚于互联网，是借着天使投资的概念起来的东风。",
+    "caption_len": 70,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "li",
+     "span",
+     "ul"
+    ],
+    "context": "<div class=\"m-body\"> <p>启动资金一半靠天使、一半靠自己省——钱要留给设备、物料和一轮轮硬件迭代，不能按互联网的烧法花。</p> <figure data-visual-id=\"startup-equity-plate\" data-visual-title=\"创业启动与股权条款铭牌\" data-visual-"
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "年份为约数。B 轮起有两三家政府基金参与（占比不大），此前更多是个人私募与市场机构；23 年底改为股份有限公司，目前上市辅导中。",
+    "caption_len": 64,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "svg",
+     "text"
+    ],
+    "context": "<p>天使之后隔了约四年才到 A 轮。最缺钱是第 3 年与第 5 年——18-19 年先追加一笔天使四五百万，19-20 年 A 轮由机构接住。</p> <figure data-visual-id=\"funding-timeline\" data-visual-title=\"融资轮次刻度时间线（含两道坎）\" data-visual-"
+   },
+   {
+    "classes": [
+     "bad",
+     "cmp",
+     "cmp-col",
+     "good"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "如今这几家股东全部长期化。很多人公司在过程中被资本逼走样——他们认为这是大问题。",
+    "caption_len": 40,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "li",
+     "ul"
+    ],
+    "context": "<div class=\"m-body\"> <p>融资不只是拿钱，更是选同行者。带附加条款、估值开得更高的钱，他们宁可不要——“宁愿这个慢一点”。</p> <figure data-visual-id=\"investor-tone-compare\" data-visual-title=\"选股东的两条标准\" data-visual-ty"
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "授信分散在开户行与业务行：开户行授信更大；资金流分散进出几家银行，按区域客户分设账户。",
+    "caption_len": 43,
+    "inner_tags": [
+     "figcaption",
+     "figure",
+     "line",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "开户关系一路放大到几千万；贴息有、知识产权质押也做过。投贷联动当年谈过没落地，融资租赁觉得可行、还没动手。</p> <div class=\"duo\"> <figure data-visual-id=\"credit-steps\" data-visual-title=\"银行授信规模阶梯\" data-visual-type=\"阶梯图｜四"
+   },
+   {
+    "classes": [
+     "chart",
+     "demo",
+     "demo-head",
+     "demo-note",
+     "demo-out",
+     "demo-title",
+     "legend",
+     "mid",
+     "mono",
+     "months",
+     "on",
+     "seg"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "button",
+     "div",
+     "figure",
+     "i",
+     "span"
+    ],
+    "context": "aption>授信分散在开户行与业务行：开户行授信更大；资金流分散进出几家银行，按区域客户分设账户。</figcaption> </figure> <figure data-visual-id=\"loan-rolling-demo\" data-visual-title=\"流贷滚动压力试算（示例）\" data-visual-ty"
+   },
+   {
+    "classes": [
+     "insight",
+     "led-src",
+     "led-txt",
+     "ledger",
+     "mono",
+     "plate",
+     "plate-title"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "科委、经信委之外，市里曾专门批地建新工厂（园区对面）；科技管理干部学院已组织超 200 人次来现场教学（每批五六十到七八十人）。",
+    "caption_len": 64,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "li",
+     "span",
+     "ul"
+    ],
+    "context": "1 · POLICY</span> <h3>政策铭牌：从首台套到工业上楼</h3> </div> <div class=\"m-body\"> <figure data-visual-id=\"policy-ledger\" data-visual-title=\"已享受政策清单铭牌\" data-visual-type=\"政策账"
+   },
+   {
+    "classes": [
+     "demo",
+     "demo-head",
+     "demo-note",
+     "demo-title",
+     "fu-out",
+     "fu-t",
+     "mono",
+     "ok",
+     "on",
+     "seg"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "button",
+     "div",
+     "figure",
+     "span"
+    ],
+    "context": "<div class=\"m-body\"> <p>首台套认定的逻辑是“用已有订单证明产品被市场接受”。没有订单，资格拿不到——点一下试试。</p> <figure data-visual-id=\"first-unit-toggle\" data-visual-title=\"首台套申请资格切换\" data-visual-type="
+   },
+   {
+    "classes": [
+     "mono",
+     "nl",
+     "num-cell",
+     "num-strip",
+     "nv",
+     "plate",
+     "plate-title",
+     "risk"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "海外专利成本很高，但必须布局：海外销售是下一个突破点，没有海外专利布局，出去会很麻烦。",
+    "caption_len": 43,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "ABROAD</span> <h3>专利家底：105 项授权与海外风险</h3> </div> <div class=\"m-body\"> <figure data-visual-id=\"patent-plate\" data-visual-title=\"专利数字铭牌与海外风险\" data-visual-type=\"数字"
+   },
+   {
+    "classes": [
+     "cmp",
+     "cmp-col"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "高企是国家级认定，材料天然重——“系统希望你展示更多”与企业端“传不上去”是天然矛盾；方向是继续扩容加材料瘦身。",
+    "caption_len": 56,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "li",
+     "ul"
+    ],
+    "context": "class=\"m-body\"> <p>科小到高企在一两年内走完。梯度培育平台把科委线条系统集成起来，是明显的减负；高企申报的材料与系统矛盾仍在。</p> <figure data-visual-id=\"sys-experience\" data-visual-title=\"申报系统顺堵对照\" data-visual-type=\"双栏对"
+   },
+   {
+    "classes": [
+     "cmp",
+     "cmp-col",
+     "good",
+     "insight",
+     "nl",
+     "num-cell",
+     "num-strip",
+     "nv"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "",
+    "caption_len": 0,
+    "inner_tags": [
+     "b",
+     "div",
+     "figure",
+     "h4",
+     "li",
+     "ul"
+    ],
+    "context": "· MARKET</span> <h3>市场版图：民企导入快，国企仍观望</h3> </div> <div class=\"m-body\"> <figure data-visual-id=\"market-map\" data-visual-title=\"客户行业热度分组\" data-visual-type=\"分组卡组件｜多"
+   },
+   {
+    "classes": [
+     "cmp",
+     "cmp-col",
+     "good"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "扩张节奏是“一步步来”：先 3 倍，再 3 倍，“一下子吃个胖子”不行。青浦的福赛特新厂房主体结构已封顶，双方可能找交叉合作。",
+    "caption_len": 63,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "li",
+     "ul"
+    ],
+    "context": "· FACTORY</span> <h3>全球制造中心：五栋楼并成一条线</h3> </div> <div class=\"m-body\"> <figure data-visual-id=\"factory-compare\" data-visual-title=\"现在租楼与新工厂对比\" data-visual-type=\""
+   },
+   {
+    "classes": [],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "大工厂的智能工厂、黑灯工厂需求逼着把数据用起来；每个行业的运动 know-how 各不相同，可以借 AI 深度挖掘——这是这家公司的护城河。",
+    "caption_len": 70,
+    "inner_tags": [
+     "circle",
+     "defs",
+     "figcaption",
+     "figure",
+     "g",
+     "line",
+     "marker",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "s=\"m-body\"> <p>研发代码让 AI 跑、人复查；设备联网做智能运维与调度。真正独特的底牌是装备本身——定子上布满传感器，数据一直在手。</p> <figure data-visual-id=\"sensor-data-flow\" data-visual-title=\"定子数据基座流向\" data-visual-type=\"机"
+   }
+  ],
+  "counts": {
+   "module": 17,
+   "page": 1,
+   "section": 16,
+   "h2": 5,
+   "h3": 16,
+   "article": 0,
+   "figure": 19,
+   "svg": 10,
+   "img": 0,
+   "script": 2,
+   "table": 0
+  },
+  "rule_colors": [
+   [
+    ":root",
+    "#eef1f4",
+    1
+   ],
+   [
+    ":root",
+    "#ffffff",
+    1
+   ],
+   [
+    ":root",
+    "#f6f8fa",
+    1
+   ],
+   [
+    ":root",
+    "#1d2733",
+    1
+   ],
+   [
+    ":root",
+    "#5a6b7d",
+    1
+   ],
+   [
+    ":root",
+    "#e05d16",
+    1
+   ],
+   [
+    ":root",
+    "#fdeadd",
+    1
+   ],
+   [
+    ":root",
+    "#c5cfd9",
+    1
+   ],
+   [
+    ":root",
+    "#2e7d4f",
+    1
+   ],
+   [
+    ":root",
+    "#e4f2e9",
+    1
+   ],
+   [
+    ":root",
+    "#c23a2b",
+    1
+   ],
+   [
+    ":root",
+    "#fbe6e2",
+    1
+   ],
+   [
+    ":root",
+    "rgba(29,39,51,.045)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(16,24,34,.03)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(16,24,34,.07)",
+    1
+   ],
+   [
+    ":root",
+    "#12181f",
+    1
+   ],
+   [
+    ":root",
+    "#1a232d",
+    1
+   ],
+   [
+    ":root",
+    "#212d39",
+    1
+   ],
+   [
+    ":root",
+    "#e7edf3",
+    1
+   ],
+   [
+    ":root",
+    "#93a5b8",
+    1
+   ],
+   [
+    ":root",
+    "#ff8a3d",
+    1
+   ],
+   [
+    ":root",
+    "#3a2c20",
+    1
+   ],
+   [
+    ":root",
+    "#2d3a48",
+    1
+   ],
+   [
+    ":root",
+    "#5fc48c",
+    1
+   ],
+   [
+    ":root",
+    "#1e3229",
+    1
+   ],
+   [
+    ":root",
+    "#f07a67",
+    1
+   ],
+   [
+    ":root",
+    "#3a2421",
+    1
+   ],
+   [
+    ":root",
+    "rgba(231,237,243,.05)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(0,0,0,.2)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(0,0,0,.35)",
+    1
+   ],
+   [
+    ".seg button.on",
+    "#fff",
+    1
+   ],
+   [
+    ".bar-up.biz",
+    "#4a7ba6",
+    1
+   ]
+  ],
+  "class_groups": {
+   "page": [
+    "page"
+   ],
+   "module": [
+    "module"
+   ],
+   "hero": [
+    "hero",
+    "hero-art",
+    "hero-body",
+    "hero-text"
+   ],
+   "m": [
+    "m-body",
+    "m-head"
+   ],
+   "unit": [
+    "unit"
+   ],
+   "mono": [
+    "mono"
+   ],
+   "lede": [
+    "lede"
+   ],
+   "chips": [
+    "chips"
+   ],
+   "chip": [
+    "chip"
+   ],
+   "float": [
+    "float-g"
+   ],
+   "kn": [
+    "kn"
+   ],
+   "duo": [
+    "duo"
+   ],
+   "part": [
+    "part",
+    "part-head",
+    "part-no",
+    "part-rule",
+    "part-sub"
+   ],
+   "cmp": [
+    "cmp",
+    "cmp-col"
+   ],
+   "bad": [
+    "bad"
+   ],
+   "good": [
+    "good"
+   ],
+   "plate": [
+    "plate",
+    "plate-title"
+   ],
+   "ledger": [
+    "ledger"
+   ],
+   "led": [
+    "led-src",
+    "led-txt"
+   ],
+   "insight": [
+    "insight"
+   ],
+   "demo": [
+    "demo",
+    "demo-head",
+    "demo-note",
+    "demo-out",
+    "demo-title"
+   ],
+   "seg": [
+    "seg"
+   ],
+   "on": [
+    "on"
+   ],
+   "chart": [
+    "chart"
+   ],
+   "mid": [
+    "mid"
+   ],
+   "months": [
+    "months"
+   ],
+   "legend": [
+    "legend"
+   ],
+   "fu": [
+    "fu-out",
+    "fu-t"
+   ],
+   "ok": [
+    "ok"
+   ],
+   "num": [
+    "num-cell",
+    "num-strip"
+   ],
+   "nv": [
+    "nv"
+   ],
+   "nl": [
+    "nl"
+   ],
+   "risk": [
+    "risk"
+   ],
+   "eco": [
+    "eco"
+   ]
+  }
+ },
+ {
+  "file": "vt3_frame.html",
+  "bytes": 54077,
+  "css_bytes": 13794,
+  "tags": {
+   "html": 1,
+   "head": 1,
+   "meta": 4,
+   "title": 1,
+   "style": 3,
+   "body": 1,
+   "div": 47,
+   "header": 1,
+   "h1": 1,
+   "span": 42,
+   "p": 52,
+   "b": 43,
+   "h2": 3,
+   "article": 15,
+   "h3": 15,
+   "figure": 16,
+   "svg": 14,
+   "rect": 54,
+   "text": 102,
+   "line": 30,
+   "figcaption": 16,
+   "circle": 22,
+   "polygon": 19,
+   "path": 9,
+   "h4": 3,
+   "i": 1,
+   "ul": 4,
+   "li": 14,
+   "polyline": 2,
+   "ol": 1,
+   "table": 1,
+   "thead": 1,
+   "tr": 4,
+   "th": 3,
+   "tbody": 1,
+   "td": 9,
+   "ellipse": 4,
+   "template": 1,
+   "g": 1
+  },
+  "classes": {
+   "wrap": 1,
+   "hero": 1,
+   "kicker": 1,
+   "chips": 1,
+   "chip": 4,
+   "lede": 1,
+   "part": 3,
+   "pk": 3,
+   "mod": 15,
+   "idx": 15,
+   "sub": 15,
+   "fig": 16,
+   "nB": 9,
+   "sm": 26,
+   "sx": 43,
+   "nA": 8,
+   "st": 13,
+   "n0": 8,
+   "nD": 1,
+   "ln": 22,
+   "lnd": 5,
+   "ndot": 5,
+   "rdot": 1,
+   "lnA": 2,
+   "adot": 9,
+   "sa": 9,
+   "ah": 9,
+   "nR": 3,
+   "sr": 3,
+   "nG": 2,
+   "sg": 3,
+   "hl": 5,
+   "lnAd": 1,
+   "sw": 1,
+   "panel": 3,
+   "sb": 4,
+   "lnT": 2,
+   "bdot": 8,
+   "scan": 4,
+   "fgrid": 1,
+   "fcard": 3,
+   "f-a": 1,
+   "ficon": 3,
+   "pick": 1,
+   "lnB": 1,
+   "lnBd": 1,
+   "ahG": 1,
+   "ahR": 1,
+   "rhub": 1,
+   "rgrid": 1,
+   "rcard": 4,
+   "rtag": 4,
+   "rname": 4,
+   "steps": 1,
+   "snum": 4,
+   "ahA": 1,
+   "table-wrap": 1,
+   "ktable": 1,
+   "bl": 1,
+   "panelA": 1,
+   "bar1": 1,
+   "bar2": 1,
+   "ins": 3,
+   "il": 3,
+   "fbar": 3,
+   "fb-head": 3,
+   "fb-tag": 3,
+   "fb-track": 3,
+   "fb-fill": 3,
+   "fb-f1": 1,
+   "fb-f2": 1,
+   "fb-f3": 1,
+   "utl": 1,
+   "yr": 3
+  },
+  "class_count": 74,
+  "ids": {
+   "recording-agent-mobile-safety": 1,
+   "recording-agent-first-viewport-safety": 1,
+   "share-cover": 1
+  },
+  "var_defs": {
+   "--font": "-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",sans-serif",
+   "--page-bg": "#f2f5f9",
+   "--surface": "#ffffff",
+   "--surface-2": "#eef2f8",
+   "--text": "#1c2634",
+   "--muted": "#5a6a80",
+   "--accent": "#c96a08",
+   "--hl": "#a35606",
+   "--chip-on": "#ffffff",
+   "--steel": "#31688a",
+   "--ok": "#2e7d4f",
+   "--bad": "#b23f39",
+   "--tint-a": "rgba(201,106,8,.09)",
+   "--tint-b": "rgba(49,104,138,.10)",
+   "--tint-g": "rgba(46,125,79,.10)",
+   "--tint-r": "rgba(178,63,57,.09)",
+   "--line": "#dde5ee",
+   "--line-strong": "#b9c6d6",
+   "--fig-bg": "#f7f9fc",
+   "--fig-node": "#ffffff"
+  },
+  "var_use": {
+   "--page-bg": 1,
+   "--font": 3,
+   "--text": 5,
+   "--accent": 24,
+   "--muted": 9,
+   "--surface": 5,
+   "--line": 9,
+   "--hl": 2,
+   "--tint-a": 4,
+   "--fig-bg": 2,
+   "--surface-2": 1,
+   "--steel": 12,
+   "--bad": 4,
+   "--ok": 3,
+   "--chip-on": 1,
+   "--fig-node": 2,
+   "--line-strong": 9,
+   "--tint-b": 1,
+   "--tint-g": 1,
+   "--tint-r": 1
+  },
+  "colors": {
+   "#f2f5f9": 1,
+   "#ffffff": 3,
+   "#eef2f8": 1,
+   "#1c2634": 1,
+   "#5a6a80": 1,
+   "#c96a08": 1,
+   "#a35606": 1,
+   "#31688a": 1,
+   "#2e7d4f": 1,
+   "#b23f39": 1,
+   "#dde5ee": 1,
+   "#b9c6d6": 1,
+   "#f7f9fc": 1,
+   "#0f141c": 1,
+   "#171f2b": 1,
+   "#141b25": 2,
+   "#e8edf4": 1,
+   "#9dabc0": 1,
+   "#f0a63a": 2,
+   "#221703": 1,
+   "#7ab6d8": 1,
+   "#63b98c": 1,
+   "#e2837b": 1,
+   "#263243": 1,
+   "#3c4d66": 1,
+   "#1c2532": 1,
+   "rgba(201,106,8,.09)": 1,
+   "rgba(49,104,138,.10)": 1,
+   "rgba(46,125,79,.10)": 1,
+   "rgba(178,63,57,.09)": 1,
+   "rgba(240,166,58,.13)": 1,
+   "rgba(122,182,216,.13)": 1,
+   "rgba(99,185,140,.13)": 1,
+   "rgba(226,131,123,.13)": 1
+  },
+  "svg_count": 14,
+  "svg_detail": [
+   {
+    "len": 1685,
+    "tags": [
+     "line",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": false,
+    "viewbox": "0 0 480 316",
+    "context": "迹、照明后台与航班信息统一纳入机场内网受控，机器人规划接入\" data-visual-source=\"无人机在内网全部受控；人员定位、车辆定位、车辆轨迹全部在内网完成\"> <svg viewBox=\"0 0 480 316\" role=\"img\" aria-label=\"机场内网统一管控范围示意图\"> <rect x=\"155\" y=\"2"
+   },
+   {
+    "len": 1240,
+    "tags": [
+     "circle",
+     "line",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": false,
+    "viewbox": "0 0 480 262",
+    "context": "前数月预告失效并留出更换窗口，替代坏了才报的被动抢修\" data-visual-source=\"我会判断这个灯提前几个月失效……不是坏了再告诉我，坏了再告诉我没有意义\"> <svg viewBox=\"0 0 480 262\" role=\"img\" aria-label=\"灯具失效预判与事后模式对比\"> <text x=\"26\" y=\"44"
+   },
+   {
+    "len": 1748,
+    "tags": [
+     "line",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": false,
+    "viewbox": "0 0 480 270",
+    "context": "监测测不到光衰与毫安级颗粒故障，需第三方光谱仪判定色温与照度\" data-visual-source=\"电压电流没有变化测不出来；颗粒坏了几个毫安的电流变化会被屏蔽掉\"> <svg viewBox=\"0 0 480 270\" role=\"img\" aria-label=\"电气自检与光谱仪检测对比\"> <text x=\"122\" y=\"20"
+   },
+   {
+    "len": 1663,
+    "tags": [
+     "circle",
+     "line",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": false,
+    "viewbox": "0 0 480 320",
+    "context": "点位测照度，不合格触发后台自动调光并复测，全程无需人工\" data-visual-source=\"每天或每周定期巡检，每个点位测地面照度，不合格就自动调整，不需要人调\"> <svg viewBox=\"0 0 480 320\" role=\"img\" aria-label=\"巡检与自动调光闭环流程\"> <rect x=\"30\" y=\"34\""
+   },
+   {
+    "len": 1283,
+    "tags": [
+     "circle",
+     "line",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 480 200",
+    "context": "\"三期已建成，四期招投标完成，流程收尾后预计12月底开始灯系统部署\" data-visual-source=\"招投标已全部完成，走完流程基本上12月底灯系统就开始部署\"> <svg viewBox=\"0 0 480 200\" role=\"img\" aria-label=\"浦东四期部署时间线\"> <line x1=\"28\" y1=\"110\""
+   },
+   {
+    "len": 2459,
+    "tags": [
+     "circle",
+     "line",
+     "path",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": true,
+    "viewbox": "0 0 480 440",
+    "context": "坐标；无网络时自主扫描建图，关键点贴标志点保证重启可定位\" data-visual-source=\"有我的网络定位比较简单；樟宜机场没有网络定位，必须机器人自己去定位\"> <svg viewBox=\"0 0 480 440\" role=\"img\" aria-label=\"巡检机器人双定位模式对比\"> <rect x=\"14\" y=\"14\""
+   },
+   {
+    "len": 395,
+    "tags": [
+     "path",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 40 40",
+    "context": "<div class=\"fgrid\" data-grid=\"\"> <div class=\"fcard f-a\"> <div class=\"ficon\"><svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect x=\"7\" y=\"15\" width=\"22\" height=\"10\" rx=\""
+   },
+   {
+    "len": 309,
+    "tags": [
+     "circle",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 40 40",
+    "context": "达避障＋视觉识别，见人即停</li></ul> </div> <div class=\"fcard\"> <div class=\"ficon\"><svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"13\" r=\"7\" fill=\"none\" stro"
+   },
+   {
+    "len": 310,
+    "tags": [
+     "circle",
+     "path",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": true,
+    "viewbox": "0 0 40 40",
+    "context": ">速度灵活，兼顾效率与稳定</li></ul> </div> <div class=\"fcard\"> <div class=\"ficon\"><svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"11\" fill=\"none\" str"
+   },
+   {
+    "len": 2110,
+    "tags": [
+     "circle",
+     "line",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": true,
+    "viewbox": "0 0 480 356",
+    "context": "器人一体供电，模块间有线、对后台无线并协议打通\" data-visual-source=\"设备加通讯模块就1kg；12伏3.3伏从机器人走；通讯模块和机器狗协议要打通\"> <svg viewBox=\"0 0 480 356\" role=\"img\" aria-label=\"机器人载荷与连接架构\"> <text x=\"232\" y=\"96\""
+   },
+   {
+    "len": 1602,
+    "tags": [
+     "line",
+     "polygon",
+     "polyline",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": false,
+    "viewbox": "0 0 480 350",
+    "context": "检，在飞或占用跑道时禁止进入；人工月检实际半年一测\" data-visual-source=\"一旦有航班在跑道或在飞状态机器人不可能进去；规定一个月测一次基本半年一测\"> <svg viewBox=\"0 0 480 350\" role=\"img\" aria-label=\"航班联动安全联锁流程\"> <rect x=\"140\" y=\"18\""
+   },
+   {
+    "len": 1297,
+    "tags": [
+     "line",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": false,
+    "viewbox": "0 0 480 270",
+    "context": "两三台，适合高校科研突破后技术转移而非规模量产\" data-visual-source=\"应用场景很广但量不可能大……跟高校合作最合适，高校先把它变成科研型突破型产品\"> <svg viewBox=\"0 0 480 270\" role=\"img\" aria-label=\"量小面广与高校合作路线\"> <rect x=\"16\" y=\"20\""
+   },
+   {
+    "len": 1833,
+    "tags": [
+     "ellipse",
+     "line",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": true,
+    "viewbox": "0 0 480 292",
+    "context": "ation=\"垂直轴抗风强适合港口台风环境，但发电率比水平轴低约30%\" data-visual-source=\"水平轴抗风能力很差；垂直轴风能利用率低，低大概30%\"> <svg viewBox=\"0 0 480 292\" role=\"img\" aria-label=\"垂直轴与水平轴风机对比\"> <rect x=\"16\" y=\"16\""
+   },
+   {
+    "len": 1204,
+    "tags": [
+     "circle",
+     "ellipse",
+     "g",
+     "polygon",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 512 512",
+    "context": "样吃力。AI 时代更需要底层突破，而金融分析的核心仍是数学与统计，不是话术。</p> </article> </div> <template id=\"share-cover\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\">"
+   }
+  ],
+  "figure_count": 16,
+  "figure_detail": [
+   {
+    "classes": [
+     "fig",
+     "ln",
+     "lnd",
+     "n0",
+     "nA",
+     "nB",
+     "nD",
+     "sm",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "候机区外网经多层加密接入、访问偏慢；内网设两道以上防火墙——这是安全协议的要求，不是没设防。",
+    "caption_len": 46,
+    "inner_tags": [
+     "figcaption",
+     "figure",
+     "line",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "/p> <p>照明系统已具备两个能力：所有灯具与<b>航班联动</b>；<b>系统自判灯具寿命</b>，提前数月预告失效、留出更换窗口，而不是坏了才告警（图2）。</p> <figure class=\"fig\" data-visual-id=\"intranet-scope\" data-visual-title=\"机场内网统一管控范围\" data-vi"
+   },
+   {
+    "classes": [
+     "adot",
+     "fig",
+     "ln",
+     "lnA",
+     "ndot",
+     "rdot",
+     "sa",
+     "sm",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "寿命判断由系统自动完成；「坏了再告诉我没有意义」——预判的价值在于为更换留出准备期。",
+    "caption_len": 42,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "svg",
+     "text"
+    ],
+    "context": "<figcaption>候机区外网经多层加密接入、访问偏慢；内网设两道以上防火墙——这是安全协议的要求，不是没设防。</figcaption> </figure> <figure class=\"fig\" data-visual-id=\"lamp-lifecycle\" data-visual-title=\"灯具失效：预判模式与事后模式\" dat"
+   },
+   {
+    "classes": [
+     "ah",
+     "fig",
+     "ln",
+     "n0",
+     "nB",
+     "nG",
+     "nR",
+     "sg",
+     "sm",
+     "sr",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "系统自身电流波动达几十 mA，几 mA 的故障信号会被掩盖；毫安级阈值判故障在逻辑上不成立。杆上固定光感只做「天黑亮灯」的整体控制。",
+    "caption_len": 66,
+    "inner_tags": [
+     "figcaption",
+     "figure",
+     "line",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "单点精测（图3）。</p> <p>所以检测必须到点：用标准<b>光谱仪</b>（远方等成熟品牌即可）逐点测<b>色温与照度</b>——它就是巡检机器人的核心载荷。</p> <figure class=\"fig\" data-visual-id=\"sensor-necessity\" data-visual-title=\"电气自检盲区与光谱仪补位\" dat"
+   },
+   {
+    "classes": [
+     "ah",
+     "fig",
+     "ln",
+     "n0",
+     "nA",
+     "sa",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "发现问题靠机器人，解决问题靠系统——巡检是定期的，不追求实时反馈。",
+    "caption_len": 33,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "来。</p> <p>机器人<b>每天或每周</b>定期巡检，机位按约 1㎡ 一个点测地面照度；不合格点位由后台<b>自动调光并复测</b>，全程无需人工（图4）。</p> <figure class=\"fig\" data-visual-id=\"inspection-loop\" data-visual-title=\"巡检与自动调光闭环\" data-vi"
+   },
+   {
+    "classes": [
+     "adot",
+     "fig",
+     "ln",
+     "lnAd",
+     "ndot",
+     "sa",
+     "sm",
+     "sw",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "一至三期系统全部纳入四期控制（三期照明亦为该团队承建）；四期与樟宜五期并行，为当前两大项目。",
+    "caption_len": 46,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "完流程预计 <b class=\"hl\">12 月底</b>开始部署灯系统。<b>樟宜五期</b>同为「超级巨无霸」体量，采用纯有线总线控制，控制系统同样自研（图5）。</p> <figure class=\"fig\" data-visual-id=\"pudong-timeline\" data-visual-title=\"浦东四期部署时间线\" data-vi"
+   },
+   {
+    "classes": [
+     "adot",
+     "bdot",
+     "fig",
+     "lnT",
+     "lnd",
+     "nA",
+     "panel",
+     "sa",
+     "sb",
+     "scan",
+     "sm",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "军工等涉密场所完全禁网，物理定位是唯一方式；升级方向：直接导入机场地图并设首定位点，省去首扫。",
+    "caption_len": 47,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "path",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "（如樟宜）则要机器人自己解决——像扫地机器人一样先扫描建图，之后按网格走；初始点一旦被挪动就得重扫。<b>关键位置贴标志点</b>，宕机重启也能立刻找回自己（图6）。</p> <figure class=\"fig\" data-visual-id=\"robot-positioning\" data-visual-title=\"巡检机器人双定位模式\" data"
+   },
+   {
+    "classes": [
+     "f-a",
+     "fcard",
+     "fgrid",
+     "ficon",
+     "fig",
+     "pick"
+    ],
+    "has_svg": 3,
+    "has_img": 0,
+    "caption": "机场/港口地面平整度高，各形态均适用；巡检节奏宽松——每机位 1-2 分钟测完即可，无需毫秒级响应。",
+    "caption_len": 50,
+    "inner_tags": [
+     "circle",
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "i",
+     "li",
+     "path",
+     "rect",
+     "svg",
+     "ul"
+    ],
+    "context": "<figcaption>军工等涉密场所完全禁网，物理定位是唯一方式；升级方向：直接导入机场地图并设首定位点，省去首扫。</figcaption> </figure> <figure class=\"fig\" data-visual-id=\"robot-form\" data-visual-title=\"巡检机型选择\" data-visual-typ"
+   },
+   {
+    "classes": [
+     "bdot",
+     "fig",
+     "ln",
+     "lnB",
+     "lnBd",
+     "lnd",
+     "nA",
+     "nB",
+     "sb",
+     "scan",
+     "sm",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "手持光谱仪时代的内置蓄电池取消，设备只保留通讯接口；两套无线模块不合算，统一走一套链路。",
+    "caption_len": 44,
+    "inner_tags": [
+     "circle",
+     "figcaption",
+     "figure",
+     "line",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "/b>、不再自带电池；两者与机器人控制模块有线连接、数据无线回传，统一走一套无线链路（图7）。供电无忧：机场设固定充电位，港口规划每根照明杆下配储能、按波峰波谷调度。</p> <figure class=\"fig\" data-visual-id=\"robot-payload\" data-visual-title=\"机器人载荷与连接架构\" data-vis"
+   },
+   {
+    "classes": [
+     "ah",
+     "ahG",
+     "ahR",
+     "fig",
+     "ln",
+     "n0",
+     "nB",
+     "nG",
+     "nR",
+     "sg",
+     "sm",
+     "sr",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "巡检窗口由航班信息实时决定——这也是机器人巡检频次能高于人工的原因。",
+    "caption_len": 34,
+    "inner_tags": [
+     "figcaption",
+     "figure",
+     "line",
+     "polygon",
+     "polyline",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "道或起飞状态时机器人<b class=\"hl\">禁止进入</b>，机位空闲才放行；周界入侵场景由机器狗替代人员巡逻，规避致命风险——机场内任何入侵都属大事件（图8）。</p> <figure class=\"fig\" data-visual-id=\"safety-interlock\" data-visual-title=\"航班联动安全联锁与巡检频率\" da"
+   },
+   {
+    "classes": [
+     "fig",
+     "rcard",
+     "rgrid",
+     "rhub",
+     "rname",
+     "rtag"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "四方对应「技术—本体—场景—转化」四个环节，缺一不可。",
+    "caption_len": 27,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "p"
+    ],
+    "context": "就其位；先概要方案，再谈预算。</p> <p>结构配合（把检测设备装上机器人）相对简单，关键是<b>协议打通</b>、整机受控；方案层面已对齐，剩下的是进场落地。</p> <figure class=\"fig\" data-visual-id=\"roles\" data-visual-title=\"合作分工\" data-visual-type=\"角色分工"
+   },
+   {
+    "classes": [
+     "fig",
+     "snum",
+     "steps"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "预算需覆盖研发投入；方案先求「对」，不追求详细。",
+    "caption_len": 24,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "li",
+     "ol",
+     "span"
+    ],
+    "context": "></div> </div> <figcaption>四方对应「技术—本体—场景—转化」四个环节，缺一不可。</figcaption> </figure> <figure class=\"fig\" data-visual-id=\"next-steps\" data-visual-title=\"落地方案推进步骤\" data-visual-t"
+   },
+   {
+    "classes": [
+     "ahA",
+     "fig",
+     "lnA",
+     "nA",
+     "nB",
+     "sa",
+     "sb",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "广度与数量共同决定路线：先由高校做几台验证，成熟后再放大。",
+    "caption_len": 29,
+    "inner_tags": [
+     "figcaption",
+     "figure",
+     "line",
+     "polygon",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "口可复用；但<b class=\"hl\">单机场最多 2-3 台</b>，注定不是规模化产品。与学校「固定点位＋场景控制」不同，机场要求高，巡检才有实质意义（图12）。</p> <figure class=\"fig\" data-visual-id=\"market-fit\" data-visual-title=\"量小面广：高校合作路线\" data-visua"
+   },
+   {
+    "classes": [
+     "fig",
+     "ktable",
+     "table-wrap"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "上海港（洋山）一至五期照明均出自该团队（一、二期在飞乐时期，三至五期为现公司）；国外港口生态仍以 ABB、西门子为主，港口强弱电专家稀缺——企业正在补强的方向。",
+    "caption_len": 80,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "table",
+     "tbody",
+     "td",
+     "th",
+     "thead",
+     "tr"
+    ],
+    "context": "主场，落地顺序已有初步设想。</p> <p>巡检对象与方式各不相同（图13）。推广设想：<b>辽港先行试点，再推上海港</b>；新疆机场照明也可能用上同一套系统。</p> <figure class=\"fig\" data-visual-id=\"port-scenarios\" data-visual-title=\"港口巡检对象与方式\" data-vis"
+   },
+   {
+    "classes": [
+     "bar1",
+     "bar2",
+     "bdot",
+     "bl",
+     "fig",
+     "ln",
+     "panel",
+     "panelA",
+     "sa",
+     "sb",
+     "sm",
+     "st",
+     "sx"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "配套杆下储能、按波峰波谷调度；垂直轴刹车锁定后不偏航，抗风能力取决于灯杆本体——安全优先于 30% 的发电率损失。",
+    "caption_len": 57,
+    "inner_tags": [
+     "ellipse",
+     "figcaption",
+     "figure",
+     "line",
+     "path",
+     "rect",
+     "svg",
+     "text"
+    ],
+    "context": "完成——水平轴抗风差、台风天可能吹断，港口不能装；垂直轴刹车锁定后不偏航、抗风取决于灯杆本体，代价是<b class=\"hl\">发电率低约 30%</b>（图14）。</p> <figure class=\"fig\" data-visual-id=\"wind-turbine-compare\" data-visual-title=\"垂直轴与水平轴风机对比\""
+   },
+   {
+    "classes": [
+     "fb-f1",
+     "fb-f2",
+     "fb-f3",
+     "fb-fill",
+     "fb-head",
+     "fb-tag",
+     "fb-track",
+     "fbar",
+     "fig"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "量级决定流向：千万级锚定高校顶尖团队，百万级校企绑定，小额直达企业。",
+    "caption_len": 34,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "<h3><span class=\"idx\">3.3</span>资金与资质的现实</h3> <p class=\"sub\">立项是研发费用的前提，量级决定资金流向。</p> <figure class=\"fig\" data-visual-id=\"funding-layers\" data-visual-title=\"研发资金分层\" data-visual"
+   },
+   {
+    "classes": [
+     "fig",
+     "utl",
+     "yr"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "同一项技术判断，前后差了五年——爆发发生在「看不上」之后。",
+    "caption_len": 29,
+    "inner_tags": [
+     "figcaption",
+     "figure",
+     "li",
+     "p",
+     "span",
+     "ul"
+    ],
+    "context": "下就变」。反例同样鲜活：一支院士背景的植入材料团队没有下游客户就要投入全部资金创业，被当场劝住——「下游没有客户，搞这个干嘛」；医疗转化此前也因「水深」在两年后退出。</p> <figure class=\"fig\" data-visual-id=\"unitree-timeline\" data-visual-title=\"宇树参观时间线\" data-vis"
+   }
+  ],
+  "counts": {
+   "module": 0,
+   "page": 0,
+   "section": 0,
+   "h2": 3,
+   "h3": 15,
+   "article": 15,
+   "figure": 16,
+   "svg": 14,
+   "img": 0,
+   "script": 1,
+   "table": 1
+  },
+  "rule_colors": [
+   [
+    ":root",
+    "#ffffff",
+    3
+   ],
+   [
+    ":root",
+    "#141b25",
+    2
+   ],
+   [
+    ":root",
+    "#f0a63a",
+    2
+   ],
+   [
+    ":root",
+    "#f2f5f9",
+    1
+   ],
+   [
+    ":root",
+    "#eef2f8",
+    1
+   ],
+   [
+    ":root",
+    "#1c2634",
+    1
+   ],
+   [
+    ":root",
+    "#5a6a80",
+    1
+   ],
+   [
+    ":root",
+    "#c96a08",
+    1
+   ],
+   [
+    ":root",
+    "#a35606",
+    1
+   ],
+   [
+    ":root",
+    "#31688a",
+    1
+   ],
+   [
+    ":root",
+    "#2e7d4f",
+    1
+   ],
+   [
+    ":root",
+    "#b23f39",
+    1
+   ],
+   [
+    ":root",
+    "#dde5ee",
+    1
+   ],
+   [
+    ":root",
+    "#b9c6d6",
+    1
+   ],
+   [
+    ":root",
+    "#f7f9fc",
+    1
+   ],
+   [
+    ":root",
+    "rgba(201,106,8,.09)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(49,104,138,.10)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(46,125,79,.10)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(178,63,57,.09)",
+    1
+   ],
+   [
+    ":root",
+    "#0f141c",
+    1
+   ],
+   [
+    ":root",
+    "#171f2b",
+    1
+   ],
+   [
+    ":root",
+    "#e8edf4",
+    1
+   ],
+   [
+    ":root",
+    "#9dabc0",
+    1
+   ],
+   [
+    ":root",
+    "#221703",
+    1
+   ],
+   [
+    ":root",
+    "#7ab6d8",
+    1
+   ],
+   [
+    ":root",
+    "#63b98c",
+    1
+   ],
+   [
+    ":root",
+    "#e2837b",
+    1
+   ],
+   [
+    ":root",
+    "#263243",
+    1
+   ],
+   [
+    ":root",
+    "#3c4d66",
+    1
+   ],
+   [
+    ":root",
+    "#1c2532",
+    1
+   ],
+   [
+    ":root",
+    "rgba(240,166,58,.13)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(122,182,216,.13)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(99,185,140,.13)",
+    1
+   ],
+   [
+    ":root",
+    "rgba(226,131,123,.13)",
+    1
+   ]
+  ],
+  "class_groups": {
+   "wrap": [
+    "wrap"
+   ],
+   "hero": [
+    "hero"
+   ],
+   "kicker": [
+    "kicker"
+   ],
+   "chips": [
+    "chips"
+   ],
+   "chip": [
+    "chip"
+   ],
+   "lede": [
+    "lede"
+   ],
+   "part": [
+    "part"
+   ],
+   "pk": [
+    "pk"
+   ],
+   "mod": [
+    "mod"
+   ],
+   "idx": [
+    "idx"
+   ],
+   "sub": [
+    "sub"
+   ],
+   "fig": [
+    "fig"
+   ],
+   "nB": [
+    "nB"
+   ],
+   "sm": [
+    "sm"
+   ],
+   "sx": [
+    "sx"
+   ],
+   "nA": [
+    "nA"
+   ],
+   "st": [
+    "st"
+   ],
+   "n0": [
+    "n0"
+   ],
+   "nD": [
+    "nD"
+   ],
+   "ln": [
+    "ln"
+   ],
+   "lnd": [
+    "lnd"
+   ],
+   "ndot": [
+    "ndot"
+   ],
+   "rdot": [
+    "rdot"
+   ],
+   "lnA": [
+    "lnA"
+   ],
+   "adot": [
+    "adot"
+   ],
+   "sa": [
+    "sa"
+   ],
+   "ah": [
+    "ah"
+   ],
+   "nR": [
+    "nR"
+   ],
+   "sr": [
+    "sr"
+   ],
+   "nG": [
+    "nG"
+   ],
+   "sg": [
+    "sg"
+   ],
+   "hl": [
+    "hl"
+   ],
+   "lnAd": [
+    "lnAd"
+   ],
+   "sw": [
+    "sw"
+   ],
+   "panel": [
+    "panel"
+   ],
+   "sb": [
+    "sb"
+   ],
+   "lnT": [
+    "lnT"
+   ],
+   "bdot": [
+    "bdot"
+   ],
+   "scan": [
+    "scan"
+   ],
+   "fgrid": [
+    "fgrid"
+   ],
+   "fcard": [
+    "fcard"
+   ],
+   "f": [
+    "f-a"
+   ],
+   "ficon": [
+    "ficon"
+   ],
+   "pick": [
+    "pick"
+   ],
+   "lnB": [
+    "lnB"
+   ],
+   "lnBd": [
+    "lnBd"
+   ],
+   "ahG": [
+    "ahG"
+   ],
+   "ahR": [
+    "ahR"
+   ],
+   "rhub": [
+    "rhub"
+   ],
+   "rgrid": [
+    "rgrid"
+   ],
+   "rcard": [
+    "rcard"
+   ],
+   "rtag": [
+    "rtag"
+   ],
+   "rname": [
+    "rname"
+   ],
+   "steps": [
+    "steps"
+   ],
+   "snum": [
+    "snum"
+   ],
+   "ahA": [
+    "ahA"
+   ],
+   "table": [
+    "table-wrap"
+   ],
+   "ktable": [
+    "ktable"
+   ],
+   "bl": [
+    "bl"
+   ],
+   "panelA": [
+    "panelA"
+   ],
+   "bar1": [
+    "bar1"
+   ],
+   "bar2": [
+    "bar2"
+   ],
+   "ins": [
+    "ins"
+   ],
+   "il": [
+    "il"
+   ],
+   "fbar": [
+    "fbar"
+   ],
+   "fb": [
+    "fb-f1",
+    "fb-f2",
+    "fb-f3",
+    "fb-fill",
+    "fb-head",
+    "fb-tag",
+    "fb-track"
+   ],
+   "utl": [
+    "utl"
+   ],
+   "yr": [
+    "yr"
+   ]
+  }
+ },
+ {
+  "file": "vt4_frame.html",
+  "bytes": 48433,
+  "css_bytes": 20848,
+  "tags": {
+   "html": 1,
+   "head": 1,
+   "meta": 4,
+   "title": 1,
+   "style": 4,
+   "body": 1,
+   "div": 109,
+   "header": 1,
+   "p": 35,
+   "h1": 1,
+   "span": 105,
+   "h2": 3,
+   "section": 12,
+   "h3": 12,
+   "b": 28,
+   "figure": 13,
+   "figcaption": 13,
+   "h4": 7,
+   "repair-arrow-glyph": 2,
+   "ul": 11,
+   "li": 27,
+   "svg": 2,
+   "line": 3,
+   "path": 2,
+   "text": 7,
+   "template": 1,
+   "rect": 4,
+   "circle": 4
+  },
+  "classes": {
+   "page": 1,
+   "hero": 1,
+   "kicker": 1,
+   "scene": 1,
+   "part": 3,
+   "pnum": 3,
+   "ptitle": 3,
+   "mod": 12,
+   "mod-kicker": 12,
+   "fig": 13,
+   "viz": 13,
+   "tl": 1,
+   "tl-item": 4,
+   "tl-year": 4,
+   "now": 1,
+   "fig-cap": 13,
+   "flow": 1,
+   "stage": 3,
+   "st": 3,
+   "f-arrow": 2,
+   "lbl": 6,
+   "arr": 2,
+   "cdn": 1,
+   "cdn-case": 2,
+   "good": 2,
+   "cdn-head": 2,
+   "res": 2,
+   "cdn-path": 2,
+   "node": 4,
+   "link": 2,
+   "cdn-sub": 2,
+   "bad": 1,
+   "barchart": 2,
+   "bar": 4,
+   "val": 4,
+   "vd": 1,
+   "col": 4,
+   "c1": 2,
+   "vc": 1,
+   "c2": 2,
+   "proj": 1,
+   "pa": 1,
+   "arch": 1,
+   "layer": 4,
+   "layer-tag": 4,
+   "layer-body": 4,
+   "chips2": 4,
+   "chip": 15,
+   "layer-note": 2,
+   "biz2": 1,
+   "biz-box": 2,
+   "bx-a": 1,
+   "bx-b": 1,
+   "note": 3,
+   "tag": 3,
+   "stack": 1,
+   "srow": 4,
+   "s-tag": 4,
+   "s-body": 4,
+   "core": 1,
+   "kv": 1,
+   "kv-row": 2,
+   "kv-head": 2,
+   "pill": 2,
+   "kv-blocks": 2,
+   "tk": 4,
+   "t-ctx-bad": 1,
+   "t-new": 2,
+   "t-ctx-good": 1,
+   "gw": 1,
+   "gw-panel": 2,
+   "gw-lead": 1,
+   "map-row": 3,
+   "lvl": 3,
+   "lv1": 1,
+   "mar": 3,
+   "mdl": 3,
+   "lv2": 1,
+   "lv3": 1,
+   "gw-tail": 1,
+   "gw-flow": 1,
+   "gw-chip": 3,
+   "darr": 3,
+   "gw-three": 1,
+   "gw-note": 1,
+   "main": 1,
+   "out": 1,
+   "hl": 1,
+   "teal": 2,
+   "sb-box": 1,
+   "sb-tag": 1,
+   "sb-agent": 1,
+   "sb-controls": 1,
+   "sb-ctrl": 2,
+   "dot": 2,
+   "d1": 1,
+   "d2": 1,
+   "scrollx": 1,
+   "cs-line": 1,
+   "cs-area": 1,
+   "cs-dash": 2,
+   "cs-curve": 1,
+   "cs-t": 1,
+   "cs-m": 6,
+   "tz": 1,
+   "tz-cap": 1,
+   "tz-chip": 3,
+   "tarr": 2,
+   "sub": 1,
+   "eco": 1,
+   "eco-band": 2,
+   "eco-t": 2,
+   "eco-link": 2,
+   "ea": 2,
+   "eco-core": 1,
+   "lz-grid": 1,
+   "lz-card": 2,
+   "lz-a": 1,
+   "lz-mid": 1,
+   "lz-b": 1
+  },
+  "class_count": 120,
+  "ids": {
+   "recording-agent-mobile-safety": 1,
+   "recording-agent-first-viewport-safety": 1,
+   "repair-arrow-label-orientation-v1": 1,
+   "share-cover": 1
+  },
+  "var_defs": {
+   "--page-bg": "#f4f5fa",
+   "--surface": "#ffffff",
+   "--surface-2": "#f0f2f9",
+   "--surface-3": "#e7eaf6",
+   "--text": "#1c2033",
+   "--muted": "#5a6078",
+   "--border": "#dfe3ef",
+   "--accent": "#4a55e2",
+   "--accent-strong": "#3a43c9",
+   "--accent-soft": "#eceefe",
+   "--teal": "#0e9f8a",
+   "--teal-strong": "#0b7d6d",
+   "--teal-soft": "#dff4f0",
+   "--radius": "16px",
+   "--font": "-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Segoe UI\",\"Noto Sans SC\",sans-serif"
+  },
+  "var_use": {
+   "--page-bg": 1,
+   "--font": 1,
+   "--text": 3,
+   "--accent-strong": 14,
+   "--border": 22,
+   "--accent": 18,
+   "--muted": 33,
+   "--accent-soft": 10,
+   "--surface": 12,
+   "--radius": 1,
+   "--surface-2": 6,
+   "--teal": 13,
+   "--teal-soft": 7,
+   "--teal-strong": 8,
+   "--surface-3": 5
+  },
+  "colors": {
+   "#f4f5fa": 1,
+   "#ffffff": 1,
+   "#f0f2f9": 1,
+   "#e7eaf6": 1,
+   "#1c2033": 1,
+   "#5a6078": 1,
+   "#dfe3ef": 1,
+   "#4a55e2": 1,
+   "#3a43c9": 1,
+   "#eceefe": 1,
+   "#0e9f8a": 1,
+   "#0b7d6d": 1,
+   "#dff4f0": 1,
+   "#101220": 1,
+   "#191c2e": 1,
+   "#20243c": 1,
+   "#2a2f4e": 1,
+   "#e8eaf4": 1,
+   "#9aa1bd": 1,
+   "#2c3154": 1,
+   "#8a93ff": 1,
+   "#a9b0ff": 1,
+   "#262b52": 1,
+   "#3cc9b0": 1,
+   "#5cd9c4": 1,
+   "#143832": 1,
+   "#fff": 2,
+   "#0f1226": 1,
+   "#0b1f1b": 1
+  },
+  "svg_count": 2,
+  "svg_detail": [
+   {
+    "len": 1161,
+    "tags": [
+     "line",
+     "path",
+     "svg",
+     "text"
+    ],
+    "has_fill": false,
+    "has_path_d": true,
+    "viewbox": "0 0 640 210",
+    "context": "最高；每个区域用量突增时要从其他区调度算力过去\"> <div class=\"viz\"> <div class=\"scrollx\"> <svg viewBox=\"0 0 640 210\" role=\"img\" aria-label=\"日内用量曲线示意：19至22时为高峰\"> <line c"
+   },
+   {
+    "len": 608,
+    "tags": [
+     "circle",
+     "rect",
+     "svg"
+    ],
+    "has_fill": true,
+    "has_path_d": false,
+    "viewbox": "0 0 512 512",
+    "context": "力枢纽——算力供给与服务协同，是这场交流最直接的交点。</span></div> </section> </div> <template id=\"share-cover\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"> <r"
+   }
+  ],
+  "figure_count": 13,
+  "figure_detail": [
+   {
+    "classes": [
+     "fig",
+     "fig-cap",
+     "now",
+     "tl",
+     "tl-item",
+     "tl-year",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "时间点为讲述者口述的概数。",
+    "caption_len": 13,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "p",
+     "span"
+    ],
+    "context": "> <p>创始人<b>姚欣</b>与<b>王闻宇</b>（CTO）均毕业于华中科大，是一对多年搭档。讲述者还特意点出：派欧云的\"PP\"与 PPTV 同源。</p> <figure class=\"fig\" data-visual-id=\"career-timeline\" data-visual-title=\"姚欣创业轨迹：PPTV → 派欧云\""
+   },
+   {
+    "classes": [
+     "arr",
+     "f-arrow",
+     "fig",
+     "fig-cap",
+     "flow",
+     "lbl",
+     "st",
+     "stage",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "第三步的判断：光租一台 GPU，大部分客户是用不起来的，需要一层包装与抽象。",
+    "caption_len": 38,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "p",
+     "repair-arrow-glyph",
+     "span"
+    ],
+    "context": "演进</p> <h3>业务三步走：CDN → GPU → MaaS</h3> <p>派欧云的底盘来自 CDN 时代的积累，之后每一步都在向上抽象。</p> <figure class=\"fig\" data-visual-id=\"biz-evolution\" data-visual-title=\"派欧云业务演进三步\" data-visu"
+   },
+   {
+    "classes": [
+     "bad",
+     "cdn",
+     "cdn-case",
+     "cdn-head",
+     "cdn-path",
+     "cdn-sub",
+     "fig",
+     "fig-cap",
+     "good",
+     "link",
+     "node",
+     "res",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "CDN 原理示意：以小红书里的图片、视频为例——离用户近才快。",
+    "caption_len": 31,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "p",
+     "span"
+    ],
+    "context": "ion class=\"fig-cap\">第三步的判断：光租一台 GPU，大部分客户是用不起来的，需要一层包装与抽象。</figcaption> </figure> <figure class=\"fig\" data-visual-id=\"cdn-edge-vs-central\" data-visual-title=\"CDN：边缘机房与中心机房的"
+   },
+   {
+    "classes": [
+     "bar",
+     "barchart",
+     "c1",
+     "c2",
+     "col",
+     "fig",
+     "fig-cap",
+     "lbl",
+     "pa",
+     "proj",
+     "val",
+     "vc",
+     "vd",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "单位：亿元，Token 工厂业务营收；数值为受访者口述的概数。",
+    "caption_len": 31,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "> <section class=\"mod\"> <p class=\"mod-kicker\">经营</p> <h3>营收一年十倍，靠业务造血</h3> <figure class=\"fig\" data-visual-id=\"token-revenue-growth\" data-visual-title=\"Token 工厂营收增长（"
+   },
+   {
+    "classes": [
+     "arch",
+     "biz-box",
+     "biz2",
+     "bx-a",
+     "bx-b",
+     "chip",
+     "chips2",
+     "fig",
+     "fig-cap",
+     "layer",
+     "layer-body",
+     "layer-note",
+     "layer-tag",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "两大业务与能力层是派欧云自己叠加的部分。",
+    "caption_len": 20,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "p",
+     "span"
+    ],
+    "context": "v> <section class=\"mod\"> <p class=\"mod-kicker\">全景</p> <h3>产品架构：轻资产的四层</h3> <figure class=\"fig\" data-visual-id=\"ppio-architecture\" data-visual-title=\"派欧云产品架构分层\" data-"
+   },
+   {
+    "classes": [
+     "core",
+     "fig",
+     "fig-cap",
+     "s-body",
+     "s-tag",
+     "srow",
+     "stack",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "自下而上叠加：自己买服务器直接部署开源模型，时延、稳定性等达不到商用标准，必须先做推理加速。",
+    "caption_len": 46,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "<h3>Token 工厂：推理加速是核心能力</h3> <p>Token 工厂是<b>最大的一块业务</b>：客户需要什么模型就接什么，按使用量计费。</p> <figure class=\"fig\" data-visual-id=\"inference-engine-stack\" data-visual-title=\"Token 工厂：推理"
+   },
+   {
+    "classes": [
+     "fig",
+     "fig-cap",
+     "good",
+     "kv",
+     "kv-blocks",
+     "kv-head",
+     "kv-row",
+     "pill",
+     "t-ctx-bad",
+     "t-ctx-good",
+     "t-new",
+     "tk",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "图中宽块为重复上下文，窄块为新增输入。",
+    "caption_len": 19,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "p",
+     "span"
+    ],
+    "context": "<li>优化效果：同类开源模型经优化后，<b>吞吐量优于开源社区水平</b>（现场未给具体数值）；推理相关代码也会回馈开源社区。</li> </ul> <figure class=\"fig\" data-visual-id=\"kv-cache-hit\" data-visual-title=\"KV 缓存命中降本机制\" data-vis"
+   },
+   {
+    "classes": [
+     "darr",
+     "fig",
+     "fig-cap",
+     "gw",
+     "gw-chip",
+     "gw-flow",
+     "gw-lead",
+     "gw-note",
+     "gw-panel",
+     "gw-tail",
+     "gw-three",
+     "lv1",
+     "lv2",
+     "lv3",
+     "lvl",
+     "main",
+     "map-row",
+     "mar",
+     "mdl",
+     "out",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "统一网关之上，众多模型统一接入、统一调度。",
+    "caption_len": 21,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "p",
+     "span"
+    ],
+    "context": "on class=\"mod\"> <p class=\"mod-kicker\">核心业务 ① · 网关</p> <h3>模型网关：智能调度与混合模型</h3> <figure class=\"fig\" data-visual-id=\"token-gateway\" data-visual-title=\"统一网关：智能调度与混合模型\" data"
+   },
+   {
+    "classes": [
+     "bar",
+     "barchart",
+     "c1",
+     "c2",
+     "col",
+     "fig",
+     "fig-cap",
+     "lbl",
+     "teal",
+     "val",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "单位：万亿 token/日；8 月为日均口径，最新为单日口径；受访者称\"短短 3 个月几乎翻了一番\"。",
+    "caption_len": 51,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "od\"> <p class=\"mod-kicker\">核心业务 ① · 规模与服务</p> <h3>日均 3.8 万亿 token，三个月近翻番</h3> <figure class=\"fig\" data-visual-id=\"token-volume-trend\" data-visual-title=\"日均 token 调用量：三个"
+   },
+   {
+    "classes": [
+     "d1",
+     "d2",
+     "dot",
+     "fig",
+     "fig-cap",
+     "sb-agent",
+     "sb-box",
+     "sb-controls",
+     "sb-ctrl",
+     "sb-tag",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "智能体被放进容器运行，行为边界由沙箱控制。",
+    "caption_len": 21,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "业务 ②</p> <h3>沙箱：给智能体划定边界</h3> <p>沙箱是面向 Agent（智能体）应用打造的新产品：一个更安全、更可控的运行环境。</p> <figure class=\"fig\" data-visual-id=\"agent-sandbox\" data-visual-title=\"Agent 沙箱：两类边界控制\" dat"
+   },
+   {
+    "classes": [
+     "cs-area",
+     "cs-curve",
+     "cs-dash",
+     "cs-line",
+     "cs-m",
+     "cs-t",
+     "fig",
+     "fig-cap",
+     "scrollx",
+     "sub",
+     "tarr",
+     "tz",
+     "tz-cap",
+     "tz-chip",
+     "viz"
+    ],
+    "has_svg": 1,
+    "has_img": 0,
+    "caption": "示意曲线（非实测数据），以电商类负载的日内用量为例。",
+    "caption_len": 26,
+    "inner_tags": [
+     "div",
+     "figcaption",
+     "figure",
+     "line",
+     "path",
+     "span",
+     "svg",
+     "text"
+    ],
+    "context": "<section class=\"mod\"> <p class=\"mod-kicker\">底层能力</p> <h3>算力调度：削峰填谷，跨区跨时区</h3> <figure class=\"fig\" data-visual-id=\"compute-scheduling\" data-visual-title=\"算力调度：波峰波谷与跨区调拨\""
+   },
+   {
+    "classes": [
+     "chip",
+     "chips2",
+     "ea",
+     "eco",
+     "eco-band",
+     "eco-core",
+     "eco-link",
+     "eco-t",
+     "fig",
+     "fig-cap",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "多模态模型主要面向当下火热的短剧创作场景。",
+    "caption_len": 21,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "span"
+    ],
+    "context": "> <section class=\"mod\"> <p class=\"mod-kicker\">生态</p> <h3>上接应用，下接模型与算力</h3> <figure class=\"fig\" data-visual-id=\"ppio-ecosystem\" data-visual-title=\"派欧云生态位置：上接应用，下接模型与算"
+   },
+   {
+    "classes": [
+     "fig",
+     "fig-cap",
+     "lz-a",
+     "lz-b",
+     "lz-card",
+     "lz-grid",
+     "lz-mid",
+     "viz"
+    ],
+    "has_svg": 0,
+    "has_img": 0,
+    "caption": "来访与接待双方的关注点对照。",
+    "caption_len": 14,
+    "inner_tags": [
+     "b",
+     "div",
+     "figcaption",
+     "figure",
+     "h4",
+     "li",
+     "span",
+     "ul"
+    ],
+    "context": "<section class=\"mod\"> <p class=\"mod-kicker\">现场交流</p> <h3>兰州来意：为算力合作而来</h3> <figure class=\"fig\" data-visual-id=\"lanzhou-cooperation\" data-visual-title=\"兰州交流：双方关注点\" da"
+   }
+  ],
+  "counts": {
+   "module": 0,
+   "page": 1,
+   "section": 12,
+   "h2": 3,
+   "h3": 12,
+   "article": 0,
+   "figure": 13,
+   "svg": 2,
+   "img": 0,
+   "script": 3,
+   "table": 0
+  },
+  "rule_colors": [
+   [
+    ":root",
+    "#f4f5fa",
+    1
+   ],
+   [
+    ":root",
+    "#ffffff",
+    1
+   ],
+   [
+    ":root",
+    "#f0f2f9",
+    1
+   ],
+   [
+    ":root",
+    "#e7eaf6",
+    1
+   ],
+   [
+    ":root",
+    "#1c2033",
+    1
+   ],
+   [
+    ":root",
+    "#5a6078",
+    1
+   ],
+   [
+    ":root",
+    "#dfe3ef",
+    1
+   ],
+   [
+    ":root",
+    "#4a55e2",
+    1
+   ],
+   [
+    ":root",
+    "#3a43c9",
+    1
+   ],
+   [
+    ":root",
+    "#eceefe",
+    1
+   ],
+   [
+    ":root",
+    "#0e9f8a",
+    1
+   ],
+   [
+    ":root",
+    "#0b7d6d",
+    1
+   ],
+   [
+    ":root",
+    "#dff4f0",
+    1
+   ],
+   [
+    ":root",
+    "#101220",
+    1
+   ],
+   [
+    ":root",
+    "#191c2e",
+    1
+   ],
+   [
+    ":root",
+    "#20243c",
+    1
+   ],
+   [
+    ":root",
+    "#2a2f4e",
+    1
+   ],
+   [
+    ":root",
+    "#e8eaf4",
+    1
+   ],
+   [
+    ":root",
+    "#9aa1bd",
+    1
+   ],
+   [
+    ":root",
+    "#2c3154",
+    1
+   ],
+   [
+    ":root",
+    "#8a93ff",
+    1
+   ],
+   [
+    ":root",
+    "#a9b0ff",
+    1
+   ],
+   [
+    ":root",
+    "#262b52",
+    1
+   ],
+   [
+    ":root",
+    "#3cc9b0",
+    1
+   ],
+   [
+    ":root",
+    "#5cd9c4",
+    1
+   ],
+   [
+    ":root",
+    "#143832",
+    1
+   ],
+   [
+    ".lv3",
+    "#fff",
+    1
+   ],
+   [
+    ".lv3",
+    "#0f1226",
+    1
+   ],
+   [
+    ".sb-agent",
+    "#fff",
+    1
+   ],
+   [
+    ".sb-agent",
+    "#0b1f1b",
+    1
+   ]
+  ],
+  "class_groups": {
+   "page": [
+    "page"
+   ],
+   "hero": [
+    "hero"
+   ],
+   "kicker": [
+    "kicker"
+   ],
+   "scene": [
+    "scene"
+   ],
+   "part": [
+    "part"
+   ],
+   "pnum": [
+    "pnum"
+   ],
+   "ptitle": [
+    "ptitle"
+   ],
+   "mod": [
+    "mod",
+    "mod-kicker"
+   ],
+   "fig": [
+    "fig",
+    "fig-cap"
+   ],
+   "viz": [
+    "viz"
+   ],
+   "tl": [
+    "tl",
+    "tl-item",
+    "tl-year"
+   ],
+   "now": [
+    "now"
+   ],
+   "flow": [
+    "flow"
+   ],
+   "stage": [
+    "stage"
+   ],
+   "st": [
+    "st"
+   ],
+   "f": [
+    "f-arrow"
+   ],
+   "lbl": [
+    "lbl"
+   ],
+   "arr": [
+    "arr"
+   ],
+   "cdn": [
+    "cdn",
+    "cdn-case",
+    "cdn-head",
+    "cdn-path",
+    "cdn-sub"
+   ],
+   "good": [
+    "good"
+   ],
+   "res": [
+    "res"
+   ],
+   "node": [
+    "node"
+   ],
+   "link": [
+    "link"
+   ],
+   "bad": [
+    "bad"
+   ],
+   "barchart": [
+    "barchart"
+   ],
+   "bar": [
+    "bar"
+   ],
+   "val": [
+    "val"
+   ],
+   "vd": [
+    "vd"
+   ],
+   "col": [
+    "col"
+   ],
+   "c1": [
+    "c1"
+   ],
+   "vc": [
+    "vc"
+   ],
+   "c2": [
+    "c2"
+   ],
+   "proj": [
+    "proj"
+   ],
+   "pa": [
+    "pa"
+   ],
+   "arch": [
+    "arch"
+   ],
+   "layer": [
+    "layer",
+    "layer-body",
+    "layer-note",
+    "layer-tag"
+   ],
+   "chips2": [
+    "chips2"
+   ],
+   "chip": [
+    "chip"
+   ],
+   "biz2": [
+    "biz2"
+   ],
+   "biz": [
+    "biz-box"
+   ],
+   "bx": [
+    "bx-a",
+    "bx-b"
+   ],
+   "note": [
+    "note"
+   ],
+   "tag": [
+    "tag"
+   ],
+   "stack": [
+    "stack"
+   ],
+   "srow": [
+    "srow"
+   ],
+   "s": [
+    "s-body",
+    "s-tag"
+   ],
+   "core": [
+    "core"
+   ],
+   "kv": [
+    "kv",
+    "kv-blocks",
+    "kv-head",
+    "kv-row"
+   ],
+   "pill": [
+    "pill"
+   ],
+   "tk": [
+    "tk"
+   ],
+   "t": [
+    "t-ctx-bad",
+    "t-ctx-good",
+    "t-new"
+   ],
+   "gw": [
+    "gw",
+    "gw-chip",
+    "gw-flow",
+    "gw-lead",
+    "gw-note",
+    "gw-panel",
+    "gw-tail",
+    "gw-three"
+   ],
+   "map": [
+    "map-row"
+   ],
+   "lvl": [
+    "lvl"
+   ],
+   "lv1": [
+    "lv1"
+   ],
+   "mar": [
+    "mar"
+   ],
+   "mdl": [
+    "mdl"
+   ],
+   "lv2": [
+    "lv2"
+   ],
+   "lv3": [
+    "lv3"
+   ],
+   "darr": [
+    "darr"
+   ],
+   "main": [
+    "main"
+   ],
+   "out": [
+    "out"
+   ],
+   "hl": [
+    "hl"
+   ],
+   "teal": [
+    "teal"
+   ],
+   "sb": [
+    "sb-agent",
+    "sb-box",
+    "sb-controls",
+    "sb-ctrl",
+    "sb-tag"
+   ],
+   "dot": [
+    "dot"
+   ],
+   "d1": [
+    "d1"
+   ],
+   "d2": [
+    "d2"
+   ],
+   "scrollx": [
+    "scrollx"
+   ],
+   "cs": [
+    "cs-area",
+    "cs-curve",
+    "cs-dash",
+    "cs-line",
+    "cs-m",
+    "cs-t"
+   ],
+   "tz": [
+    "tz",
+    "tz-cap",
+    "tz-chip"
+   ],
+   "tarr": [
+    "tarr"
+   ],
+   "sub": [
+    "sub"
+   ],
+   "eco": [
+    "eco",
+    "eco-band",
+    "eco-core",
+    "eco-link",
+    "eco-t"
+   ],
+   "ea": [
+    "ea"
+   ],
+   "lz": [
+    "lz-a",
+    "lz-b",
+    "lz-card",
+    "lz-grid",
+    "lz-mid"
+   ]
+  }
+ }
+]

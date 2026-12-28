@@ -201,8 +201,10 @@ class TestReplaceAndApply(unittest.TestCase):
         new_text, items = aca.classify_and_apply(text, [cand], judg, ["方法论"], "")
         self.assertEqual(new_text, text)
         self.assertEqual(items[0]["category"], "todo_listen")
-        self.assertEqual(items[0]["status"], "待确认")
-        self.assertIn("缺少硬证据", items[0]["note"])
+        # 2026-12-28 老草：连排中文里的候选一律非完整词边界 → 先落「待回听」，
+        # 不自动改、也不进人工裁决队列（待确认只留给有边界/规则命中的候选）
+        self.assertEqual(items[0]["status"], "待回听")
+        self.assertIn("词边界", items[0]["note"])
 
     def test_classify_heading_only_now_replaced(self):
         text = "#### 1.1 双法论\n\n正文没有该词。\n"
@@ -249,6 +251,8 @@ class TestReplaceAndApply(unittest.TestCase):
         new_text, items = aca.classify_and_apply(text, [cand], judg, ["推广只"], "")
         self.assertEqual(new_text, text)
         self.assertEqual(items[0]["category"], "todo_listen")
+        # 2026-12-28 老草：正文切片不进入人工裁决队列（否则 G20b 永久 FAIL）
+        self.assertEqual(items[0]["status"], "待回听")
         self.assertIn("词边界", items[0]["note"])
 
     def test_classify_non_rule_bounded_word_applied(self):
@@ -285,7 +289,8 @@ class TestReplaceAndApply(unittest.TestCase):
         new_text, items = aca.classify_and_apply(text, [cand], judg, ["羽绒服"], "")
         self.assertEqual(new_text, text)
         self.assertEqual(items[0]["category"], "todo_listen")
-        self.assertEqual(items[0]["status"], "待确认")
+        # 2026-12-28 老草：片段/普通词降级为待回听，不再要求人工裁决
+        self.assertEqual(items[0]["status"], "待回听")
         self.assertNotEqual(items[0]["status"], "必须修")
         self.assertIn("词边界", items[0]["note"])
 

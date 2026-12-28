@@ -334,3 +334,20 @@
 - 验证：`_v57_build.py` 门禁失败数 0；产物 cleaned 146,205 / final 196,289 / recap 61,588 B；unit_fidelity_audit --keep high=0 / medium=0（token=466，`tmp\unit_report_v57_planA.md`）。
 - 遗留：L216 换算比例依据待作者补；L76「9.10%」保留待核原 PPT。详见 handoff §AS、`G:\study\2026-12-26_三胖_全店布局\tmp\S5_decision_AB_v57.md`。
 
+### 8.15 recap 三层样式分层 + 重复强调清理（2026-12-28，第一步）
+- 背景：recap 的 6 个 module 固定带「图下结论 + 原文引述 + 洞察」三件套（20 个强调块 / 820 字符，占正文 56%），且 `.fig-insight`、`blockquote.q`、`blockquote.ins` 同为「左色条 + 浅底」卡片，无视觉层级。
+- 仓库改动：`scripts/markdown_to_html.py` RECAP_CSS 三层样式（明暗双主题）：L1 `blockquote.ins` 保留金色卡片 + 「洞察」小标；L2 `blockquote.q` 去底色/圆角，改灰字小号 + 2px 灰左边线 + 「原文」标；L3 `body.recap .fig-insight` 去边框底色改 `.88em` 灰字；`h3.module` 去左侧色条改底部细线。`scripts/check_visual_diversity.py` V15 增加 `recap` 参数：recap 模式下允许图下结论留空（结论由节级 `blockquote.ins` 承担），量化图图注口径仍强制；`tests/test_figure_depth_gates.py` 新增 2 个用例。
+- 产物改动（备份 `G:\study\2026-12-26_三胖_全店布局\tmp\_bak_v57_before_recap_tier\`）：`tmp/recap_spec_v57.json` 8 条与模块洞察/引述/正文重复的 `insight` 全部置空（HTML 中 `fig-insight` 8→0）；`tmp/recap_v57.md` 删除 4 处与引述/图元重复的分句（转化率 3.5% 重复、渠道无天然优劣、需求覆盖度、第三张地图）。
+- 验证（盘上回读）：`python tmp\_v57_build.py` gate_fail=0（18 步 rc=0）；recap HTML 60,833 B；正文可读文本 p 406 字 39%、blockquote.q 242 字 24%（已降级为灰字原文锚点）、blockquote.ins 200 字 19%（唯一高亮）、fig-insight 0；`recap_report_v57.md` R1–R13 PASS（R12 6/6 quote、R13 6 quotes pass）；pytest 1069 passed。
+- 未做：生成器 prompt 与新密度门禁 R14/R15（方案第二步）；Edge 截图肉眼验收未做。详见 handoff §AT。
+
+### 8.16 recap 生成器去套话 + R14/R15 门禁 + Edge 肉眼验收（2026-12-28，方案第二步）
+- 阈值标定：改前真实 recap 强调密度 **60.4%**（含引述 ~ 图下结论 seq=0.98 / jac=0.90 逐字复读）、改后 **48.0%**（最高 seq=0.33 / jac=0.09）⇒ 密度上限 **55%**、重复阈值 **seq ≥ 0.75 或 bigram Jaccard ≥ 0.60**；常量集中在 `scripts/recap_density_gate.py` 顶部，改口径须重新标定。
+- 生成器去套话：新增 `scripts/recap_style_policy.py`（套话单一策略：字面串 + 正则模板）；`scripts/figspec_recap.py` 的 `MOD_PROMPT` 加禁用清单与「洞察必须是新判断、不得复述摘要或引述」两条；洞察兜底改**空**、摘要兜底改**内容型**（`first_concrete_sentence` 取原文首句带事实句），空洞察不落占位块。
+- 门禁：`scripts/check_recap.py` 接入 **R14 强调密度**（强调块 ≤ 55%；强调+叙述总字数 < 400 ⇒ SKIPPED 小样本保护）与 **R15 重复度**（同 module / 跨 module 强调块两两 + 强调块 vs 叙述段不得字符级近重复）⇒ **R1–R15**；`check_summary_schema.py` 的 S5 联动自动传导。
+- 测试：新增 `tests/test_recap_density_gates.py`（10 例）+ `tests/test_recap_generator_style.py`（6 例）；九段夹具「节级洞察 = 图下结论」逐字重复（真实重复形态）⇒ 改夹具文案而非放宽门禁。收尾补修「LLM 失败兜底仍写结构性占位「本节要点：<标题>」」（⇒ 兜底优先用原文内容句，`figspec_recap.py:296-298`）。全量 `pytest tests/` = **1085 passed / 0 failed**（82.53 s，8 warnings 为既有 gbk 解码告警）。
+- 文档与部署：`references/qa-gates.md`（Phase 4「13 项」→「15 项」）、`references/recap-spec.md`（R 表补 R14/R15）、`references/规约清单.md`（83/84 条 + 详细定义）、`SKILL.md`（5.9.0 → **5.10.0**，脚本表 + 门禁计数）；五部署点 `sync_v58.py` 同步后全部 `mismatch=none`（收尾重跑：4 点各 `copied=2` = 最后一处修复 + 新测试文件，C-claude 已同源；SRC 194 文件）。
+- Edge 验收：`file://` 被浏览器扩展禁止 ⇒ 本机 http.server 托管**同一份** 60,833 B 成品；明色 ins 金色卡片 +「洞察」标、q 灰字左边线 +「原文」标、h3.module 底部细线；暗色 body `rgb(16,22,31)`、ins 底 `rgb(32,29,19)` + 金字 `rgb(217,180,90)` ⇒ **通过**。遗留：暗色下**图元卡片仍白底**（`references/recap-spec.md` §6 已记录的已知限制，本步未修）。
+- 详见 handoff §AU。
+
+

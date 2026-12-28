@@ -42,6 +42,10 @@ try:  # 宿主运行时的注入层（仅 _llm_step.py 启动时存在）
 except Exception:  # pragma: no cover
     _llm_step = None
 import figspec_long as G  # noqa: E402
+from recap_style_policy import (  # noqa: E402
+    cliche_prompt_hint,
+    is_cliche,
+)
 
 FORBIDDEN = G.FORBIDDEN_WORDS
 SEP = G.SEP
@@ -245,6 +249,10 @@ MOD_PROMPT = """请为下面这一节写「概括版（recap）」的正文摘�
 洞察：<一句话洞察，≤50 字，单行>
 2. 不得出现「课程 / 讲师 / 学员 / 课堂 / 授课 / 同学们 / 分享者」等词。
 3. 摘要要具体（保留关键数字与方法名），不要空话。
+4. **不得用套话**：{cliche_hint}
+   洞察必须是一个**新的判断或可执行动作**（含具体对象、数字或条件），
+   不得改写摘要里的句子，不得复述引述块原句，不得写「便于理解 / 抓住要点 / 落到执行 / 梳理原文」这类空转句。
+5. 洞察若与摘要或引述内容重复，宁可只写摘要（洞察留空由调用方处理），也不要重复一遍。
 
 模块标题：{title}
 原文：
@@ -265,22 +273,53 @@ def parse_mod_summary(raw: str, title: str) -> tuple[str, str]:
         elif m2 and not insight:
             insight = clean_line(m2.group(1))
     if not summary or len(summary) < 8 or has_forbidden(summary) or summary.startswith(("#", ">", "-", "*")):
-        summary = "本节围绕「%s」梳理了原文的关键做法与判断要点，具体可对照下方引述句理解。" % title
+        # 兜底也不能是套话：只回标题本身的最小事实句，不写「梳理了原文…」这类空话
+        summary = "本节要点：%s。" % title
     if len(summary) > 140:
         summary = summary[:140]
-    if not insight or has_forbidden(insight) or len(insight) > 70:
-        insight = "抓住「%s」的要点，是落到执行的关键一步。" % title
+    if not insight or has_forbidden(insight) or len(insight) > 70 or is_cliche(insight):
+        # 洞察兜底 = 空（调用方按需省略），而不是再补一句套话
+        insight = ""
     return summary, insight
 
 
 def write_mod_summary(title: str, body: str) -> tuple[str, str]:
-    prompt = MOD_PROMPT.format(title=title, body=body[:4500])
+    prompt = MOD_PROMPT.format(title=title, body=body[:4500], cliche_hint=cliche_prompt_hint())
     try:
         raw = G.llm(prompt)
     except Exception as e:  # noqa: BLE001
         print("[recap] module 摘要 LLM 失败（%s）：%s" % (title[:10], str(e)[:100]), file=sys.stderr)
         raw = ""
-    return parse_mod_summary(raw, title)
+    summary, insight = parse_mod_summary(raw, title)
+    # 摘要缺失 / 命中套话 / 只剩「本节要点：<标题>」这种结构性占位
+    # ⇒ 用原文里第一句带事实的句子兜底（不是「梳理了原文…」这类空话）
+    if is_cliche(summary) or len(summary) < 8 or summary == "本节要点：%s。" % title:
+        fallback = first_concrete_sentence(body)
+        summary = fallback or summary
+    return summary, insight
+
+
+def first_concrete_sentence(body: str) -> str:
+    """从正文里取第一句「有事实」的句子（优先带数字/方法名），截到 110 字。
+
+    兜底文案必须是**内容型**的 —— 直接复述原文的一句话，
+    而不是「本节围绕…梳理了…」「抓住…的要点，是…的关键一步」这类空转套话。
+    """
+    cands = G.prose_lines(body, body) or []
+    best = ""
+    for s in cands:
+        s = s.strip()
+        if len(s) < 8:
+            continue
+        has_fact = bool(re.search(r"\d", s)) or any(
+            k in s for k in ("先", "再", "把", "用", "按", "根据", "取决于", "控制在")
+        )
+        if has_fact:
+            best = s
+            break
+    if not best and cands:
+        best = cands[0].strip()
+    return best[:110]
 
 
 # ---------------------------------------------------------------------------
@@ -442,8 +481,10 @@ def main() -> int:
                 lines.append("")
             lines.append("> [!quote] " + md_["quote"])
             lines.append("")
-            lines.append("> [!insight] " + md_["insight"])
-            lines.append("")
+            # 洞察为空 ⇒ 整个块不写（避免产出空的 > [!insight] 块占位、也避免再补套话）
+            if md_["insight"]:
+                lines.append("> [!insight] " + md_["insight"])
+                lines.append("")
     recap_md = "\n".join(lines).strip() + "\n"
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text(recap_md, encoding="utf-8", newline="\n")

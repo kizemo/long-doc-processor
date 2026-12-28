@@ -262,18 +262,17 @@ def _split_paragraphs_even(text: str, k: int) -> list[str]:
     total = sum(len(p) for p in paras)
     out: list[list[str]] = []
     cur: list[str] = []
-    acc = 0
+    cum = 0          # 累计字符数（不随分组重置；阈值 = total * target_idx / k 是累计口径）
     target_idx = 1
     for i, p in enumerate(paras):
         cur.append(p)
-        acc += len(p)
+        cum += len(p)
         remaining_chunks = k - len(out) - 1
         remaining_paras = len(paras) - i - 1
         if remaining_chunks > 0 and (
-                acc >= total * target_idx / k or remaining_paras == remaining_chunks):
+                cum >= total * target_idx / k or remaining_paras == remaining_chunks):
             out.append(cur)
             cur = []
-            acc = 0
             target_idx += 1
     if cur:
         out.append(cur)

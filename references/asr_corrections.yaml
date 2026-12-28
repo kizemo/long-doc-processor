@@ -111,6 +111,8 @@ rules:
   - {from: "点击率",       to: "点击率",   phonetic: true}                              # 同: 点击力 / 点几率 / 电击率
   - {from: "控投产",       to: "控投产",   phonetic: true}                              # 同: 空投产 / 控从产
   - {from: "控点机",       to: "控点机"}                                              # 同: 空点机 / 恐点鸡(被控点击 phonetic覆盖)
+  # === v5.15 老草实战纠错(2026-12-28): 电商固定术语 ===
+  - {from: "AM人群",       to: "L人群（忠诚人群）"}                                  # 人群资产分层固定术语: L人群(忠诚人群), 非 AM人群
 
 # 注:本文件由 scripts/_post_terms_fix.py 自动加载;修改后无需重装 skill。
 # 项目级覆盖:cp 本文件到 output/test-crv2/asr_corrections.yaml 后编辑

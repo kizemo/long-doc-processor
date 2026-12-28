@@ -2,14 +2,28 @@
 name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验), 语境级 ASR 误听审查(asr_context_audit), 长正文分组小标题(group_headings), G20/G21/G22 质量门禁(check_quality_gates). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
-  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates) + v5.10 recap 去套话生成器 + R14/R15 强调密度与重复度门禁 + v5.13 窄屏图元可读性(≤768px 图元横向滚动 + SVG 宽度下限 900px) + v5.14 recap 窄屏图元可读性(≤768px recap 图元横向滚动 + SVG 宽度下限 900px)
-  version: 5.14.0
+  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates) + v5.10 recap 去套话生成器 + R14/R15 强调密度与重复度门禁 + v5.13 窄屏图元可读性(≤768px 图元横向滚动 + SVG 宽度下限 900px) + v5.14 recap 窄屏图元可读性(≤768px recap 图元横向滚动 + SVG 宽度下限 900px) + v5.15 全文版头部总览图元纳入必跑流程(figspec_overview 生成 + merged spec 概览末位 + V21 门禁)
+  version: 5.15.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v5.14
+# long-doc-processor v5.15
 
+> **v5.15 重大变更**（2026-12-28「全文版头部总览图元纳入必跑流程」沉淀）：
+> v5.11–v5.14 已交付总览图元能力（生成器 `figspec_overview.py` / 渲染族「总览」/ 门禁 V21 / 暗色与窄屏），
+> 但**只写在变更记录与脚本表里，没有写进三条流程约束** ⇒ 新项目照流程跑会漏掉头部信息图（老草项目即如此）。
+> 本版把总览图元写进**强制流程**：
+> 1. **三段式总流程 Phase 3**（见下文）新增「全文版头部总览」分支：`figspec_overview.py` 生成 →
+>    与 `figspec_long.py` 的长图 spec **合并**（概览图元附在 `figures` **末尾**）→ `render_figures.py --spec ...
+>    --replace --number-figures` → `add_fig_index.py --spec ...` → `markdown_to_html.py`。
+> 2. **必做清单新增第 6 步**：全文版笔记（非 recap）渲染 HTML 前，必须产出并合入头部总览图元；
+>    缺失 ⇒ 视为任务未达标（`check_visual_diversity.py` 的 V21 同时判红）。
+> 3. **合并顺序硬约束**：概览图元必须排在长图 spec `figures` 数组**末尾**（`add_fig_index.py` 的图表索引
+>    按序号对齐正文图号）；概览走 `placement: "head"` 自动注入 H1 后、首个 `##` 前，**不占图号**。
+> 4. **老草实战连带修复两处**：① 关系机制族（`render_figures.py` `svg_mechanism`）短边标签移到节点框**下方**基线 `cy+34`（原 `cy-16` 落在节点框带内会盖住节点文字，上移又会撞跨节点弧线）、节点长标签折行宽度 `8 → 6`（原 9–10 字单行溢出 118px 节点框）；② 内置错词表 `references/asr_corrections.yaml` 新增固定术语规则 `AM人群 → L人群（忠诚人群）`。
+> 5. 其余为流程文档 + 老草项目实战补图（`G:\study\2026-12_智篆` 已按新流程补总览图元并应用上述纠错）。
+>
 > **v5.14 重大变更**（2026-12-28「recap 窄屏图元可读性」沉淀）：
 > recap 页（短摘要）的图元在窄屏（≤768px）下同样**不再被压到看不清**：图元容器可横向滚动，
 > 图内 SVG 保持固有宽度（≥900px）⇒ 文字按设计字号显示，页面本身仍零横向溢出。
@@ -748,6 +762,14 @@ Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ [v5.6 S2] group
                  → [v5.8 词法保真] lexicon_lock.py 生成词元台账 → lexical_fidelity_audit.py 出 lexical_report.md（后段新增词必须可解释）
                  → [v5.9 单位保真] unit_fidelity_audit.py 出 unit_report.md（数值+单位须与 raw/AI 笔记同量级一致，防 66.8万→66.8万元）
                  → Phase 3 渲染 HTML
+                      ├── [v5.11 能力 · v5.15 起必跑] 全文版头部总览图元（开篇信息图）：
+                      │     figspec_overview.py <src_md> <tmp>/overview_spec.json --report <tmp>/overview_report.md
+                      │     → 合并 longfig spec + overview spec（概览图元附在 figures 末尾）→ <tmp>/longfig_spec_merged.json
+                      │     → render_figures.py <src_md> <tmp>/<stem>_fig_raw.md --spec <merged> --replace --number-figures
+                      │     → add_fig_index.py <fig_raw> <fig_md> --spec <merged> --title 图表索引
+                      │     → markdown_to_html.py <fig_md> output/<stem>_final.html
+                      │     （概览不占图号；check_visual_diversity.py 判 V21 概览逐项有据 + V22 暗色层；recap 页不做总览）
+                      └── [既有] 长图 spec / 图元渲染 / 图表索引 / HTML 渲染（同上链路，仅多了概览合并步）
                                                     ↓
                                          scripts/verify_all.py（全量 RULES，含 G20a/G20b/G21/G22/G23/G24 质量门禁）
                                                     ↓
@@ -792,6 +814,7 @@ Phase 2 多文档合并 → Phase 2.5 结构重排（v4.24）→ [v5.6 S2] group
    - **合成必须走护栏**（v5.3）：用 `python scripts/summary_guard.py --compose <base.md> <chapter.md> <out.md>` 合并（仅当总结章是文末最后一个 H2 才替换旧章 + 替换后字数守恒，拒绝无条件 `re.sub` 截断）
 4. **培训广告章节删除（v4.9.1 新增）**：检查 H2 标题/正文是否含培训广告类关键词（陪跑 / 服务体系 / 年费 / 高客单服务 / 1v1 辅导课程 / 一对一辅导课程 / 线下诊断服务 / 工程师协助搭建 / 课程原价 / 扫码加入 等），命中则**整章删除**（对应 `TRAINING-AD-CHAPTER` 规约自动检测，详见 `references/规约清单.md`）
 5. **verify 全套校验**：跑 `python scripts/verify_all.py <cleaned.md> --raw-md <transcript.md> --html <final.html>` 确认所有规约（含 v4.9 `H3-LECTURER-BIO` + `NO-SINGLE-SUBHEADING` + v4.9.1 `TRAINING-AD-CHAPTER` 等 30 条）PASS
+6. **全文版头部总览图元（v5.11 能力 / v5.15 起必跑）**：全文版笔记（非 recap）渲染 HTML 前，必须跑 `python scripts/figspec_overview.py <src_md> <tmp>/overview_spec.json --report <tmp>/overview_report.md`（LLM 步骤，走项目 `_llm_step.py` 注入凭据），然后把 overview spec 的 `figures[0]` **附在**长图 spec 的 `figures` **末尾**合成一份 merged spec，再依次跑 `render_figures.py --spec <merged> --replace --number-figures` → `add_fig_index.py --spec <merged> --title 图表索引` → `markdown_to_html.py`。概览走 `placement:"head"` 自动插入 H1 后、首个 `##` 前，**不占图号**（正文图号与交叉引用零位移）；门禁 `check_visual_diversity.py` 的 **V21** 判「每条 basis 逐字命中原文 + 数字不漂移 + 概览唯一且在首个 `##` 前」，**V22** 判暗色层。overview spec **落 `tmp/`，不进 `output/`**；`output/` 根只放 `_cleaned.md` / `_final.html` / `img/`。
 
 ## 项目级 wrapper 推荐（v4.9.1 新增）
 

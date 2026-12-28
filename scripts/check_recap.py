@@ -44,6 +44,11 @@ R13. 引文质量     —— 骨架 md 的 `> [!quote]` 引述块不得是「坏
                     scripts/safe_replacements_2.json，可加 --quote-terms）、过短/过长、
                     悬空标点或悬空连接词结尾的破碎句、口癖碎片、未配对引号/括号 ⇒ 判红，
                     并点名 module 与引文。须传 --input-md（与 R12 同开关；未传 ⇒ SKIPPED）。
+R14. 强调密度     —— 强调块（引述 / 洞察 / 图下结论）字数不得超过叙述正文的 55%（v5.10）：
+                    口径与阈值见 scripts/recap_density_gate.py（按成品实测标定：
+                    改前 60.4% 判红、改后 48.0% 通过）。
+R15. 重复度       —— 强调块之间、强调块与同 module 叙述之间不得出现字符级近重复
+                    （SequenceMatcher ≥ 0.75 或 bigram Jaccard ≥ 0.60，v5.10）。
 
 任一项不过 ⇒ 退出码 1。
 """
@@ -68,6 +73,10 @@ from check_visual_diversity import (  # noqa: E402
 from recap_quote_guard import (  # noqa: E402
     load_bad_terms,
     scan_recap_quotes,
+)
+from recap_density_gate import (  # noqa: E402
+    r14_errors,
+    r15_errors,
 )
 
 ID_RE = re.compile(r'\bid="([^"]+)"', re.I)
@@ -529,6 +538,14 @@ def main(argv: list[str]) -> int:
             lines.append(f"R13 quote quality: OK ({r13_total} quote(s) pass)")
     else:
         lines.append("R13 quote quality: SKIPPED (no --input-md)")
+
+    # R14 强调密度 / R15 重复度（v5.10）—— recap 强调块不得淹没正文、不得互相复读
+    r14_issues, r14_notes = r14_errors(text)
+    issues.extend(r14_issues)
+    lines.extend(r14_notes)
+    r15_issues, r15_notes = r15_errors(text)
+    issues.extend(r15_issues)
+    lines.extend(r15_notes)
 
     report = ["# check_recap 报告", "", f"- 输入：`{src}`", ""]
     if args.source:

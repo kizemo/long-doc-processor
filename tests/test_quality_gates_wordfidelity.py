@@ -197,6 +197,17 @@ class TestRecapQuoteGuardLexiconLock(_TempDirCase):
         terms = load_bad_terms(include_defaults=True)
         self.assertEqual(terms.get("品位收割"), "品类收割")
 
+    def test_block_style_yaml_rules_supported(self):
+        from scripts.recap_quote_guard import parse_inline_yaml_rules
+        block = "rules:\n- from: 品位收割\n  to: 品类收割\n- from: 测词\n  to: 正词\n  context: 某场景\n"
+        rules = parse_inline_yaml_rules(block)
+        self.assertEqual(rules[0]["from"], "品位收割")
+        self.assertEqual(rules[0]["to"], "品类收割")
+        self.assertFalse(rules[0]["context"])
+        self.assertEqual(rules[1]["from"], "测词")
+        self.assertEqual(rules[1]["to"], "正词")
+        self.assertTrue(rules[1]["context"])
+
 
 class TestVerifyAllWordFidelityWrappers(_TempDirCase):
     def test_wrappers_names_and_pass(self):
