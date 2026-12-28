@@ -16,6 +16,7 @@ Usage:
 - recap 模式（v4.30 新增）：`--recap` 打开「智能转写 recap」骨架
   （kicker / hero / lede / chips / PART / module + 4 种正文语义块），
   默认关闭 ⇒ 长文 `_final.html` 的现有行为完全不变。
+- 窄屏图元可读性（v5.14 新增）：recap 页窄屏（≤768px）图元横向滚动 + SVG 宽度下限 900px；
 """
 from __future__ import annotations
 
@@ -666,6 +667,18 @@ body.recap .fig-inter-check .fig-check-row { border-bottom-color: var(--rc-line)
 body.recap .fig-inter-check .fig-check-l { color: var(--rc-h1); }
 body.recap .fig-inter-check .fig-check-d { color: var(--rc-muted); }
 body.recap .fig-inter-check .fig-check-box:checked + .fig-check-l { color: var(--rc-muted); }
+
+/* --- 窄屏（≤768px）图元可读性（v5.14 · 棒7）---
+   recap 页的两个 SVG 图元（rc-01 866×140 / rc-05 900×190）随容器等比缩小：
+   375px 视口下有效字号仅 3.7–4.8px ⇒ 人眼不可读。
+   修法与长文页一致：容器横向滚动 + SVG 宽度下限 900px（= 最宽图元固有宽 ⇒ 缩放 ≥1）。
+   口径：① 只作用于 recap 页（body.recap），长文页窄屏规则不动；
+        ② 只用 screen 媒体查询 ⇒ 打印不受影响；③ 不引入任何 JS；
+        ④ 不触碰 #rc-theme 手动开关与任何 --rc-* 颜色变量（约束 B 解除边界）。 */
+@media screen and (max-width: 768px) {
+  body.recap .fig-v-custom { overflow-x: auto; }
+  body.recap .figbox .figsvg { min-width: 900px; }
+}
 """
 
 

@@ -2,14 +2,33 @@
 name: long-doc-processor
 description: Load when the user mentions 整合文档, 合并多份讲义, 长文档净化, 培训录音转文字, 讲座视频转写, mp3/mp4 转 markdown, 视频抽关键帧, 多份 markdown 合并, .doc 课程稿转录, XMind 大纲, 生成讲义 HTML, 电商术语校验, 同音 ASR 误听修正, ASR 错词纠正, 通顺化重写, 删除时间戳, 清除粗口, 删除讲师角色说明, 长文体例改写（零课程/讲师框架词）, 标题分级编号, 笔记质量深度优化, 关键帧裁剪与插入（Phase 1.8：抽帧/评分/裁剪/注入 H3 段首/8 张硬上限/单图 200KB/加图/配图/crop）, 视频无演示帧改排版补救（Path G）, 中文标点全角规范化（Step 1.5）, markdown 表格污染巡检, LLM 精炼阶段(去口语/拆长段/列表化, 六重守恒校验), 语境级 ASR 误听审查(asr_context_audit), 长正文分组小标题(group_headings), G20/G21/G22 质量门禁(check_quality_gates). 内置硬门禁：标题两级骨架（H3 密度与 H4 局部密度）、章节实质资产、总结与行动建议章节、讲师/学员角色前缀清除、半角标点归零、术语校正先于 LLM 净化、中间产物落 AV_DIR/tmp、交付目录三选一。Do NOT load for single-clip video watching (use claude-real-video), one-off summary, small doc edits, or anything handled by docx/pdf/officecli.
 metadata:
-  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates) + v5.10 recap 去套话生成器 + R14/R15 强调密度与重复度门禁 + v5.13 窄屏图元可读性(≤768px 图元横向滚动 + SVG 宽度下限 900px)
-  version: 5.13.0
+  short-description: 多格式输入(音视频+文档+导图) → 文本 + 净化 + 通顺化 + 合并 + HTML + ASR 质量 4-pass 检查(含 markdown 结构巡检) + v4.20 Path G 排版补救 + v4.21 CN 中文标点规范化(NO-HALF-WIDTH-PUNCT-IN-CN-CONTEXT) + v4.18 LLM 语义优化(含 10 条规约) + v4.22 音视频处理内存硬上限(memory_guard) + v4.24 结构重排(Phase 2.5 / H3 两级骨架 / 标题去场次标签) + v4.25 目录规约与长文体例(Step 0.5 OUT 三选一 / 中间件与脚本固定 AV_DIR/tmp / NO-COURSE-LEXICON 零课堂框架词) + v4.26 LLM 精炼阶段(refine_stage.py / 六重守恒校验) + v4.26 有序列表编号连续性修复 + v4.27 长段落口径检查 + 目录锚点静态/交互式验收(Edge CDP) + 人工通读工序 + v4.28 图文并茂路线(inline SVG/figure 透传 + 图元元数据契约) + v4.29 图元库(render_figures.py / check_visual_diversity.py) + v4.30 双产物 recap(--recap / check_recap.py R1–R7) + v4.31 纯 CSS 交互层(R8 零脚本) + v4.32 标题编号公共工具(HEADING_NUMBER_FORM) + v4.33 图形表达力 16 族 + v4.34–v4.35 门禁加固(V12 / R10–R12) + v5.1 P9 图示表达力(24 族 / 主题 token / 契约 v2 / V13–V17) + v5.2 逐图主题 + 图号交叉引用 V18 + 交互族逐图定制形态 + v5.6 语境级 ASR 误听审查(asr_context_audit) / 长正文分组小标题(group_headings) / 质量门禁 G20–G22(check_quality_gates) + v5.10 recap 去套话生成器 + R14/R15 强调密度与重复度门禁 + v5.13 窄屏图元可读性(≤768px 图元横向滚动 + SVG 宽度下限 900px) + v5.14 recap 窄屏图元可读性(≤768px recap 图元横向滚动 + SVG 宽度下限 900px)
+  version: 5.14.0
   license: see-license-file
   allowed-tools: Read Bash Edit Write Glob Grep python
 ---
 
-# long-doc-processor v5.13
+# long-doc-processor v5.14
 
+> **v5.14 重大变更**（2026-12-28「recap 窄屏图元可读性」沉淀）：
+> recap 页（短摘要）的图元在窄屏（≤768px）下同样**不再被压到看不清**：图元容器可横向滚动，
+> 图内 SVG 保持固有宽度（≥900px）⇒ 文字按设计字号显示，页面本身仍零横向溢出。
+>
+> 1. **recap 侧窄屏 CSS**（`scripts/markdown_to_html.py` 的 `RECAP_CSS`）：`@media screen and (max-width: 768px)` 下
+>    `body.recap .fig-v-custom { overflow-x: auto; }` + `body.recap .figbox .figsvg { min-width: 900px; }`。
+> 2. **作用域收口**：只作用于 recap 页（`body.recap`）⇒ 长文页窄屏规则不动；`screen` 媒体查询 ⇒ 打印不受影响；
+>    零 JS；**不触碰 `#rc-theme` 手动开关与任何 `--rc-*` 颜色变量**（约束 B 的解除边界）。
+> 3. **实测**（Edge 无头 + 同源 iframe 真视口探针，明态/暗态各一轮）：recap 375 / 420 / 768 视口
+>    **页面横向溢出 = 0**；rc-01（866×140）渲染 900px（1.039×，有效字号 15.6px，修复前 4.8px）；
+>    rc-05（900×190）渲染 900px（1.0×，12px，修复前 3.7px）；rc-02/03/04（HTML 卡片族）零溢出。
+> 4. **长文页窄屏暗态复验**（棒 7 附带）：375 / 420 / 768 视口 `prefers-color-scheme: dark` 下
+>    暗色层生效（页底 rgb(20,24,31) / 文字 rgb(223,230,238) / 图元底 rgb(23,28,36) / SVG 文字转亮色），
+>    **横向溢出 = 0**，图元有效字号与明态一致；800px 宽屏暗态同样正常。
+> 5. **新增静态守卫** `tests/test_narrow_recap.py`（5 例：窄屏块存在 / 规则限定 `body.recap` / 下限 900px /
+>    块内零脚本 / 不改 `color-scheme` 与 `--rc-*`、不碰 `#rc-theme`）；并放宽 `tests/test_narrow_figures.py`
+>    的「横向滚动只出现在窄屏块内」口径为**两块**（长文页 + recap 页）。
+> 6. **口径提示**：本变更只影响 recap 页 HTML 字节；长文页 `_final.html` 逐字节不变。
+>
 > **v5.13 重大变更**（2026-12-28「窄屏图元可读性」沉淀）：
 > 窄屏（≤768px）下全文版笔记的图元**不再被压到看不清**：图元容器可横向滚动，
 > 图内 SVG 保持固有宽度（≥900px）⇒ 文字按设计字号显示，页面本身仍零横向溢出。

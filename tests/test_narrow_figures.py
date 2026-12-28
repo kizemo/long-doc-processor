@@ -9,7 +9,7 @@
   2. 概览 SVG 在窄屏下保持 900px 固有宽度（= 其 viewBox 宽）；
   3. 通用 SVG 下限 900px（= 最宽图元固有宽 ⇒ 任何图元 SVG 都不被缩小，最小有效字号 ≥12px）；
   4. 所有窄屏新规则都必须带 body:not(.recap) 作用域（recap 页手动开关机制不动）；
-  5. 横向滚动只允许出现在窄屏媒体查询内（宽屏不得出现）；
+  5. 横向滚动只允许出现在窄屏媒体查询内（宽屏不得出现；窄屏块共两块：长文页 + recap 页）；
   6. 窄屏块内不得引入任何脚本（零脚本红线）。
 """
 import re
@@ -81,6 +81,34 @@ def test_all_new_narrow_rules_scoped_to_long_doc():
     assert "body.recap" not in block, "不得给 recap 页新增窄屏规则"
 
 
+def _all_narrow_spans():
+    """所有窄屏媒体查询块在源码中的 (起, 止) 偏移。
+
+    窄屏块共两块：共享 CSS 的长文页块（body:not(.recap)）与 RECAP_CSS 的 recap 页块
+    （body.recap，v5.14 新增）⇒ 两块内都允许图元横向滚动。
+    """
+    src = _src()
+    spans = []
+    pos = 0
+    while True:
+        i = src.find(NARROW_QUERY, pos)
+        if i < 0:
+            break
+        j = src.index("{", i)
+        depth, k = 0, j
+        while True:
+            if src[k] == "{":
+                depth += 1
+            elif src[k] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        spans.append((j, k + 1))
+        pos = k + 1
+    return spans
+
+
 def test_overflow_x_only_inside_narrow_block():
     """图元（figure / .fig*）不得在宽屏下横向滚动。
 
@@ -88,19 +116,20 @@ def test_overflow_x_only_inside_narrow_block():
     与图元可读性无关；本守卫只禁止「图元」在窄屏媒体查询之外出现 overflow-x: auto。
     """
     src = _src()
-    start, end = _narrow_span()
+    spans = _all_narrow_spans()
     hits = list(re.finditer(r"overflow-x: auto", src))
     assert hits, "窄屏滚动规则缺失"
     inside_block = 0
     for m in hits:
-        if start <= m.start() < end:
+        if any(s <= m.start() < e for s, e in spans):
             inside_block += 1
             continue
         line_start = src.rfind("\n", 0, m.start()) + 1
         line_end = src.find("\n", m.start())
         line = src[line_start:line_end]
         assert ".fig" not in line, "宽屏下图元不得横向滚动：%s" % line.strip()
-    assert inside_block >= 2, "窄屏块内应同时覆盖正文图与概览图的滚动容器"
+    assert inside_block >= 2, "窄屏块内同时覆盖正文图与概览图的滚动容器"
+    start, end = spans[0]
     block = src[start:end]
     assert ".fig-v-custom" in block, "窄屏块缺少正文图滚动容器"
     assert 'data-visual-role="overview"' in block, "窄屏块缺少概览图滚动容器"
