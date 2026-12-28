@@ -2221,3 +2221,22 @@ axis · node-line · surface(+2) · grid · text(+mid/soft) · muted(+soft) · f
 - `unit_fidelity_audit --keep`（48 token）：**high=0 / medium=0**（检查 token=468；报告 `tmp\unit_report_v57_s5sem.md` / `.json`）。
 - 脚本：`tmp\_s5_clips6.py`（g1–g9）、`_s5_clips7.py`（g9 重试）、`_s5_clips8.py`（h1–h4）、`_s5_clips9.py`（i1）、`_v57_s5sem_patch.py`（19 处替换，备份 `tmp\_bak_v57_before_s5sem\`）；明细报告 `tmp\S5_sem12_v57.md`；`tmp\S5_pending_v57.md`「仍需作者留意」已补一行。
 - 本轮仅改 clean_v57 与 tmp 文档 + 仓库 handoff/plan 两文档，未改仓库代码、未动 5 部署点；仓库两文档提交推送见 git log。
+
+## §AS 裁决方案 A 落稿：月度表口径定稿 442.7 万人（2026-12-28）
+
+### AS1 裁决与背景
+- 背景：clean L243–252 月度表 5 个分项（9 月 66.8 / 10 月 147.9 / 11 月 97 / 12 月 66 / 另一阶段 65）相加 = 442.7 万，口播合计 515 万，差额 72.3 万（音频 e1–e4 / f2 未解释）；§AQ 与 `G:\study\2026-12-26_三胖_全店布局\tmp\S5_pending_v57.md` 给出 A/B 二选一清单，一页对照落盘 `G:\study\2026-12-26_三胖_全店布局\tmp\S5_decision_AB_v57.md`。
+- 裁决：2026-12-28 作者勾选 **方案 A · 定稿 442.7 万**（判定口播 515 万为口误 / 约数）。作者未提供 L216 在 442.7 万口径下的新换算依据。
+
+### AS2 落稿改动（`G:\study\2026-12-26_三胖_全店布局\tmp\_v57_planA_patch.py`，备份 `tmp\_bak_v57_before_planA\`）
+- clean_v57 保持 1,926 行 / 121,207 B（改动 12 行）：L216/218/223/225×2/233/237/262/1849 目标值 515 万→442.7 万；L250 合计改「442.7 万人」并删「（口播合计为 515 万人）」；L252 改「该表将 9 月至 12 月及后续阶段的人群资产目标拆分为月度任务，目标合计为 442.7 万人。」；L227 付费/免费各 257 万→221.35 万（442.7×50%=221.35，×2=442.7）；L1903 考核表「人群资产515万人」→「人群资产442.7万人」。
+- 未改：L218 的「490 万人」（现在 490 > 442.7，与「将目标提高一点」逻辑一致，保留）；表内 5 个分项数字；L76「9.10%」原值。
+- spec：`G:\study\2026-12-26_三胖_全店布局\tmp\longfig_spec_v57.json` lf-02 的 source（2 处）与 step label（1 处）515 万人→442.7 万人（共 3 处，JSON 校验通过）。`recap_spec_v57.json` / `recap_v57.md` 原无 515 命中，未动。
+- 涉及文件全路径：clean `G:\study\2026-12-26_三胖_全店布局\tmp\三胖_全店布局_clean_v57.md`；spec `G:\study\2026-12-26_三胖_全店布局\tmp\longfig_spec_v57.json`；待裁决清单 `G:\study\2026-12-26_三胖_全店布局\tmp\S5_pending_v57.md`（已标裁决结果）；一页对照 `G:\study\2026-12-26_三胖_全店布局\tmp\S5_decision_AB_v57.md`。
+
+### AS3 验证与遗留
+- `python tmp\_v57_build.py` → **门禁失败数 0**（`G:\study\2026-12-26_三胖_全店布局\tmp\v57_build_report.md`）；产物 cleaned 146,205 B / final 196,289 B / recap 61,588 B（`G:\study\2026-12-26_三胖_全店布局\output\`）。
+- `unit_fidelity_audit --keep`（`G:\study\2026-12-26_三胖_全店布局\tmp\unit_keep_v57.txt` 48 token）→ **high=0 / medium=0**（检查 token=466；报告 `G:\study\2026-12-26_三胖_全店布局\tmp\unit_report_v57_planA.md` / `.json`）；clean 与 cleaned 中 515 命中 0 行；final.html 仅存的 2 处 515 是标题锚点 id（5.1.5 / 15.1.5），不是口径正文。
+- 遗留：① L216「18.48 再乘以相应比例，得到 2,788 万人」到「442.7 万人」的换算比例依据仍缺（作者未给），现仅替换目标值、保留「相应比例」原表述，待作者补；② L76「9.10%」三次听读分歧保留原值待作者核原 PPT；③ `unit_keep_v57.txt` 中 `515万人`/`257万人` 两条已无对应文本（保留未删，不影响审计）。
+- 本轮改 clean_v57 / longfig_spec_v57 + tmp 文档 + 仓库 handoff/plan 两文档；未改仓库代码、未动 5 部署点；仓库两文档提交推送见 git log。
+
