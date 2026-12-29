@@ -43,6 +43,13 @@ from pathlib import Path
 from typing import Callable
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+from forbidden_lexicon import (  # noqa: E402  禁词单一数据源（v5.16 · P0-4）
+    course_hard as _lex_course_hard,
+    course_soft as _lex_course_soft,
+    role_persona_keywords as _lex_role_keywords,
+    role_persona_phrases as _lex_role_phrases,
+)
 sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -212,11 +219,9 @@ def verify_h3_lecturer_bio(md_path: Path) -> RuleResult:
 
 # v4.25 长文体例黑名单（NO-COURSE-LEXICON）--------------------------
 # 成品必须以「一篇长文」的形式交付：不得残留课堂/讲座框架词。
-COURSE_LEXICON_HARD = [
-    '课程', '讲师', '讲课', '课堂', '授课', '同学们', '学员',
-    '分享者', '本次课', '本节课', '本次分享', '开场白', '教学策略',
-]
-COURSE_LEXICON_SOFT = ['答疑', '开场', '本次', '教学', '课时']
+# v5.16 · P0-4：唯一数据源 references/forbidden-lexicon.yaml（course_lexicon 组）。
+COURSE_LEXICON_HARD = _lex_course_hard()
+COURSE_LEXICON_SOFT = _lex_course_soft()
 
 
 def verify_no_course_lexicon(md_path: Path) -> RuleResult:
@@ -700,13 +705,9 @@ def verify_h4_total_max(md_path: Path) -> RuleResult:
 def verify_no_role_persona_extended(md_path: Path) -> RuleResult:
     """NO-ROLE-PERSONA-EXTENDED (v4.17) + M-07:扫描所有段落+表格单元格。"""
     content = read_file_safely(md_path)
-    bad_keywords = [
-        '学员', '讲师', '主讲导师', '大力老师', '授课老师', '教练',
-    ]
-    bad_phrases = [
-        '讲师指出', '讲师总结', '讲师举例', '学员搜索时', '学员常见的错误',
-        '有学员', '学员提问', '学员在选品时', '某学员', '某学员提出',
-    ]
+    # v5.16 · P0-4：唯一数据源 references/forbidden-lexicon.yaml（role_persona 组）。
+    bad_keywords = _lex_role_keywords()
+    bad_phrases = _lex_role_phrases()
     # 引号内豁免的正则(整段被引号包围)
     _QUOTE_EXEMPT_RE = re.compile(
         r'["\u201c\u201d「][^"\u201c\u201d」]*?'

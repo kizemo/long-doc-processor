@@ -49,6 +49,8 @@ R14. 强调密度     —— 强调块（引述 / 洞察 / 图下结论）字数
                     改前 60.4% 判红、改后 48.0% 通过）。
 R15. 重复度       —— 强调块之间、强调块与同 module 叙述之间不得出现字符级近重复
                     （SequenceMatcher ≥ 0.75 或 bigram Jaccard ≥ 0.60，v5.10）。
+R16. 同步门禁     —— 正文 md（--main-md）的 mtime 晚于 recap.html ⇒ 判红（v5.18 · P2-1）。
+                    改过正文未重生成 recap 视为陈旧产物，不靠人记。
 
 任一项不过 ⇒ 退出码 1。
 """
@@ -315,6 +317,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--input-md", default="")
     ap.add_argument("--quote-terms", action="append", default=[],
                     help="R13 追加错词表（json/yaml/txt，可重复）")
+    ap.add_argument("--main-md", default="",
+                    help="正文 md（R16 同步门禁：正文 mtime 晚于 recap ⇒ 判红）")
     ap.add_argument("--report", default="")
     args = ap.parse_args(argv[1:])
 
@@ -547,11 +551,33 @@ def main(argv: list[str]) -> int:
     issues.extend(r15_issues)
     lines.extend(r15_notes)
 
+    # R16 同步门禁（v5.18 · P2-1）—— 正文 md 比 recap 新 ⇒ 陈旧 recap，判红
+    if args.main_md:
+        main_md = Path(args.main_md)
+        if not main_md.exists():
+            print(f"[FAIL] main-md not found: {main_md}")
+            return 2
+        try:
+            recap_mtime = src.stat().st_mtime
+            main_mtime = main_md.stat().st_mtime
+        except OSError:
+            recap_mtime = main_mtime = 0.0
+        if main_mtime > recap_mtime:
+            issues.append(
+                f"R16: stale recap: 正文 `{main_md.name}` 比 `{src.name}` 新 ⇒ 改过正文未重生成 recap"
+            )
+        else:
+            lines.append(f"R16 sync gate: OK (recap 不旧于 {main_md.name})")
+    else:
+        lines.append("R16 sync gate: SKIPPED (no --main-md)")
+
     report = ["# check_recap 报告", "", f"- 输入：`{src}`", ""]
     if args.source:
         report.append(f"- 溯源基准：`{args.source}`")
     if args.input_md:
         report.append(f"- 流水线输入骨架：`{args.input_md}`")
+    if args.main_md:
+        report.append(f"- 正文 md（R16 同步基准）：`{args.main_md}`")
     report += ["", "## 明细", ""]
     report += [f"- {line}" for line in lines]
     report += ["", "## 结论", ""]

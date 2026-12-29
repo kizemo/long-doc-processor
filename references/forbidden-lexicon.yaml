@@ -1,0 +1,79 @@
+# 禁词单一数据源（v5.16 · P0-4）
+# 唯一数据源：scripts/verify_all.py（NO_ROLE_PERSONA_EXTENDED / NO_COURSE_LEXICON）、
+# scripts/fig_note_policy.py（V19）、scripts/quick_gate.py / scripts/apply_patch.py（补丁写盘前扫描）
+# 全部从本文件读取。改词只改这里，不要在脚本里再抄一份字面表。
+#
+# 语法子集（scripts/forbidden_lexicon.py 解析）：两段缩进 + `- 条目` 列表；支持双引号。
+version: 1
+
+role_persona:
+  keywords:
+    - 学员
+    - 讲师
+    - 主讲导师
+    - 大力老师
+    - 授课老师
+    - 教练
+  phrases:
+    - 讲师指出
+    - 讲师总结
+    - 讲师举例
+    - 学员搜索时
+    - 学员常见的错误
+    - 有学员
+    - 学员提问
+    - 学员在选品时
+    - 某学员
+    - 某学员提出
+
+course_lexicon:
+  hard:
+    - 课程
+    - 讲师
+    - 讲课
+    - 课堂
+    - 授课
+    - 同学们
+    - 学员
+    - 分享者
+    - 本次课
+    - 本节课
+    - 本次分享
+    - 开场白
+    - 教学策略
+  soft:
+    - 答疑
+    - 开场
+    - 本次
+    - 教学
+    - 课时
+
+v19:
+  patterns:
+    - 口径
+    - 正文
+    - 原文
+    - 文中
+    - 本图
+    - 本表
+    - 披露
+    - 所列
+    - 逐字
+    - 取自
+    - 示例
+    - 约数
+    - 确切值
+    - 假设值
+    - 样本值
+    - 对照正文
+    - 上下文对照
+    - 处理过程
+    - 笔记处理
+  prefixes:
+    - "口径"
+    - "注："
+    - "注:"
+    - "说明："
+    - "说明:"
+  regexes:
+    - "便于[^。；;]{0,24}理解"

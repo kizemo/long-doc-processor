@@ -18,36 +18,17 @@ from __future__ import annotations
 
 import re
 
+from forbidden_lexicon import v19_patterns, v19_prefixes, v19_regexes
+
+# v5.16 · P0-4：唯一数据源 references/forbidden-lexicon.yaml（v19 组）
 # 字面禁用串（命中任一即判过程话术）
-BAD_NOTE_PATTERNS = (
-    "口径",
-    "正文",
-    "原文",
-    "文中",
-    "本图",
-    "本表",
-    "披露",
-    "所列",
-    "逐字",
-    "取自",
-    "示例",
-    "约数",
-    "确切值",
-    "假设值",
-    "样本值",
-    "对照正文",
-    "上下文对照",
-    "处理过程",
-    "笔记处理",
-)
+BAD_NOTE_PATTERNS = tuple(v19_patterns())
 
 # 正则型禁用（覆盖带插入语的同义话术）
-BAD_NOTE_REGEXES = (
-    re.compile(r"便于[^。；;]{0,24}理解"),
-)
+BAD_NOTE_REGEXES = tuple(re.compile(p) for p in v19_regexes())
 
 # 以这些前缀开头同样视为说明性/过程性图注
-BAD_PREFIXES = ("口径", "注：", "注:", "说明：", "说明:")
+BAD_PREFIXES = tuple(v19_prefixes())
 
 FIG_NOTE_PROMPT_RULES = """图注（caption）与洞察（insight）写法（硬规则，违反会被拒收）：
 - caption 只在读者确实需要时写，只允许「单位：…」「时间：…」这类阅读必需信息

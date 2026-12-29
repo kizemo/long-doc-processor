@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>企业AI岗位体系建设与智能工作流全链路落地</title>
+<meta name="color-scheme" content="light dark">
+<style>
+body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; line-height: 1.7; color: #222; }
+h1 { color: #003070; border-bottom: 2px solid #003070; padding-bottom: .3em; }
+h2 { color: #003070; margin-top: 2em; }
+h3 { color: #1a4480; }
+h4 { color: #2a5490; }
+code { background: #f4f4f4; padding: .1em .3em; border-radius: 3px; }
+pre { background: #f4f4f4; padding: 1em; border-radius: 4px; overflow-x: auto; }
+blockquote { border-left: 4px solid #003070; padding-left: 1em; color: #555; margin-left: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #ccc; padding: .5em; }
+th { background: #f0f4f8; }
+img { max-width: 100%; height: auto; }
+.toc { background: #f7f9fc; border: 1px solid #d0d8e0; padding: 1em 1.5em; margin-bottom: 2em; }
+.toc ul { list-style: none; padding-left: 1em; }
+html { scroll-behavior: smooth; }
+h1, h2, h3, h4 { scroll-margin-top: 1rem; }
+
+/* --- 图元（v4.28 P1 · references/figure-grammar.md）---
+   颜色一律走 P9 L0 主题 token 层（--ldp-*）⇒ 换主题只改 token，不改版式。 */
+.figbox { margin: 1.6em 0; padding: 1em 1.1em; border: 1px solid var(--ldp-line); border-radius: 10px; background: var(--ldp-surface-2); }
+/* v5.2 K2：图号徽标（CSS 生成，不写进正文逐字口径）+ 正文图号引用链接 */
+.figbox[data-figure-number] { position: relative; }
+.figbox[data-figure-number]::before { content: "图" attr(data-figure-number); position: absolute; top: .55em; right: .7em; padding: .04em .55em; border: 1px solid var(--ldp-line-accent); border-radius: 999px; background: var(--ldp-accent-soft); color: var(--ldp-accent-strong); font-size: .74rem; font-weight: 700; line-height: 1.6; }
+a.fig-ref { color: var(--ldp-accent-strong); font-weight: 600; text-decoration: none; border-bottom: 1px dashed var(--ldp-accent); }
+a.fig-ref:hover { border-bottom-style: solid; }
+.figbox .figsvg { width: 100%; height: auto; display: block; }
+.fig-note { margin-top: .7em; font-size: .86em; color: var(--ldp-muted); border-top: 1px dashed var(--ldp-line); padding-top: .5em; }
+/* fig-insight / fig-note 是**分析性散文**（口径句 / 结论句），不是逐字标签载体 */
+.fig-insight { margin-top: .8em; padding: .55em .85em; border-left: 4px solid var(--ldp-steel); background: var(--ldp-steel-soft); border-radius: 0 8px 8px 0; color: var(--ldp-text-mid); font-size: .92em; line-height: 1.7; }
+.fig-two { display: flex; flex-wrap: wrap; gap: 1em; }
+.fig-two > div { flex: 1 1 240px; border: 1px solid var(--ldp-line); border-radius: 8px; padding: .8em .9em; background: var(--ldp-surface); }
+.fig-two h4 { margin: 0 0 .5em; font-size: 1rem; color: var(--ldp-accent-strong); }
+.fig-two .it { font-size: .92em; color: var(--ldp-text-soft); padding: .22em 0; border-bottom: 1px dotted var(--ldp-line-soft); }
+.fig-two .it:last-child { border-bottom: 0; }
+.fig-ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8em; }
+.fig-plaque { border: 1px solid var(--ldp-line-plaque); border-radius: 10px; padding: .9em .6em; background: linear-gradient(180deg, var(--ldp-tint-b), var(--ldp-surface)); text-align: center; }
+.fig-plaque .v { font-size: 1.55rem; font-weight: 700; color: var(--ldp-accent-strong); line-height: 1.25; }
+.fig-plaque .l { font-size: .82rem; color: var(--ldp-muted); margin-top: .15em; }
+.fig-plaque .n { font-size: .76rem; color: var(--ldp-faint); margin-top: .2em; }
+.fig-layers { display: flex; flex-direction: column; gap: .5em; }
+.fig-layer { border: 1px solid var(--ldp-line); border-left: 5px solid var(--ldp-accent); border-radius: 8px; padding: .65em .9em; background: var(--ldp-surface); }
+.fig-layer .nm { font-weight: 700; color: var(--ldp-accent-strong); }
+.fig-layer .it { font-size: .9em; color: var(--ldp-text-soft); margin-top: .15em; }
+/* --- v4.33 新增图族（对标 AI 录音笔 recap 版式：卡片化 / 语义色 / 高密度）--- */
+.fig-pace { display: flex; height: 58px; border-radius: 10px; overflow: hidden; border: 1px solid var(--ldp-line); }
+.fig-pace-seg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; background: var(--ldp-accent-soft); color: var(--ldp-accent-strong); }
+.fig-pace-seg + .fig-pace-seg { border-left: 1px solid var(--ldp-surface); }
+.fig-pace-seg .sv { font-size: 1.12rem; font-weight: 700; }
+.fig-pace-seg .sl { font-size: .78rem; opacity: .82; }
+.fig-pace-seg.hot { background: var(--ldp-accent); color: var(--ldp-on-accent); }
+.fig-pace-seg.warm { background: var(--ldp-steel); color: var(--ldp-on-accent); }
+.fig-pace-why { margin: .7em 0 0; padding-left: 1.1em; }
+.fig-pace-why li { font-size: .9em; color: var(--ldp-text-soft); line-height: 1.7; }
+.fig-para { display: flex; align-items: stretch; gap: .6em; flex-wrap: wrap; }
+.fig-para-card { flex: 1 1 140px; border: 1px solid var(--ldp-line); border-radius: 10px; padding: .8em .6em; text-align: center; background: var(--ldp-surface); }
+.fig-para-card .pa { font-size: .78rem; color: var(--ldp-faint); font-weight: 700; }
+.fig-para-card .pb { font-size: 1.32rem; font-weight: 700; color: var(--ldp-accent-strong); margin-top: .15em; }
+.fig-para-card .pn { font-size: .76rem; color: var(--ldp-faint); margin-top: .2em; }
+.fig-para-card.good { border-color: var(--ldp-steel); background: var(--ldp-steel-soft); }
+.fig-para-card.good .pb { color: var(--ldp-steel); }
+.fig-para-card.bad { border-color: var(--ldp-steel); background: var(--ldp-tint-w2); }
+.fig-para-vs { align-self: center; font-size: .72rem; font-weight: 700; color: var(--ldp-faint); letter-spacing: .18em; }
+.fig-ms { display: flex; align-items: stretch; gap: .7em; flex-wrap: wrap; }
+.fig-ms-col { flex: 1 1 200px; border: 1px solid var(--ldp-line); border-radius: 10px; padding: .8em .9em; background: var(--ldp-surface); }
+.fig-ms-col.new { border-color: var(--ldp-accent); background: var(--ldp-tint-b); }
+.fig-ms-tag { font-size: .72rem; font-weight: 700; letter-spacing: .08em; color: var(--ldp-faint); margin-bottom: .45em; }
+.fig-ms-col.new .fig-ms-tag { color: var(--ldp-accent); }
+.fig-ms-col ul { list-style: none; margin: 0; padding: 0; }
+.fig-ms-col li { font-size: .9em; color: var(--ldp-text-soft); padding: .25em 0; border-top: 1px dashed var(--ldp-line-soft); line-height: 1.6; }
+.fig-ms-col li:first-child { border-top: 0; }
+.fig-ms-verdict { margin-top: .55em; font-size: .84rem; font-weight: 700; }
+.fig-ms-verdict.good { color: var(--ldp-accent); }
+.fig-ms-verdict.bad { color: var(--ldp-steel); }
+.fig-ms-arrow { align-self: center; font-size: 1.3rem; font-weight: 700; color: var(--ldp-accent); }
+.fig-cbars { display: flex; align-items: flex-end; justify-content: center; gap: 1.4em; padding: .4em 0 .2em; }
+.fig-cbar { width: 74px; border-radius: 6px 6px 3px 3px; background: var(--ldp-accent); }
+.fig-cbar.low { height: 34px; background: var(--ldp-surface); border: 1px solid var(--ldp-line-plaque); }
+.fig-cbar.mid { height: 74px; background: var(--ldp-steel); }
+.fig-cbar.high { height: 116px; background: var(--ldp-accent); }
+.fig-cbar-lbl { text-align: center; font-size: .8rem; color: var(--ldp-text-soft); margin-top: .35em; }
+.fig-cbar-val { text-align: center; font-size: .82rem; font-weight: 700; color: var(--ldp-accent-strong); margin-top: .15em; }
+.fig-steps { list-style: none; margin: .2em 0 0; padding: 0; counter-reset: fs; }
+.fig-steps li { counter-increment: fs; position: relative; padding: 0 0 .7em 2.1em; font-size: .95em; color: var(--ldp-text-mid); line-height: 1.65; }
+.fig-steps li::before { content: counter(fs); position: absolute; left: 0; top: .1em; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--ldp-accent); color: var(--ldp-on-accent); font-size: .78em; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.fig-steps .st { font-weight: 700; color: var(--ldp-accent-strong); }
+.fig-steps .sd { font-size: .9em; color: var(--ldp-text-soft); }
+.fig-rev { display: flex; flex-direction: column; gap: .55em; }
+.fig-rev-row { border: 1px solid var(--ldp-line); border-radius: 10px; padding: .65em .85em; background: var(--ldp-surface); }
+.fig-rev-lit { font-size: .95em; font-weight: 700; color: var(--ldp-text-mid); line-height: 1.6; }
+.fig-rev-arrow { font-size: .72rem; font-weight: 700; color: var(--ldp-accent); letter-spacing: .08em; margin: .35em 0 .2em; }
+.fig-rev-true { font-size: .9em; color: var(--ldp-text-soft); line-height: 1.65; }
+.fig-ctx { display: flex; flex-wrap: wrap; gap: .6em; }
+.fig-ctx-chip { flex: 1 1 180px; border: 1px solid var(--ldp-line); border-radius: 9px; padding: .55em .7em; font-size: .88em; color: var(--ldp-text-mid); line-height: 1.6; background: var(--ldp-surface); }
+.fig-ctx-chip .cl { display: block; font-size: .74rem; color: var(--ldp-faint); margin-bottom: .12em; font-weight: 700; }
+.fig-ctx-chip.hi { border-color: var(--ldp-accent); background: var(--ldp-tint-b); }
+.fig-br { display: flex; flex-wrap: wrap; gap: .7em; }
+.fig-br-card { flex: 1 1 190px; border: 1px solid var(--ldp-line); border-radius: 10px; padding: .75em .85em; background: var(--ldp-surface); }
+.fig-br-h { font-weight: 700; font-size: .98em; color: var(--ldp-accent-strong); }
+.fig-br-d { font-size: .87em; color: var(--ldp-text-soft); margin-top: .3em; line-height: 1.6; }
+.fig-br-tag { display: inline-block; margin-top: .5em; font-size: .74rem; font-weight: 700; padding: .12em .6em; border-radius: 999px; background: var(--ldp-tint-n); color: var(--ldp-muted); }
+.fig-br-tag.ok { background: var(--ldp-tint-b); color: var(--ldp-accent); }
+.fig-br-tag.no { background: var(--ldp-tint-w); color: var(--ldp-steel); }
+.fig-narrative { border-left: 4px solid var(--ldp-steel); padding: .6em 1em; background: var(--ldp-steel-soft); border-radius: 0 8px 8px 0; }
+.fig-narrative .qt { font-size: 1.02em; color: var(--ldp-text-mid); }
+.fig-narrative .at { font-size: .85em; color: var(--ldp-faint); margin-top: .3em; }
+.fig-narrative .pt { font-size: .9em; color: var(--ldp-text-soft); margin-top: .45em; border-top: 1px dashed var(--ldp-steel-line); padding-top: .4em; }
+/* --- 交互族（v4.29 P4-2 · references/figure-grammar.md §11）
+   纯 CSS 零脚本：折叠 = <details>；切换 = checkbox + label + :checked ~ 兄弟选择器；
+   提示 = :hover / :focus-within 气泡。
+   契约：不得出现 script 标签 / 内联事件 / javascript URL；
+   基础 CSS 不使用 has() 组合选择器，类名不复用 recap 的折叠类名
+   （长文路径 CSS 契约，见 tests/test_recap_pipeline.py）。 */
+.fig-inter { margin: .4em 0; }
+.fig-inter-fold { margin: .5em 0; border: 1px solid #dbe4ef; border-radius: 9px; background: #fff; padding: .1em .9em .6em; }
+.fig-inter-fold > summary { cursor: pointer; list-style: none; font-weight: 700; color: #003070; }
+.fig-inter-fold > summary::-webkit-details-marker { display: none; }
+.fig-inter-fold > summary::before { content: "B8"; display: inline-block; width: 1em; color: #1a4480; }
+.fig-inter-fold[open] > summary::before { content: "BE"; }
+.fig-inter-body { margin-top: .45em; }
+.fig-inter-item { border-top: 1px dashed #e6edf5; padding: .35em 0; }
+.fig-inter-item:first-child { border-top: 0; }
+.fig-inter-t { font-weight: 700; color: #003070; font-size: .95em; }
+.fig-inter-x { font-size: .9em; color: #43556a; line-height: 1.6; }
+.fig-inter-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; }
+.fig-inter-switch { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fig-inter-switch-label { cursor: pointer; font-size: .88rem; color: #1a4480; background: #eef4fb; border: 1px solid #d5e3f2; border-radius: 999px; padding: .2em .8em; }
+.fig-inter-switch:focus-visible + .fig-inter-switch-label { outline: 2px solid #1a4480; outline-offset: 2px; }
+.fig-inter-toggle .tg-off, .fig-inter-toggle .tg-on { font-size: .9em; color: #43556a; line-height: 1.6; }
+.fig-inter-toggle .tg-on { display: none; }
+.fig-inter-switch:checked ~ .tg-on { display: block; }
+.fig-inter-switch:checked ~ .tg-off { display: none; }
+.fig-inter-hint { display: flex; flex-wrap: wrap; gap: .5em; }
+.fig-inter-tip { position: relative; display: inline-block; cursor: help; border-bottom: 1px dotted #b8860b; color: #1a4480; font-size: .9em; }
+.fig-inter-tip-body { position: absolute; left: 0; bottom: 1.5em; z-index: 5; min-width: 12em; max-width: 22em; padding: .5em .7em; border: 1px solid #dbe4ef; border-radius: 8px; background: #fff; color: #2c3e50; font-size: .86em; line-height: 1.55; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
+.fig-inter-tip:hover .fig-inter-tip-body, .fig-inter-tip:focus-within .fig-inter-tip-body { opacity: 1; visibility: visible; }
+/* G-48：交互族逐图定制（标签页 / 翻面卡 / 自查清单）——纯 CSS、零脚本、token 色 */
+.fig-inter-tabs { display: block; }
+.fig-inter-tabs .fig-tab-r { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fig-inter-tabs .fig-tab-l { display: inline-block; cursor: pointer; margin: 0 .3em .4em 0; padding: .22em .85em; border: 1px solid var(--ldp-line-strong); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--ldp-tint-b); color: var(--ldp-text-mid); font-size: .88em; }
+.fig-inter-tabs .fig-tab-r:checked + .fig-tab-l { background: var(--ldp-accent); border-color: var(--ldp-accent); color: var(--ldp-on-accent); font-weight: 700; }
+.fig-inter-tabs .fig-tab-r:focus-visible + .fig-tab-l { outline: 2px solid var(--ldp-accent); outline-offset: 2px; }
+.fig-inter-tabs .fig-tab-panel { display: none; padding: .55em .8em; border: 1px solid var(--ldp-line-strong); border-radius: 0 8px 8px 8px; background: var(--ldp-tint-a); color: var(--ldp-text-soft); font-size: .92em; line-height: 1.6; }
+.fig-inter-tabs .fig-tab-r:checked + .fig-tab-l + .fig-tab-panel { display: block; }
+.fig-inter-flip .fig-flip-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fig-inter-flip .fig-flip-card { display: block; cursor: pointer; padding: .55em .85em; border: 1px solid var(--ldp-line-strong); border-radius: 10px; background: var(--ldp-tint-b); color: var(--ldp-text-mid); font-size: .92em; line-height: 1.65; }
+.fig-inter-flip .fig-flip-toggle:focus-visible + .fig-flip-card { outline: 2px solid var(--ldp-accent); outline-offset: 2px; }
+.fig-inter-flip .fig-flip-tag { display: inline-block; margin-right: .45em; padding: 0 .55em; border: 1px solid var(--ldp-steel-line); border-radius: 999px; background: var(--ldp-steel-soft); color: var(--ldp-steel); font-size: .72rem; font-weight: 700; }
+.fig-inter-flip .fig-flip-back { display: none; }
+.fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card { background: var(--ldp-tint-a); border-color: var(--ldp-accent); }
+.fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card .fig-flip-front { display: none; }
+.fig-inter-flip .fig-flip-toggle:checked + .fig-flip-card .fig-flip-back { display: inline; }
+.fig-inter-flip .fig-flip-hint { margin-top: .3em; font-size: .78em; color: var(--ldp-muted); }
+.fig-inter-check { display: flex; flex-direction: column; gap: .35em; }
+.fig-inter-check .fig-check-row { display: flex; align-items: baseline; gap: .5em; cursor: pointer; padding: .28em .1em; border-bottom: 1px dashed var(--ldp-line-soft); }
+.fig-inter-check .fig-check-row:last-child { border-bottom: 0; }
+.fig-inter-check .fig-check-box { accent-color: var(--ldp-accent); flex: none; }
+.fig-inter-check .fig-check-l { font-size: .93em; color: var(--ldp-text-mid); }
+.fig-inter-check .fig-check-d { font-size: .82em; color: var(--ldp-muted); }
+.fig-inter-check .fig-check-box:checked + .fig-check-l { color: var(--ldp-muted); text-decoration: line-through; }
+/* 打印：折叠内容强制展开、两态都显示、提示静态化（不依赖悬停） */
+@media print {
+  .fig-inter-fold > .fig-inter-body { display: block !important; content-visibility: visible; }
+  .fig-inter-switch { display: none !important; }
+  .fig-inter-toggle .tg-off, .fig-inter-toggle .tg-on { display: block !important; }
+  .fig-inter-tip-body { position: static; opacity: 1 !important; visibility: visible !important; margin-top: .3em; border-style: dashed; }
+  .fig-inter-tab-r { display: none !important; }
+  .fig-inter-tabs .fig-tab-panel { display: block !important; margin-bottom: .35em; }
+  .fig-inter-flip .fig-flip-toggle { display: none !important; }
+  .fig-inter-flip .fig-flip-front, .fig-inter-flip .fig-flip-back { display: block !important; }
+  .fig-inter-flip .fig-flip-back { margin-top: .35em; }
+}
+/* 窄屏：提示气泡改静态展开，切换控件换行 */
+@media (max-width: 560px) {
+  .fig-inter-hint { flex-direction: column; align-items: flex-start; }
+  .fig-inter-tip-body { position: static; opacity: 1; visibility: visible; margin-top: .25em; }
+  .fig-inter-toggle { flex-direction: column; align-items: flex-start; gap: .4em; }
+  .fig-inter-tabs .fig-tab-l { font-size: .82em; padding: .2em .6em; }
+  .fig-inter-check .fig-check-row { flex-wrap: wrap; }
+}
+/* 窄屏（≤768px）图元可读性（v5.13）：概览图是固定 viewBox 的等比缩放 SVG，
+   视口越窄图内文字被压得越小（375px 视口实测最小有效字号 ≈5px，不可读）。
+   改为「容器横向滚动 + SVG 下限 900px」：下限取最宽图元的固有宽度（概览 900×527 /
+   关系机制 900×190）⇒ 任何图元 SVG 都不再被缩小，最小有效字号 ≥12px；页面本身仍不横向溢出。
+   口径：① 只作用于长文页（body:not(.recap)），recap 页机制不动；
+        ② 只用 screen 媒体查询 ⇒ 打印不受影响；③ 不引入任何 JS。 */
+@media screen and (max-width: 768px) {
+  body:not(.recap) .fig-v-custom { overflow-x: auto; }
+  body:not(.recap) .figbox[data-visual-role="overview"] { overflow-x: auto; }
+  body:not(.recap) .figbox .figsvg { min-width: 900px; }
+  body:not(.recap) .figbox[data-visual-role="overview"] .figsvg { min-width: 900px; }
+}
+/* --- 语义色角色体系（v4.34 P3 · G-05）----------------------------------------
+   5 个角色（主强调 / 次强调 / 正面 / 负面 / 中性弱化），每个角色一深一浅两档。
+   语义：同一篇里多个图元之间必须能分出「焦点 / 另一条线 / 好坏 / 辅助」，
+   否则所有图元长得一样（= G-05 未解）。新族每族至少用 2 个角色。 */
+:root {
+  --fig-accent: #1a4480;        /* 主强调：当前焦点 / 主结论 */
+  --fig-accent-soft: #eef4fb;   /* 主强调浅底 */
+  --fig-accent-2: #b8860b;      /* 次强调：另一条线 / 另一类信息 */
+  --fig-accent-2-soft: #fffdf5; /* 次强调浅底 */
+  --fig-ok: #2e7d4f;            /* 正面语义：通过 / 推荐 / 收益 */
+  --fig-ok-soft: #e8f4ec;       /* 正面浅底 */
+  --fig-bad: #c23a2b;           /* 负面语义：否决 / 风险 / 代价 */
+  --fig-bad-soft: #fbe9e5;      /* 负面浅底 */
+  --fig-muted: #5a6b7f;         /* 中性 / 弱化：辅助信息 */
+}
+/* --- 设计 token 层（v5.1 P9 · W1 生成侧）----------------------------------------
+   图元的一切颜色都从这层 token 取（页面里不允许裸色值）。
+   default 取值 = 改动前的硬编码值 ⇒ 不传主题时与旧版视觉等价。 */
+:root {
+  --ldp-accent: #1a4480;        /* 主强调 */
+  --ldp-accent-strong: #003070; /* 主强调深档 */
+  --ldp-accent-soft: #eef4fb;   /* 主强调浅底 */
+  --ldp-steel: #b8860b;         /* 次强调 */
+  --ldp-steel-soft: #fffdf5;    /* 次强调浅底 */
+  --ldp-steel-line: #e6dcc0;    /* 次强调描边 */
+  --ldp-ok: #2e7d4f;            /* 正面语义 */
+  --ldp-bad: #c23a2b;           /* 负面语义 */
+  --ldp-tint-a: #eef4fb;        /* 浅底 A */
+  --ldp-tint-b: #f4f8fd;        /* 浅底 B */
+  --ldp-tint-g: #e8f4ec;        /* 正面浅底 */
+  --ldp-tint-r: #fbe9e5;        /* 负面浅底 */
+  --ldp-tint-n: #f0f4f9;        /* 中性浅底 */
+  --ldp-tint-w: #fff6e6;        /* 暖浅底 */
+  --ldp-tint-w2: #fff8f0;       /* 暖浅底 2 */
+  --ldp-line: #dbe4ef;          /* 主描边 */
+  --ldp-line-soft: #e6edf5;     /* 弱描边 */
+  --ldp-line-strong: #9fb6d0;   /* 强描边 */
+  --ldp-line-plaque: #c9d8ea;   /* 铭牌描边 */
+  --ldp-line-accent: #d5e3f2;   /* 强调描边 */
+  --ldp-axis: #c3d0e0;          /* 坐标轴 */
+  --ldp-node-line: #7f9dc4;     /* 节点描边 */
+  --ldp-surface: #ffffff;       /* 卡片底 */
+  --ldp-surface-2: #fbfdff;     /* 图元底 */
+  --ldp-grid: rgba(29,39,51,.045);
+  --ldp-text: #222222;
+  --ldp-text-mid: #2c3e50;
+  --ldp-text-soft: #43556a;
+  --ldp-muted: #5a6b7f;
+  --ldp-muted-soft: #6b7c90;
+  --ldp-faint: #7b8a9b;
+  --ldp-ink: #333333;
+  --ldp-on-accent: #ffffff;
+  --ldp-shadow: 0 1px 0 rgba(16,24,34,.03), 0 10px 26px rgba(16,24,34,.07);
+}
+/* 主题预设：只改 token 取值，不改版式。
+   body 级 = 整篇主题；figure 级 = 逐图主题（写在 body 块之后，优先级更高）。 */
+:is(body.ldp-theme-industrial, figure.ldp-theme-industrial) {
+  --ldp-accent: #2f4b63; --ldp-accent-strong: #16303f; --ldp-accent-soft: #e8eef2;
+  --ldp-steel: #a8620a; --ldp-steel-soft: #fdf6ec; --ldp-steel-line: #e6d6bd;
+  --ldp-tint-a: #e8eef2; --ldp-tint-b: #f1f5f8; --ldp-tint-n: #eef1f4; --ldp-tint-w: #fdf3e4;
+  --ldp-line: #cfd9e0; --ldp-line-soft: #e2e9ee; --ldp-line-strong: #93a7b5;
+  --ldp-line-plaque: #c3d2da; --ldp-line-accent: #cfdde4;
+  --ldp-axis: #b9c6ce; --ldp-node-line: #8aa1b0;
+  --ldp-surface: #ffffff; --ldp-surface-2: #f7fafb;
+  --ldp-text-mid: #26333d; --ldp-text-soft: #3b4a55; --ldp-muted: #55646f;
+  --ldp-muted-soft: #6a7883; --ldp-faint: #78868f; --ldp-ink: #2b363d;
+  --fig-accent: var(--ldp-accent); --fig-accent-soft: var(--ldp-accent-soft);
+  --fig-accent-2: var(--ldp-steel); --fig-accent-2-soft: var(--ldp-steel-soft);
+  --fig-muted: var(--ldp-muted);
+}
+:is(body.ldp-theme-aviation, figure.ldp-theme-aviation) {
+  --ldp-accent: #14507a; --ldp-accent-strong: #0b3550; --ldp-accent-soft: #e6f0f7;
+  --ldp-steel: #0f8f8f; --ldp-steel-soft: #e9f7f7; --ldp-steel-line: #c3e2e2;
+  --ldp-tint-a: #e6f0f7; --ldp-tint-b: #f0f6fa; --ldp-tint-n: #eef3f7; --ldp-tint-w: #eef8f8;
+  --ldp-line: #d3e0ea; --ldp-line-soft: #e6eef3; --ldp-line-strong: #8fb0c6;
+  --ldp-line-plaque: #c7d9e6; --ldp-line-accent: #d8e6ef;
+  --ldp-axis: #bccfdc; --ldp-node-line: #86a8c0;
+  --ldp-surface: #ffffff; --ldp-surface-2: #f6fafc;
+  --ldp-text-mid: #1f3d4e; --ldp-text-soft: #375567; --ldp-muted: #4f6272;
+  --ldp-muted-soft: #64798a; --ldp-faint: #74889a; --ldp-ink: #24404f;
+  --fig-accent: var(--ldp-accent); --fig-accent-soft: var(--ldp-accent-soft);
+  --fig-accent-2: var(--ldp-steel); --fig-accent-2-soft: var(--ldp-steel-soft);
+  --fig-muted: var(--ldp-muted);
+}
+:is(body.ldp-theme-warm, figure.ldp-theme-warm) {
+  --ldp-accent: #9c3d2e; --ldp-accent-strong: #73291d; --ldp-accent-soft: #fbeae5;
+  --ldp-steel: #8a6a1f; --ldp-steel-soft: #fbf3e0; --ldp-steel-line: #e8dcc0;
+  --ldp-tint-a: #fbeae5; --ldp-tint-b: #fdf5f0; --ldp-tint-n: #f6efea; --ldp-tint-w: #fbf3e0;
+  --ldp-line: #e8ddd4; --ldp-line-soft: #f0e8e1; --ldp-line-strong: #c9ab9b;
+  --ldp-line-plaque: #e0cfc4; --ldp-line-accent: #f0ded5;
+  --ldp-axis: #d3c1b5; --ldp-node-line: #c09284;
+  --ldp-surface: #fffefd; --ldp-surface-2: #fdf9f6;
+  --ldp-text-mid: #46352e; --ldp-text-soft: #5c4a42; --ldp-muted: #6b5a52;
+  --ldp-muted-soft: #7d6b62; --ldp-faint: #8e7b72; --ldp-ink: #3d302b;
+  --fig-accent: var(--ldp-accent); --fig-accent-soft: var(--ldp-accent-soft);
+  --fig-accent-2: var(--ldp-steel); --fig-accent-2-soft: var(--ldp-steel-soft);
+  --fig-muted: var(--ldp-muted);
+}
+/* --- 暗色 token 层（v5.11 · P2 页面级暗色）--------------------------------------
+   作用域 = 长文页（body:not(.recap)）；recap 页有自己的 #rc-theme 手动开关，不受此块影响。
+   位置 = 主题预设之后 ⇒ 同特异性下暗色取值胜出（预设的亮色取值不覆盖暗色）。
+   依据：图元颜色全部走 var(--ldp-*) / var(--fig-*) ⇒ 暗色自动覆盖，渲染器零改动；
+        页面骨架与 .fig-inter-* 交互族原为硬编码色，此处逐条给出暗色取值。 */
+body:not(.recap) { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  body:not(.recap),
+  body:not(.recap) figure[class*="ldp-theme-"] {
+    /* ---- 设计 token 层（暗色）----
+       第二条选择器同时接管「figure 级主题预设」：预设规则与 body 级同特异性
+       （0,1,1），figure 级预设若不被压过，暗色页里会留下浅底图元。 */
+    --ldp-accent: #7aa7e3;        /* 主强调 */
+    --ldp-accent-strong: #a8c8f5; /* 主强调亮档 */
+    --ldp-accent-soft: #1b2a3d;   /* 主强调浅底 */
+    --ldp-steel: #d9ab52;         /* 次强调 */
+    --ldp-steel-soft: #2a2517;    /* 次强调浅底 */
+    --ldp-steel-line: #4a4128;    /* 次强调描边 */
+    --ldp-ok: #5fb98a;            /* 正面语义 */
+    --ldp-bad: #e0776a;           /* 负面语义 */
+    --ldp-tint-a: #1b2a3d;        /* 浅底 A */
+    --ldp-tint-b: #1a212b;        /* 浅底 B */
+    --ldp-tint-g: #1a2c22;        /* 正面浅底 */
+    --ldp-tint-r: #2c1d1a;        /* 负面浅底 */
+    --ldp-tint-n: #1c222c;        /* 中性浅底 */
+    --ldp-tint-w: #2a2418;        /* 暖浅底 */
+    --ldp-tint-w2: #26211a;       /* 暖浅底 2 */
+    --ldp-line: #2a3340;          /* 主描边 */
+    --ldp-line-soft: #232b36;     /* 弱描边 */
+    --ldp-line-strong: #3d4a5c;   /* 强描边 */
+    --ldp-line-plaque: #313b49;   /* 铭牌描边 */
+    --ldp-line-accent: #2f4560;   /* 强调描边 */
+    --ldp-axis: #39434f;          /* 坐标轴 */
+    --ldp-node-line: #4a5b70;     /* 节点描边 */
+    --ldp-surface: #1c222c;       /* 卡片底 */
+    --ldp-surface-2: #171c24;     /* 图元底 */
+    --ldp-grid: rgba(255,255,255,.05);
+    --ldp-text: #e3e9f0;
+    --ldp-text-mid: #cfd8e3;
+    --ldp-text-soft: #b3c0cf;
+    --ldp-muted: #93a3b5;
+    --ldp-muted-soft: #8595a8;
+    --ldp-faint: #78889a;
+    --ldp-ink: #eef2f7;
+    --ldp-on-accent: #0d1117;
+    --ldp-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.45);
+    /* ---- 语义色角色（暗色）---- */
+    --fig-accent: #7aa7e3;
+    --fig-accent-soft: #1b2a3d;
+    --fig-accent-2: #d9ab52;
+    --fig-accent-2-soft: #2a2517;
+    --fig-ok: #5fb98a;
+    --fig-ok-soft: #1a2c22;
+    --fig-bad: #e0776a;
+    --fig-bad-soft: #2c1d1a;
+    --fig-muted: #93a3b5;
+    /* ---- 页面骨架（原为硬编码色）---- */
+    background: #14181f;
+    color: #dfe6ee;
+  }
+  body:not(.recap) h1 { color: #a8c8f5; border-bottom-color: #3d4a5c; }
+  body:not(.recap) h2 { color: #a8c8f5; }
+  body:not(.recap) h3 { color: #7aa7e3; }
+  body:not(.recap) h4 { color: #93b8e8; }
+  body:not(.recap) code { background: #1c222c; color: #e3e9f0; }
+  body:not(.recap) pre { background: #1c222c; color: #e3e9f0; }
+  body:not(.recap) blockquote { border-left-color: #3d4a5c; color: #b3c0cf; }
+  body:not(.recap) th, body:not(.recap) td { border-color: #2a3340; }
+  body:not(.recap) th { background: #1c222c; }
+  body:not(.recap) a { color: #7aa7e3; }
+  body:not(.recap) hr { border-color: #2a3340; }
+  body:not(.recap) .toc { background: #171c24; border-color: #2a3340; }
+  body:not(.recap) .toc a { color: #93b8e8; }
+  /* ---- 交互族 .fig-inter-*（原为硬编码色）---- */
+  body:not(.recap) .fig-inter-fold { background: #171c24; border-color: #2a3340; }
+  body:not(.recap) .fig-inter-fold > summary { color: #a8c8f5; }
+  body:not(.recap) .fig-inter-fold > summary::before { color: #7aa7e3; }
+  body:not(.recap) .fig-inter-item { border-top-color: #232b36; }
+  body:not(.recap) .fig-inter-t { color: #a8c8f5; }
+  body:not(.recap) .fig-inter-x { color: #b3c0cf; }
+  body:not(.recap) .fig-inter-switch-label { color: #7aa7e3; background: #1b2a3d; border-color: #2f4560; }
+  body:not(.recap) .fig-inter-switch:focus-visible + .fig-inter-switch-label { outline-color: #7aa7e3; }
+  body:not(.recap) .fig-inter-toggle .tg-off, body:not(.recap) .fig-inter-toggle .tg-on { color: #b3c0cf; }
+  body:not(.recap) .fig-inter-tip { border-bottom-color: #d9ab52; color: #7aa7e3; }
+  body:not(.recap) .fig-inter-tip-body { background: #1c222c; border-color: #2a3340; color: #dfe6ee; }
+  /* ---- SVG 族里写死的填色（亮色是 #ffffff，暗色改走 token）---- */
+  body:not(.recap) .fig-conf-sink-label { fill: var(--ldp-on-accent); }
+  body:not(.recap) .fig-hub-core-label { fill: var(--ldp-on-accent); }
+  body:not(.recap) .fig-path-item.node .fig-path-node { fill: var(--ldp-surface); }
+}
+/* --- 形态变体（shape → 版式差异）------------------------------------------------
+   专属变体自带结构（类名见下）；通用变体层保证「任意族给了 shape 就有差异」。 */
+.fig-v-twocol .fig-two > div { background: var(--ldp-tint-b); }
+.fig-v-twocol .fig-cmp-col ol { margin: 0; padding-left: 1.3em; }
+.fig-v-twocol .fig-cmp-col li { font-size: .92em; color: var(--ldp-text-soft); padding: .22em 0; }
+.fig-v-group .fig-cmp-groups { display: flex; flex-direction: column; gap: .35em; }
+.fig-v-group .fig-cmp-head { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; font-size: .8rem; font-weight: 700; color: var(--ldp-accent-strong); }
+.fig-v-group .fig-cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; border-top: 1px solid var(--ldp-line-soft); padding: .28em 0; font-size: .92em; color: var(--ldp-text-soft); }
+.fig-v-bar .fig-hbars { display: flex; flex-direction: column; gap: .5em; }
+.fig-v-bar .fig-hbar { display: grid; grid-template-columns: 7em 1fr 5em; align-items: center; gap: .6em; }
+.fig-v-bar .fig-hbar-lbl { font-size: .84em; color: var(--ldp-text-soft); }
+.fig-v-bar .fig-hbar-track { display: block; height: 16px; border-radius: 4px; background: var(--ldp-tint-n); overflow: hidden; }
+.fig-v-bar .fig-hbar-fill { display: block; height: 100%; background: var(--ldp-accent); border-radius: 4px; }
+.fig-v-bar .fig-hbar-val { font-size: .86em; font-weight: 700; color: var(--ldp-accent-strong); text-align: right; }
+.fig-v-numbered .fig-steps-num { display: flex; flex-direction: column; gap: .4em; }
+.fig-v-numbered .fig-steps-num-row { display: grid; grid-template-columns: 1.8em 1fr; align-items: baseline; gap: .55em; border-bottom: 1px solid var(--ldp-line-soft); padding-bottom: .3em; }
+.fig-v-numbered .fig-steps-num-row .no { display: inline-block; text-align: center; border-radius: 999px; background: var(--ldp-accent); color: var(--ldp-on-accent); font-size: .78rem; font-weight: 700; line-height: 1.6em; }
+.fig-v-numbered .fig-steps-num-row .tx { font-size: .95em; font-weight: 600; color: var(--ldp-accent-strong); }
+.fig-v-numbered .fig-steps-num-row .dt { grid-column: 2; font-size: .84em; color: var(--ldp-muted); }
+.fig-v-clause .fig-plaques, .fig-v-policy .fig-plaques { display: flex; flex-direction: column; gap: .45em; }
+.fig-v-clause .fig-plaque-clause, .fig-v-policy .fig-plaque-clause { border-left: 3px solid var(--ldp-steel); background: var(--ldp-steel-soft); padding: .5em .8em; border-radius: 0 8px 8px 0; }
+.fig-v-clause .fig-plaque-clause .lb, .fig-v-policy .fig-plaque-clause .lb { font-size: .9em; font-weight: 700; color: var(--ldp-text-mid); }
+.fig-v-clause .fig-plaque-clause .vl, .fig-v-policy .fig-plaque-clause .vl { font-size: .95em; font-weight: 700; color: var(--ldp-steel); }
+.fig-v-clause .fig-plaque-clause .nt, .fig-v-policy .fig-plaque-clause .nt { font-size: .82em; color: var(--ldp-muted); margin-top: .2em; }
+.fig-v-numeric .fig-numbers { display: flex; flex-wrap: wrap; gap: 1.1em; }
+.fig-v-numeric .fig-num { min-width: 7em; }
+.fig-v-numeric .fig-num .v { font-size: 1.5rem; font-weight: 700; color: var(--ldp-accent-strong); line-height: 1.2; }
+.fig-v-numeric .fig-num .l { font-size: .8rem; color: var(--ldp-muted); margin-top: .15em; }
+/* 通用变体层：竖排 / 横向 / 分组 / 强调 / 并列 / 递进 / 镜像 / 自定义 */
+.fig-v-vertical .fig-two, .fig-v-vertical .fig-para, .fig-v-vertical .fig-ms,
+.fig-v-vertical .fig-cards, .fig-v-vertical .fig-hbars { flex-direction: column; }
+.fig-v-vertical .fig-two > div, .fig-v-vertical .fig-ms-col { flex: 1 1 auto; width: 100%; }
+.fig-v-horizontal .fig-two { flex-direction: row; }
+.fig-v-parallel .fig-two > div { border-left: 3px solid var(--ldp-accent); padding-left: .7em; }
+.fig-v-group .fig-two > div { border-top: 3px solid var(--ldp-steel); }
+.fig-v-emphasis { border-left: 4px solid var(--ldp-accent-strong); padding-left: .7em; }
+.fig-v-ladder .fig-two > div:nth-child(2) { margin-left: 1em; }
+.fig-v-ladder .fig-two > div:nth-child(3) { margin-left: 2em; }
+.fig-v-mirror .fig-two { flex-direction: row-reverse; }
+.fig-v-custom { border-left: 3px dotted var(--ldp-line-strong); padding-left: .7em; }
+/* --- v4.34 P3 新增 8 族（版式补齐 · gap-matrix G-11/12/13/14/15/17/18/19）--- */
+/* 阶梯递进（G-11） */
+.fig-stair { display: flex; align-items: flex-end; gap: .6em; }
+.fig-stair-step { flex: 1 1 0; min-width: 0; }
+.fig-stair-val { font-size: .86rem; font-weight: 700; color: var(--fig-accent-2); text-align: center; line-height: 1.4; }
+.fig-stair-track { height: 132px; display: flex; align-items: flex-end; margin-top: .25em; }
+.fig-stair-bar { background: var(--fig-accent); border-radius: 6px 6px 0 0; min-height: 8px; }
+.fig-stair-label { font-size: .82rem; color: var(--fig-muted); text-align: center; margin-top: .35em; }
+.fig-stair-note { font-size: .74rem; color: var(--fig-muted); text-align: center; opacity: .78; line-height: 1.5; }
+/* 闭环流程（G-12） */
+.fig-loop-node { fill: var(--fig-accent-soft); stroke: var(--fig-accent); stroke-width: 1.6; }
+.fig-loop-label { fill: var(--fig-accent); font-weight: 600; }
+.fig-loop-edge { stroke: var(--fig-accent); stroke-width: 2; fill: none; }
+.fig-loop-back { stroke: var(--fig-accent-2); stroke-width: 2.4; stroke-dasharray: 6 4; fill: none; }
+.fig-loop-elabel { fill: var(--fig-muted); font-size: 12px; }
+.fig-loop-badge { fill: var(--fig-ok); font-size: 12px; font-weight: 700; }
+/* 汇流机制（G-13） */
+.fig-conf-src { fill: var(--fig-accent-2-soft); stroke: var(--fig-accent-2); stroke-width: 1.6; }
+.fig-conf-label { fill: var(--fig-accent-2); font-weight: 600; }
+.fig-conf-sink { fill: var(--fig-accent); stroke: var(--fig-accent); stroke-width: 1.8; }
+.fig-conf-sink.ok { fill: var(--fig-ok); stroke: var(--fig-ok); }
+.fig-conf-sink.bad { fill: var(--fig-bad); stroke: var(--fig-bad); }
+.fig-conf-sink-label { fill: #ffffff; font-weight: 700; }
+.fig-conf-edge { stroke: var(--fig-accent); stroke-width: 2; fill: none; }
+.fig-conf-elabel { fill: var(--fig-muted); font-size: 12px; }
+/* 辐射拓扑（G-14） */
+.fig-hub-line { stroke: var(--fig-accent); stroke-width: 1.8; }
+.fig-hub-spoke { fill: var(--fig-accent-2-soft); stroke: var(--fig-accent-2); stroke-width: 1.6; }
+.fig-hub-spoke-label { fill: var(--fig-accent-2); font-weight: 600; }
+.fig-hub-tag { fill: var(--fig-muted); font-size: 11px; }
+.fig-hub-core { fill: var(--fig-accent); stroke: var(--fig-accent); stroke-width: 1.8; }
+.fig-hub-core-label { fill: #ffffff; font-weight: 700; }
+/* 卡片矩阵（G-15） */
+.fig-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .7em; }
+.fig-card { border: 1px solid var(--fig-accent); border-radius: 10px; padding: .7em .8em; background: var(--fig-accent-soft); }
+.fig-card-ico { display: inline-block; min-width: 1.6em; font-size: 1.15rem; color: var(--fig-accent-2); }
+.fig-card-title { font-weight: 700; font-size: .95em; color: var(--fig-accent); margin-top: .2em; }
+.fig-card-note { font-size: .84em; color: var(--fig-muted); margin-top: .25em; line-height: 1.6; }
+.fig-card.ok { border-color: var(--fig-ok); background: var(--fig-ok-soft); }
+.fig-card.ok .fig-card-title { color: var(--fig-ok); }
+.fig-card.bad { border-color: var(--fig-bad); background: var(--fig-bad-soft); }
+.fig-card.bad .fig-card-title { color: var(--fig-bad); }
+/* 实比柱（G-17 · 高度 = 数值真实比例） */
+.fig-rbars { display: flex; align-items: flex-end; justify-content: center; gap: 1.2em; padding: .4em 0 .2em; }
+.fig-rbar { flex: 0 1 150px; text-align: center; }
+.fig-rbar-val { font-size: .95rem; font-weight: 700; color: var(--fig-accent); }
+.fig-rbar-unit { font-size: .72rem; font-weight: 400; color: var(--fig-muted); margin-left: .15em; }
+.fig-rbar-track { height: 132px; display: flex; align-items: flex-end; margin: .3em 0 .2em; }
+.fig-rbar-fill { width: 100%; background: var(--fig-accent); border-radius: 6px 6px 0 0; min-height: 6px; }
+.fig-rbar.peak .fig-rbar-fill { background: var(--fig-accent-2); }
+.fig-rbar-label { font-size: .8rem; color: var(--fig-muted); line-height: 1.5; }
+/* 上下文块（G-18 · 宽块=重复上下文，窄块=新增输入） */
+.fig-ctxblocks { display: flex; gap: .4em; align-items: stretch; }
+.fig-ctxblock { flex: 0 1 auto; box-sizing: border-box; border: 1px solid var(--fig-accent-2); border-radius: 8px; padding: .5em .65em; background: var(--fig-accent-2-soft); }
+.fig-ctxblock.new { border-color: var(--fig-accent); background: var(--fig-accent-soft); }
+.fig-ctxblock-kind { display: block; font-size: .72rem; font-weight: 700; color: var(--fig-accent-2); }
+.fig-ctxblock.new .fig-ctxblock-kind { color: var(--fig-accent); }
+.fig-ctxblock-label { display: block; font-size: .86em; color: var(--fig-muted); margin-top: .15em; line-height: 1.55; }
+/* 路径链（G-19） */
+.fig-path-edge { stroke: var(--fig-accent); stroke-width: 2; fill: none; }
+.fig-path-item .fig-path-node { fill: var(--fig-accent-soft); stroke: var(--fig-accent); stroke-width: 1.6; }
+.fig-path-item .fig-path-label { fill: var(--fig-accent); font-weight: 600; }
+.fig-path-item.case .fig-path-node { fill: var(--fig-accent-2-soft); stroke: var(--fig-accent-2); }
+.fig-path-item.case .fig-path-label { fill: var(--fig-accent-2); }
+.fig-path-item.node .fig-path-node { fill: #ffffff; stroke: var(--fig-muted); stroke-width: 1.4; }
+.fig-path-item.node .fig-path-label { fill: var(--fig-muted); }
+.fig-path-kind { fill: var(--fig-muted); font-size: 11px; }
+</style></head>
+<body><div class="toc"><strong>目录</strong><ul><li><a href="#企业AI岗位体系建设与智能工作流全链路落地">企业AI岗位体系建设与智能工作流全链路落地</a></li>
+<li><a href="#1-企业AI落地需明确终局与路径">1. 企业AI落地需明确终局与路径</a></li>
+<li><a href="#2-AI工作台按岗位组织与权限管理">2. AI工作台按岗位组织与权限管理</a></li>
+<li><a href="#3-岗位智能体授权与工作台架构">3. 岗位智能体授权与工作台架构</a></li>
+<li><a href="#4-多端协作与本地部署体系">4. 多端协作与本地部署体系</a></li>
+<li><a href="#5-企业AI岗位分工与落地路径">5. 企业AI岗位分工与落地路径</a></li>
+<li><a href="#6-企业知识资产与大模型协作规范">6. 企业知识资产与大模型协作规范</a></li>
+<li><a href="#7-企业AI岗位建设的五个阶段">7. 企业AI岗位建设的五个阶段</a></li>
+<li><a href="#8-主控智能体驱动多岗位流程自动化">8. 主控智能体驱动多岗位流程自动化</a></li>
+<li><a href="#9-SOP落地流程与业务资产准备">9. SOP落地流程与业务资产准备</a></li>
+<li><a href="#10-岗位-Agent-搭建与生产测试流程">10. 岗位 Agent 搭建与生产测试流程</a></li>
+<li><a href="#11-企业私有知识库与工作流搭建">11. 企业私有知识库与工作流搭建</a></li>
+<li><a href="#12-知识库落地与真实复测优化">12. 知识库落地与真实复测优化</a></li>
+<li><a href="#13-知识库迭代与工作台落地路径">13. 知识库迭代与工作台落地路径</a></li>
+<li><a href="#14-企业落地与电商工作流方法">14. 企业落地与电商工作流方法</a></li>
+<li><a href="#15-商品图分析与融合式表达框架">15. 商品图分析与融合式表达框架</a></li>
+<li><a href="#16-技能封装与智能工作流运行机制">16. 技能封装与智能工作流运行机制</a></li>
+<li><a href="#17-工作台调度机制">17. 工作台调度机制</a></li>
+<li><a href="#18-工具验证与工作台开发路径">18. 工具验证与工作台开发路径</a></li>
+<li><a href="#19-静态原型验证与权限配置">19. 静态原型验证与权限配置</a></li>
+<li><a href="#20-工作台交付与综合入口接入">20. 工作台交付与综合入口接入</a></li>
+<li><a href="#21-自动取数与代理协同的-SOP-落地">21. 自动取数与代理协同的 SOP 落地</a></li>
+<li><a href="#22-内容生产审批与内网部署路径">22. 内容生产审批与内网部署路径</a></li>
+<li><a href="#23-总结与行动建议">23. 总结与行动建议</a></li>
+<li><a href="#24-图表索引">24. 图表索引</a></li></ul></div><h1 id="企业AI岗位体系建设与智能工作流全链路落地">企业AI岗位体系建设与智能工作流全链路落地</h1>
+<figure class="figbox" data-visual-id="ov-01" data-visual-type="总览｜四层要点卡版式" data-visual-title="全文要点总览" data-visual-relation="以岗位为中心建设智能体、知识库与工作台，并用SOP串联多岗位自动化。" data-visual-source="企业应培养懂业务的内部AI FDE，以成熟Skill封装岗位经验，并由人审核关键节点。" data-visual-design="四层要点卡版式" data-visual-role="overview" data-visual-basis="{&quot;thesis&quot;:{&quot;text&quot;:&quot;岗位化智能体与本地知识库是自动化落地基础&quot;,&quot;basis&quot;:&quot;企业应培养懂业务的内部AI FDE，以成熟Skill封装岗位经验，并由人审核关键节点。&quot;},&quot;metrics&quot;:[{&quot;value&quot;:&quot;1.5秒&quot;,&quot;label&quot;:&quot;九表核算&quot;,&quot;basis&quot;:&quot;九表核算约1.5秒，几十万行数据数秒完成&quot;},{&quot;value&quot;:&quot;5.26秒&quot;,&quot;label&quot;:&quot;测试总耗时&quot;,&quot;basis&quot;:&quot;约两秒出结果，测试总耗时5.26秒&quot;},{&quot;value&quot;:&quot;99%&quot;,&quot;label&quot;:&quot;主图成功率&quot;,&quot;basis&quot;:&quot;计算分析零错误；主图：99%；详情页：95%；短视频：80%&quot;},{&quot;value&quot;:&quot;180张&quot;,&quot;label&quot;:&quot;图片处理量&quot;,&quot;basis&quot;:&quot;单张处理成功率≥90%，180张允许失败≤2张&quot;}],&quot;items&quot;:[{&quot;title&quot;:&quot;终局与路径&quot;,&quot;text&quot;:&quot;同步建设工具、路径与岗位协作机制&quot;,&quot;basis&quot;:&quot;企业须同步建设AI工具、落地路径与岗位协作机制。&quot;},{&quot;title&quot;:&quot;岗位工作台&quot;,&quot;text&quot;:&quot;按岗位封装智能体并分配权限&quot;,&quot;basis&quot;:&quot;按岗位封装AI Agent并分配权限，员工可在工作台推进任务。&quot;},{&quot;title&quot;:&quot;本地知识库&quot;,&quot;text&quot;:&quot;沉淀方法论与企业事实&quot;,&quot;basis&quot;:&quot;本地沉淀方法论，读取企业资料，驱动大模型稳定完成制图。&quot;},{&quot;title&quot;:&quot;主控智能体&quot;,&quot;text&quot;:&quot;串联多岗位并传递上步产出&quot;,&quot;basis&quot;:&quot;主控Agent按SOP节点串联多岗位Agent，并将上步产出作为下一步输入。&quot;},{&quot;title&quot;:&quot;工具与原型&quot;,&quot;text&quot;:&quot;先验证流程再分阶段开发&quot;,&quot;basis&quot;:&quot;先跑通完整流程并按任务类型选工具，再分阶段建设可操作工作台。&quot;},{&quot;title&quot;:&quot;审批与部署&quot;,&quot;text&quot;:&quot;先跑通岗位再迭代复制&quot;,&quot;basis&quot;:&quot;建立SOP并先跑通一两个岗位，再迭代复制全公司。&quot;}],&quot;path&quot;:[{&quot;label&quot;:&quot;明确终局与试点&quot;,&quot;basis&quot;:&quot;先选品牌和经营部门试点，再逐步扩岗&quot;},{&quot;label&quot;:&quot;梳理岗位与经验&quot;,&quot;basis&quot;:&quot;逐个岗位访谈，将方法、样本与判断标准封装为AI工作界面。&quot;},{&quot;label&quot;:&quot;建设知识与智能体&quot;,&quot;basis&quot;:&quot;访谈员工梳理流程，将方法数字化并写入本地文件&quot;},{&quot;label&quot;:&quot;验证并扩展自动化&quot;,&quot;basis&quot;:&quot;运行100至1000次且成功率达到较高水平后转自动化&quot;}]}"><svg class="figsvg" viewBox="0 0 900 527" role="img" aria-label="全文要点总览" xmlns="http://www.w3.org/2000/svg"><rect x="30.0" y="30.0" width="840.0" height="58.4" rx="10" fill="var(--ldp-accent-soft)" stroke="var(--ldp-line-accent)"/><text x="450.0" y="65.6" text-anchor="middle" font-size="19" font-weight="600" fill="var(--ldp-text)">岗位化智能体与本地知识库是自动化落地基础</text><rect x="30.0" y="106.4" width="199.5" height="84.0" rx="9" fill="var(--ldp-surface-2)" stroke="var(--ldp-line)"/><text x="129.8" y="143.7" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ldp-accent)">1.5秒</text><text x="129.8" y="168.6" text-anchor="middle" font-size="13" fill="var(--ldp-muted)">九表核算</text><rect x="243.5" y="106.4" width="199.5" height="84.0" rx="9" fill="var(--ldp-surface-2)" stroke="var(--ldp-line)"/><text x="343.2" y="143.7" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ldp-accent)">5.26秒</text><text x="343.2" y="168.6" text-anchor="middle" font-size="13" fill="var(--ldp-muted)">测试总耗时</text><rect x="457.0" y="106.4" width="199.5" height="84.0" rx="9" fill="var(--ldp-surface-2)" stroke="var(--ldp-line)"/><text x="556.8" y="143.7" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ldp-accent)">99%</text><text x="556.8" y="168.6" text-anchor="middle" font-size="13" fill="var(--ldp-muted)">主图成功率</text><rect x="670.5" y="106.4" width="199.5" height="84.0" rx="9" fill="var(--ldp-surface-2)" stroke="var(--ldp-line)"/><text x="770.2" y="143.7" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ldp-accent)">180张</text><text x="770.2" y="168.6" text-anchor="middle" font-size="13" fill="var(--ldp-muted)">图片处理量</text><rect x="30.0" y="208.4" width="411.0" height="65.0" rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/><text x="43.0" y="232.7" font-size="15" font-weight="600" fill="var(--ldp-text-mid)">终局与路径</text><text x="43.0" y="269.1" font-size="13" fill="var(--ldp-text-soft)">同步建设工具、路径与岗位协作机制</text><rect x="459.0" y="208.4" width="411.0" height="65.0" rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/><text x="472.0" y="232.7" font-size="15" font-weight="600" fill="var(--ldp-text-mid)">岗位工作台</text><text x="472.0" y="269.1" font-size="13" fill="var(--ldp-text-soft)">按岗位封装智能体并分配权限</text><rect x="30.0" y="287.5" width="411.0" height="65.0" rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/><text x="43.0" y="311.8" font-size="15" font-weight="600" fill="var(--ldp-text-mid)">本地知识库</text><text x="43.0" y="348.1" font-size="13" fill="var(--ldp-text-soft)">沉淀方法论与企业事实</text><rect x="459.0" y="287.5" width="411.0" height="65.0" rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/><text x="472.0" y="311.8" font-size="15" font-weight="600" fill="var(--ldp-text-mid)">主控智能体</text><text x="472.0" y="348.1" font-size="13" fill="var(--ldp-text-soft)">串联多岗位并传递上步产出</text><rect x="30.0" y="366.5" width="411.0" height="65.0" rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/><text x="43.0" y="390.8" font-size="15" font-weight="600" fill="var(--ldp-text-mid)">工具与原型</text><text x="43.0" y="427.2" font-size="13" fill="var(--ldp-text-soft)">先验证流程再分阶段开发</text><rect x="459.0" y="366.5" width="411.0" height="65.0" rx="9" fill="var(--ldp-surface)" stroke="var(--ldp-line-soft)"/><text x="472.0" y="390.8" font-size="15" font-weight="600" fill="var(--ldp-text-mid)">审批与部署</text><text x="472.0" y="427.2" font-size="13" fill="var(--ldp-text-soft)">先跑通岗位再迭代复制</text><rect x="30.0" y="449.6" width="184.5" height="47.7" rx="9" fill="var(--ldp-tint-a)" stroke="var(--ldp-line-strong)"/><text x="122.2" y="477.9" text-anchor="middle" font-size="15" fill="var(--ldp-text-mid)">明确终局与试点</text><line x1="222.5" y1="473.4" x2="233.5" y2="473.4" stroke="var(--ldp-line-strong)" stroke-width="2"/><polygon points="240.5,473.4 232.5,468.4 232.5,478.4" fill="var(--ldp-line-strong)"/><rect x="248.5" y="449.6" width="184.5" height="47.7" rx="9" fill="var(--ldp-tint-a)" stroke="var(--ldp-line-strong)"/><text x="340.8" y="477.9" text-anchor="middle" font-size="15" fill="var(--ldp-text-mid)">梳理岗位与经验</text><line x1="441.0" y1="473.4" x2="452.0" y2="473.4" stroke="var(--ldp-line-strong)" stroke-width="2"/><polygon points="459.0,473.4 451.0,468.4 451.0,478.4" fill="var(--ldp-line-strong)"/><rect x="467.0" y="449.6" width="184.5" height="47.7" rx="9" fill="var(--ldp-tint-a)" stroke="var(--ldp-line-strong)"/><text x="559.2" y="477.9" text-anchor="middle" font-size="15" fill="var(--ldp-text-mid)">建设知识与智能体</text><line x1="659.5" y1="473.4" x2="670.5" y2="473.4" stroke="var(--ldp-line-strong)" stroke-width="2"/><polygon points="677.5,473.4 669.5,468.4 669.5,478.4" fill="var(--ldp-line-strong)"/><rect x="685.5" y="449.6" width="184.5" height="47.7" rx="9" fill="var(--ldp-tint-a)" stroke="var(--ldp-line-strong)"/><text x="777.8" y="477.9" text-anchor="middle" font-size="15" fill="var(--ldp-text-mid)">验证并扩展自动化</text></svg><div class="fig-insight">企业应以岗位流程为边界，把经验沉淀为本地知识资产，再通过智能体和工作台实现协作。自动化应先验证单次流程与稳定成功率，关键节点保留人工审核。</div><figcaption class="fig-note">单位：%</figcaption></figure>
+<h2 id="1-企业AI落地需明确终局与路径">1. 企业AI落地需明确终局与路径</h2>
+<h3 id="11-企业AI落地须贯通终局路径与执行">1.1 企业AI落地须贯通终局路径与执行</h3>
+<figure class="figbox" id="fig-1" data-figure-number="1" data-visual-id="lf-01" data-visual-type="时间线｜横向时间轴节点图" data-visual-title="终局、路径与执行缺一不可" data-visual-relation="企业AI落地须以终局为牵引，依次完成路径规划与执行验证，形成完整闭环。" data-visual-source="企业应先明确AI落地终局，再规划推进路径并建立执行能力，形成完整闭环。" data-visual-design="横向时间轴节点图" data-visual-variant="horizontal"><div class="fig-v-horizontal"><svg class="figsvg" viewBox="0 0 900 140" role="img" aria-label="时间线" xmlns="http://www.w3.org/2000/svg"><line x1="83.0" y1="60.4" x2="824.5" y2="60.4" stroke="var(--ldp-axis)" stroke-width="3"/><circle cx="99.0" cy="60.4" r="9" fill="var(--ldp-accent)"/><text x="99.0" y="34.4" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ldp-accent-strong)">第一步</text><text x="99.0" y="90.4" text-anchor="middle" font-size="15" fill="var(--ldp-ink)">明确目的地，看见终局</text><circle cx="453.8" cy="60.4" r="9" fill="var(--ldp-accent)"/><text x="453.8" y="34.4" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ldp-accent-strong)">第二步</text><text x="453.8" y="90.4" text-anchor="middle" font-size="15" fill="var(--ldp-ink)">规划从当前阶段通往终局的路</text><text x="453.8" y="112.4" text-anchor="middle" font-size="15" fill="var(--ldp-ink)">径</text><circle cx="808.5" cy="60.4" r="9" fill="var(--ldp-accent)"/><text x="808.5" y="34.4" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ldp-accent-strong)">第三步</text><text x="808.5" y="90.4" text-anchor="middle" font-size="15" fill="var(--ldp-ink)">具备相应的执行能力</text></svg></div><div class="fig-insight">先定义企业AI落地的终局，再据此规划推进路径并建立执行能力，才能让AI真正融入日常经营。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>企业应先明确AI落地终局，再规划推进路径并建立执行能力，形成完整闭环。</p>
+<h4 id="111-企业AI落地必须先定义终局再规划路径">1.1.1 企业AI落地必须先定义终局再规划路径</h4>
+<p>企业应以目标为牵引，形成从终局定义、路径规划到执行验证的完整闭环。</p>
+<p>对企业主和企业家而言，最核心的是明确团队目标及目标所在。</p>
+<p>这就像开车一样，驾驶者必须先看到目的地，清楚自己想达到什么，并真正相信那就是自己要实现的结果。掌握驾驶和操作方法并非关键，更重要的是知道自己要往哪里走，以及如何到达。</p>
+<p>实现目标可分为三个步骤：</p>
+<ol>
+<li><strong>明确目的地，看见终局。</strong>  </li>
+</ol>
+<p>   企业需要设想终局状态。例如，普通员工每天打开电脑后，如何利用AI辅助工作。普通员工是企业中人数最多、规模最大的群体，老板需要掌握相关权限，并在AI系统中设计相应的经营结构。</p>
+<ol>
+<li><strong>规划从当前阶段通往终局的路径。</strong>  </li>
+</ol>
+<p>   看清终局后，先对现状进行定位，再规划到达终局的具体路线。整个过程需要分级推进，明确哪些步骤不能省略、哪些是必须经过的环节，以及需要避开的坑。</p>
+<ol>
+<li><strong>具备相应的执行能力。</strong>  </li>
+</ol>
+<p>   知道每个步骤具体应该怎么做，也必须具备完成这些步骤的能力。企业可以把目标、路径和执行方法带入自己的经营体系中，通过现场演示和案例验证实际效果。</p>
+<p>这三个步骤构成从目标定义到路径规划、再到执行落地的完整闭环，终局、路径与能力缺一不可。</p>
+<p>企业实现AI落地的终局，可以从新员工入职第一天开始设计。新员工进入公司后，需要知道如何加入团队工作、如何使用公司的AI体系。只要配备一台普通电脑和一个员工账号，就能直接完成工作，并非每个人都必须先学会AI才能开始工作。</p>
+<p>AI迟早会像水和电一样成为基础设施，企业现在也正在把AI建设成企业的基础能力。</p>
+<h4 id="112-AI应成为岗位基础设施并重构协作机制">1.1.2 AI应成为岗位基础设施并重构协作机制</h4>
+<p>就像使用电饭煲无须自己制造电饭煲，通电后即可使用一样，普通员工无须理解AI，也能借助AI开展工作。背后的AI体系由企业自行搭建，普通人只需使用已经建好的工具。</p>
+<p>员工每天上班后的第一件事，是使用自己的账号和密码进入工作台，再找到需要处理的工作。例如，设计师打开工作台后，会看到需要审核的主图任务，可以针对已完成的图片提出修改意见，再交由相关人员调整，整个过程如同人与人直接交流。</p>
+<p>运营人员则可以在看板上查看推广费用是否已经计入和扣除，以及当前经营是盈利还是亏损。这些数据来自相关后台，系统会自动完成处理，运营人员无须逐一指挥。</p>
+<p>工作台可以接入多个平台或岗位。例如，负责内容工作的同事进入其工作台后，可以查看已经审核通过的稿件，或者按照指定选题撰写新内容，再交给下一位同事发布。相关操作全部通过界面完成。</p>
+<p>员工通过自己的账号登录工作台后，只能看到自己负责的岗位和权限。很多企业按产品线组织人员，一名员工负责一条产品线时，整个产品线的KPI都由其承担。</p>
+<p>这种组织方式容易产生部门冲突。例如，运营人员不认可设计师的方案，认为其影响点击率；设计师则认为运营人员不懂设计。双方会围绕需求和标准反复争执，但设计师通常更关注产品线KPI。</p>
+<p>因此，企业推进AI落地不能只解决工具使用问题，还应明确终局、规划路径，并建立相应的岗位协作机制。工具、路径与协作机制需要同步推进，才能让AI真正融入企业日常经营。</p>
+<h2 id="2-AI工作台按岗位组织与权限管理">2. AI工作台按岗位组织与权限管理</h2>
+<h3 id="21-岗位自驱让经营任务持续流转">2.1 岗位自驱让经营任务持续流转</h3>
+<figure class="figbox" id="fig-2" data-figure-number="2" data-visual-id="lf-02" data-visual-type="流程｜箭头串联步骤图示" data-visual-title="按先后顺序串联的环节" data-visual-relation="各环节按先后顺序串联，形成一条可执行主线" data-visual-source="系统应按岗位而非个人组织AI能力。企业中的大量岗位能力都应封装为相应的AI Agent，避免直接按个人组织AI能力造成职责混乱。" data-visual-design="箭头串联步骤图示" data-visual-variant="custom"><div class="fig-v-custom"><svg class="figsvg" viewBox="0 0 866 264" role="img" aria-label="流程" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ldpArrow-lf-02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ldp-accent)"/></marker></defs><path d="M198 53.0 L228 53.0" stroke="var(--ldp-accent)" stroke-width="2.5" marker-end="url(#ldpArrow-lf-02)"/><path d="M416 53.0 L446 53.0" stroke="var(--ldp-accent)" stroke-width="2.5" marker-end="url(#ldpArrow-lf-02)"/><path d="M634 53.0 L664 53.0" stroke="var(--ldp-accent)" stroke-width="2.5" marker-end="url(#ldpArrow-lf-02)"/><rect x="20" y="14" width="172" height="78" rx="10" fill="var(--ldp-tint-b)" stroke="var(--ldp-line-strong)" stroke-width="1.5"/><text x="106.0" y="44" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">工作台按岗位开放操作入</text><text x="106.0" y="65" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">口</text><rect x="238" y="14" width="172" height="78" rx="10" fill="var(--ldp-tint-b)" stroke="var(--ldp-line-strong)" stroke-width="1.5"/><text x="324.0" y="44" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">统一呈现任务进度</text><rect x="456" y="14" width="172" height="78" rx="10" fill="var(--ldp-tint-b)" stroke="var(--ldp-line-strong)" stroke-width="1.5"/><text x="542.0" y="44" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">素材生成与经营分析</text><rect x="674" y="14" width="172" height="78" rx="10" fill="var(--ldp-tint-b)" stroke="var(--ldp-line-strong)" stroke-width="1.5"/><text x="760.0" y="44" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">支持跨场景协同处理</text><rect x="20" y="138" width="172" height="78" rx="10" fill="var(--ldp-tint-b)" stroke="var(--ldp-line-strong)" stroke-width="1.5"/><text x="106.0" y="168" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">经营与运营可以自行推进</text><text x="106.0" y="189" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ldp-accent-strong)">业务</text></svg></div><div class="fig-insight">各环节按先后顺序串联，形成一条可执行主线</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>工作台按岗位开放操作入口，统一呈现任务进度、素材生成与经营分析，支持跨场景协同处理。</p>
+<h4 id="211-工作台统一承接岗位任务并支持远程协作">2.1.1 工作台统一承接岗位任务并支持远程协作</h4>
+<p>经营与运营可以自行推进业务。主图由制作人员自行完成，经营工作台负责排布数据、管理商品生命周期和推广。运营人员登录后进入对应工作台，查看主图制作进度、未完成环节、待修改位置，以及已制作完成并投入运行的任务。</p>
+<p>工作台提供统一操作入口。运营人员登录后找到相应工作台，按步骤操作并查看进度，AI在后台执行具体任务。对于内容平台，用户可以查看待办任务、已完成的选题、发布状态、小红书文案、公众号文章、短信品等内容，并预览生成结果。</p>
+<p>主图工作台集中展示所有主图任务的完成进度。例如，某款身体护理产品的主图制作案例中，可以查看已完成图片、仍有问题图片，以及是否需要制作新品或批量处理商品。</p>
+<p>界面不直接展示AI按钮。用户完成相应操作后，AI能力会自动运行。</p>
+<p>详情页制作流程以产品资料为基础。输入产品资料和一张审核图，即可生成整套详情页。若发现某张图片有问题，可以点名要求现场修改。全部确认无误并审核通过后，负责上架的岗位即可接收整套素材并完成图片审核。</p>
+<p>经营数据支持自动化采集、处理和分析。系统可设置定时任务，如每天凌晨两点自动获取前一日数据并运行分析。</p>
+<p>运营人员上班后打开工作台，即可查看各平台前一天的推广盈亏情况。例如，拼多多和淘宝推广盈利、抖音推广亏损，整体仅有少量盈利。这些结果可用于指导当天计划调整。</p>
+<p>员工不在办公室时，也可以通过手机或Pad远程使用工作台继续处理任务。员工无需额外安装软件，只要有一台能够联网的设备，即可执行公司分配给相应岗位的工作。</p>
+<h4 id="212-按岗位封装智能能力并依授权分配">2.1.2 按岗位封装智能能力并依授权分配</h4>
+<p>企业应以岗位为边界组织智能体，通过授权后台将能力配置给成员。</p>
+<p>系统应按岗位而非个人组织AI能力。企业中的大量岗位能力都应封装为相应的AI Agent，避免直接按个人组织AI能力造成职责混乱。</p>
+<p>一个岗位可由一个或多个AI Agent共同承接。例如，内容岗位可封装为具备选题、写文本和制作内容的最小执行单元。</p>
+<p>系统按照岗位而不是按照个人组织AI能力。一个岗位可以由一个或多个AI Agent共同承接，例如内容岗位可以封装为具备选题、写文本和制作内容的最小执行单元。</p>
+<p>直接按个人组织AI能力容易造成职责混乱，因此企业中的大量岗位能力都应封装为相应的AI Agent。</p>
+<p>已接入的岗位包括：</p>
+<ul>
+<li>总助理：负责公司经营分析、决策推导、推演沙盘、客户合作、知识体系和思维能力管理。</li>
+<li>内容中台：负责选题、文本写作及各平台内容生产，包括图文、短视频、小红书、视频和抖音内容。</li>
+<li>主图设计：负责主图相关任务及进度管理。</li>
+<li>售前处理：负责售前相关业务。</li>
+<li>小红书工作台：负责小红书内容生产与运营。</li>
+<li>创作平台“苏打”：负责相应的内容创作业务。</li>
+<li>羽绒服马甲主图生产：负责相应产品的主图生产。</li>
+<li>电商订单运营集成统计：负责订单运营与集成统计。</li>
+<li>其他业务岗位：包括测评、详情页等岗位工作台。</li>
+</ul>
+<p>管理后台的核心逻辑是接入各项岗位能力，再将能力分配给对应成员。员工登录后即可在授权范围内完成各项工作。</p>
+<h2 id="3-岗位智能体授权与工作台架构">3. 岗位智能体授权与工作台架构</h2>
+<p>企业可以将现有岗位能力改造成独立的岗位智能体，覆盖主图、运营推广数据等不同方向。每个岗位对应一套独立的操作界面、知识体系、工作流程和交互方式，并统一接入综合工作台。</p>
+<h3 id="31-岗位授权与多端智能体工作台">3.1 岗位授权与多端智能体工作台</h3>
+<p>围绕人员与岗位权限配置、员工工作台操作及网页端与移动端协同，说明岗位智能体的构成方式，并通过演示与实际应用场景展现其落地效果。</p>
+<h4 id="311-人员与岗位授权">3.1.1 人员与岗位授权</h4>
+<p>完成岗位能力建设后，管理人员并完成人员与岗位的绑定：</p>
+<ul>
+<li>管理员将公司人员纳入系统。</li>
+<li>根据员工职责，将相应的工作材料和工作能力授权给对应人员。</li>
+<li>员工只能使用自己获授权的岗位能力。</li>
+<li>即使管理员已经授权，若某项能力未完整配置或未传递给相关人员，对方仍无法查看或使用。</li>
+</ul>
+<p><strong>权限既决定能否进入岗位，也包括岗位内部的具体操作权限。</strong>例如，某个内容岗位可以查看工作内容和发布内容，但没有生产作品的权限，只有发布权限。管理员或负责人负责统一配置和管理这些权限。</p>
+<h4 id="312-员工工作台的使用方式">3.1.2 员工工作台的使用方式</h4>
+<p>员工登录自己的账号后，可以查看管理员分配给自己的岗位能力，并将其添加到自己的工作台中。常用能力可直接显示在工作台界面中，不常用能力也可保留配置，但不在界面中突出显示。配置完成后，左侧菜单会显示已加入的各个岗位。</p>
+<p><strong>不同岗位对应不同的业务界面。</strong>具体包括：</p>
+<ul>
+<li>创作平台承载做图、做短视频等能力，并接入相关创作工具。</li>
+<li>销售数据处理用于处理 ERP 对账等业务。</li>
+<li>小红书内容创作进入小红书相关界面。</li>
+<li>马甲主图制作进入对应的商品图制作界面。</li>
+<li>订单测算、补货测算及不同类型主图制作，分别进入各自的操作入口。</li>
+<li>推广毛利测算用于查看各平台推广后的每日毛利数据。</li>
+</ul>
+<p><strong>虽然各岗位的界面不同，但交互逻辑一致。</strong>员工登录系统后，可直接调用自己负责的岗位能力，无需接触后台配置。</p>
+<h4 id="313-岗位智能体的构成">3.1.3 岗位智能体的构成</h4>
+<p>每个岗位都可以配置一个独立的岗位智能体页面。该页面按照具体岗位的职责设计，包含岗位所需的知识、工作流程和交互方式。不同岗位的操作界面可以不同，但整体设计逻辑保持一致。</p>
+<p>企业需要把公司的每一个岗位都改造成这种独立页面，再统一接入综合工作台，并配置相应权限体系。员工完成授权后，即可调用自己负责的岗位。</p>
+<p>第 4 阶段的两类独立工作台都面向单个岗位：岗位独立 Agent 工作台与 SOP 工作台；第 5 阶段再用综合工作台统一管理入口和权限。企业可以直接从私有岗位 Agent 起步，多岗位需要接力时才增加可选的 3.5 阶段。</p>
+<h4 id="314-网页端与移动端使用">3.1.4 网页端与移动端使用</h4>
+<p>员工登录后使用的是已经配置好的岗位工作台，看不到后台配置内容。员工只需具备联网条件，通过网页和浏览器访问系统地址即可工作，无需在电脑上安装其他办公工具，也不需要 VPN。</p>
+<p>AI 能力和资料存储等运行能力均部署在公司服务器上。员工既可以使用电脑，也可以使用手机进入同一套系统。</p>
+<ul>
+<li>员工端只装浏览器：能从电脑进入，手机可用已适配的功能；能直连工作台时，终端无需另配 VPN。</li>
+<li>企业集中维护：员工不必逐台安装 CodeX、豆包、千问办公、WorkBuddy、即梦或可灵等工具。</li>
+<li>按任务决定配置：算力装在真正运行任务的地方，外部模型和工具由企业主机接入。</li>
+</ul>
+<h4 id="315-演示系统与实际应用">3.1.5 演示系统与实际应用</h4>
+<p>目前展示的是一套模拟静态交互系统，可以体验管理端如何配置权限、员工如何调用不同岗位，以及完整业务流程和交互方式，但尚未接入真实运行能力。</p>
+<p>演示账号为管理员权限，已配置全部岗位权限，也可以自行修改。管理员端完成相关配置后，员工端即可按授权使用对应岗位。最终目标是让员工通过统一入口进入专业岗位，或进入需要多人交接的协作流程。</p>
+<h2 id="4-多端协作与本地部署体系">4. 多端协作与本地部署体系</h2>
+<h3 id="41-本地部署打通岗位协作并沉淀经验">4.1 本地部署打通岗位协作并沉淀经验</h3>
+<figure class="figbox" id="fig-3" data-figure-number="3" data-visual-id="lf-03" data-visual-type="步骤卡｜圆点步骤清单版式" data-visual-title="岗位认证打通协作并沉淀经验" data-visual-relation="权限分工、自动流转与经验封装共同降低协作门槛，并让业务标准持续传承。" data-visual-source="岗位权限、工作流转与经验封装共同降低协作门槛。" data-visual-design="圆点步骤清单版式" data-visual-variant="custom"><div class="fig-v-custom"><ol class="fig-steps"><li><span class="st">私有岗位 Agent 承担专业工作</span><br><span class="sd">员工端负责执行工作，管理者清楚任务分工。</span></li><li><span class="st">各岗位流程可以直接打通</span><br><span class="sd">设计人员完成图片后，任务会自动流转给商家岗位；商家开始工作后，再自动流转给多推广岗位或管理生命周期岗位。</span></li><li><span class="st">业务经验可封装进企业 Agent</span><br><span class="sd">新人即使经验不足，只需会操作界面即可完成工作，从而降低人员能力门槛和设备使用门槛。</span></li></ol></div><div class="fig-insight">私有岗位 Agent 承担专业工作并纳入可追溯的本地流程，企业经验可封装复用，新人也能按标准完成工作。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>私有岗位 Agent 明确分工与权限，任务自动流转并记录执行过程，企业经验得以封装复用。</p>
+<h4 id="411-岗位-Agent-打通协作并沉淀业务经验">4.1.1 岗位 Agent 打通协作并沉淀业务经验</h4>
+<p>岗位权限、工作流转与经验封装共同降低协作门槛。</p>
+<p>私有岗位 Agent 承担专业工作。员工端负责执行工作，管理者清楚任务分工。系统记录员工每日完成的工作量、消耗的算力和工作次数，员工无需自行编写日报。</p>
+<p>系统会记录任务完成与未完成情况。例如原定完成 20 张图，实际完成 15 张时，剩余 5 张及任务中断状态均会被记录。</p>
+<p>引入该体系后，各岗位流程可以直接打通。设计人员完成图片后，任务会自动流转给上架岗位；商家开始工作后，再自动流转给推广岗位或管理生命周期岗位。</p>
+<p><strong>企业还可通过对比成熟工作方式与团队现状，检查标准能否传承、老板是否仍需等待员工手工拼报表，以及问题能否追溯。</strong></p>
+<p>业务经验可封装进企业 Agent，新人即使经验不足，只需会操作界面即可完成工作，从而降低人员能力门槛和设备使用门槛。</p>
+<p>登录时使用管理员分配的账号和密码，员工只能获得管理员分配的权限。即使拿到链接，没有相应权限也无法访问相关工作内容。通过权限认证后，员工将进入独立 Agent 工作台；复杂的 SOP 工作台则对应一套完整的多岗位协作流程。</p>
+<p>私有岗位 Agent 承担专业工作。企业本地资产中的业务流程、知识库、岗位技能、数据和交付记录等，均存放在企业服务器上，不上传云端，采用本地部署模式。</p>
+<h4 id="412-本地部署兼顾数据安全与流程自动衔接">4.1.2 本地部署兼顾数据安全与流程自动衔接</h4>
+<p>本地运行承载专业工作，自动流转减少群聊传递造成的信息损耗。</p>
+<p>服务器承担本地推理与运算，生图、生视频及内容生态等工作均由本地服务器完成，因此企业资料不上传云端，可以降低泄密风险。</p>
+<p>员工端主要负责执行工作，管理者则清楚谁负责什么。系统会保留员工在岗位上每天完成的工作量、消耗的算力以及工作次数。</p>
+<p>员工无需自行编写日报，系统会记录完成与未完成的任务，例如原定完成 20 张图，实际完成 15 张时，剩余 5 张及任务中断状态均会被记录。</p>
+<p>这套体系能够解决企业依赖群聊传递业务资料的痛点。</p>
+<p>传统模式下，每人分别使用豆包、即梦、Claude 等工具，完成工作后在群内发送资料并转交下一岗位；一个公司可能存在几十个群，同一事项多次轮转，查找资料耗时较长，找到的资料还可能已经过期。</p>
+<p>引入该体系后，各岗位流程可以直接打通。设计人员完成图片后，任务会自动流转给上架岗位；商家开始工作后，再自动流转给推广岗位或管理生命周期岗位。</p>
+<h4 id="413-业务骨干应主导智能体系的建设与普及">4.1.3 业务骨干应主导智能体系的建设与普及</h4>
+<p>从实际业务切入，由内部人才推动建设，并明确使用者与建设者的职责边界。</p>
+<p>定时任务可在夜间抓取运营所需数据。运营人员第二天上班时可直接查看资料位置、报表解读及 Agent 或 AI 已经完成的数据分析结果，并据此作出运营决策。</p>
+<p>企业应以中端业务为主要切入点，因为这类企业数量最多。降低中端业务公司使用AI的门槛，能够显著释放企业生产力。企业需要选拔一批熟悉业务的人，培养成内部AI FDE。</p>
+<p>外部空降的AI FDE通常不了解企业业务，需要数月才能熟悉情况；内部懂业务的人才更适合承担这一角色。</p>
+<p>企业还可以将成熟工作方式与团队现状进行对比，检查新人接班时能否延续标准、老板是否仍需等待员工手工拼报表，以及各项问题能否追溯。</p>
+<p>业务经验可以封装进企业 Agent，新人即使缺少经验，只需会操作界面即可完成工作，由此降低人员能力门槛和设备使用门槛。</p>
+<p>建设这套体系时，应区分使用者和建设者两类角色。终端使用者不需要理解系统底层原理，类似使用电饭煲做饭的人只需会操作设备、把饭做熟，无需了解电饭煲如何制造或电网如何搭建；系统建设则由另一类人负责。</p>
+<h2 id="5-企业AI岗位分工与落地路径">5. 企业AI岗位分工与落地路径</h2>
+<h3 id="51-业务骨干应成为企业AI落地骨干">5.1 业务骨干应成为企业AI落地骨干</h3>
+<figure class="figbox" id="fig-4" data-figure-number="4" data-visual-id="lf-04" data-visual-type="叙事块｜原话引用卡片版式" data-visual-title="原话摘录" data-visual-relation="这段表述点出了本节要处理的核心问题与判断依据" data-visual-source="现成Skill把复杂能力封装成可直接使用的工具，例如把AI封装成操作界面。使用者不必编写底层代码，只需将相关Skill导入自己的界面即可。" data-visual-design="原话引用卡片版式" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-narrative"><div class="qt">现成Skill把复杂能力封装成可直接使用的工具，例如把AI封装成操作界面。使用者不必编写底层代码，只需将相关Skill导入自己的界面即可。</div></div></div><div class="fig-insight">这段表述点出了本节要处理的核心问题与判断依据</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>企业应以成熟工具赋能中端业务，并从熟悉业务的人才中培养AI FDE，推动人工智能融入实际工作流程。</p>
+<h4 id="511-业务骨干应成为企业AI落地的推动者">5.1.1 业务骨干应成为企业AI落地的推动者</h4>
+<p>企业内部引入AI通常涉及两类角色：</p>
+<ul>
+<li><strong>AI负责人或AI部门</strong>：类似企业的IT部门，负责把AI能力引入企业，并将成熟的数字工具转化为可供业务使用的能力。</li>
+<li><strong>AI FDE（Forward Deployed Engineer）</strong>：深入业务现场，把AI工具接入实际工作流程，帮助企业将其用起来。</li>
+</ul>
+<p>企业应以中端业务为主要切入点，因为这类企业数量最多。降低中端业务公司使用AI的门槛，能够显著释放企业生产力。</p>
+<p>企业需要选拔一批熟悉业务的人，培养成内部AI FDE。外部空降的AI FDE通常不了解企业业务，需要数月才能熟悉情况；内部懂业务的人才更适合承担这一角色。</p>
+<p>AI FDE并不需要掌握高深技术。通过成熟的AI与电商培训以及配套Skill，学习难度可以大幅降低。</p>
+<p>现成Skill把复杂能力封装成可直接使用的工具，例如把AI封装成操作界面。使用者不必编写底层代码，只需将相关Skill导入自己的界面即可。</p>
+<p>以商品图片和文案生成为例，普通员工的工作流程包括：</p>
+<ol>
+<li>打开AI操作界面。</li>
+<li>提交产品资料、商品介绍及图片等输入参数。</li>
+<li>选择目标人群。</li>
+<li>选择文案方案。</li>
+<li>确认并生成内容。</li>
+<li>查看评分和交付结果。</li>
+<li>对不合适的内容提出修改要求并重新生成。</li>
+</ol>
+<p>这套流程体现了“AI干活、人挑毛病”的协作方式。员工主要负责提交资料和做出判断；在关键节点及正式发布、上架前，仍需由人审核生产结果。</p>
+<p>批量处理时，可以同时输入多个产品的参数，让系统直接运行完成，无需在中途逐项审核。AI负责人的核心职责是处理企业中的每一个岗位，而非亲自执行具体操作。</p>
+<h4 id="512-本地沉淀经验可降低使用与交接门槛">5.1.2 本地沉淀经验可降低使用与交接门槛</h4>
+<p>将岗位经验封装为流程与工具，能减少操作负担并延续企业积累。</p>
+<ul>
+<li>梳理每个岗位的工作方法。</li>
+<li>把业务骨干的经验写成可复用的规则。</li>
+<li>将经验沉淀为工作流程、工具和Skill。</li>
+<li>明确每个岗位取得成功的标准。</li>
+</ul>
+<p><strong>这一模式的优势是降低员工的操作负担、使用门槛和电脑运行负担。</strong>员工电脑只需安装浏览器，即可从电脑端或手机端进入工作台，无需安装其他办公或 AI 软件。</p>
+<p>企业资料会持续沉淀在本地，并随新经验和新问题加入不断叠加优化。外部大模型或云端服务会将资料集中存储在供应商服务器上，账号被封后，资料可能无法继续使用。本地体系不受云端账号状态影响。</p>
+<p>身体乳主图设计规范有一万多字，主图文案规范也可能有一万多字。这些规范从产品事实中提炼，保存于员工电脑。</p>
+<p>再次制作同类图片时，系统先读取本地文件，再按既定要求设计。只要本地资料不丢失，即使更换账号或大模型，工作方式也不会改变。</p>
+<p>例如将模型从 GPT-5.5 更换为 DeepSeek，工作仍可完成。开源模型与闭源模型在能力上确实存在一定差异，前者可能执行速度较慢、交互体验略逊，但能够完成基本任务。</p>
+<ul>
+<li>封装AI能力，搭建岗位工作台。</li>
+<li>为员工完成授权，让员工直接使用相关工具。</li>
+</ul>
+<p>上述分工要求员工具备业务经验、失败教训和思考能力，仅会操作工具的人更容易被淘汰。AI在企业落地时，必然涉及组织架构调整和人员变化。企业应先明确推动者，通常需要一把手参与，并优先讨论组织架构和责任归属，再推进具体业务。</p>
+<p>对于企业而言，这套模式也较容易入手，因为熟练工的能力已被封装为可直接调用的Skill，相应的虚拟能力也无需重新从头开发。</p>
+<h4 id="513-明确设计规范才能获得稳定可用的产出">5.1.3 明确设计规范才能获得稳定可用的产出</h4>
+<p>设计标准决定生成质量，模型能力必须服务于既定规范。企业需先建立设计规范，明确核心购买理由的突出方式、营销资源的优先使用原则及主图、后图等视觉元素的变化规则。</p>
+<p>规范还应覆盖功效性表达、多利益点并列方式、画面占位大小和色彩，并针对具体产品及其产品线分别制定标准，避免仅提供适用于整个类目的通用规则。</p>
+<p><strong>这套规范来自达伦的成功实践，通过反复训练、提炼和验证形成。</strong>AI 协助制图时，需先读取规范并掌握相关设计方法，再执行任务。</p>
+<ul>
+<li>缺少规范时，大模型只能生成外观好看但没有点击保障的图片，或生成结果不一致。</li>
+<li>自由发挥即使执行一百次，也难形成稳定结果。</li>
+<li>要求模型严格按既定规范执行并只承担推理任务，才能提高一致性和可用性。</li>
+</ul>
+<p>岗位人员更替时，企业经验仍保留在 AI 中。新员工填写相同资料，就能得到与原员工相同的结果。员工的操作主要是点击按钮，因此新人与旧人的产出没有明显差异，岗位也更容易交接。</p>
+<p>企业通常不具备自建大模型的条件，宜部署第三方模型。</p>
+<ul>
+<li>购买服务器、进行模型微调和配置训练机成本较高，模型能力主要来自 GPT、Claude、DeepSeek、豆包等第三方服务。</li>
+<li>资料掌握在企业内部，推理能力使用外部模型；原模型服务中断或账号受限时，可更换模型与账号继续工作。</li>
+</ul>
+<p>生图、视频、图片处理和视频处理均可按需选用第三方工具或开源工具，企业不必自行开发每一项工具。</p>
+<p>可选工具包括即梦、可灵、Nano Banana、Image 2.6、Image 2.7、Midjourney 等。不同工具可用于不同任务，哪个工具效果更好就使用哪个。</p>
+<p>企业资料会持续沉淀在本地，并随着新经验和新问题的加入不断叠加优化。</p>
+<h4 id="514-企业核心资产应掌握在本地并保持可替换">5.1.4 企业核心资产应掌握在本地并保持可替换</h4>
+<p>企业自行保管长期资产，包括各岗位的 workflow、知识库、校验标准、版本、实时产品资料、实拍资料、成品、最终生产结果、组图、详情页、报表、销售报告和竞争策略，这些资料不上传云端。</p>
+<p><strong>执行流程是先读取设计图片规范并形成制图方案，再将完整规范和实拍图提交给制图工具。</strong></p>
+<p>制图工具只有生成能力，没有企业知识库，因此需提前准备提示词、实拍材料和设计规范。</p>
+<p>实际使用中可分别测试 ChatGPT、GPT-5.5、GPT-5.0 Pro、Image 2.7 等方案，再确定长期使用的工具。第三方工具可以自由替换，企业自己的资料和规范才是核心资产。</p>
+<p>使用外部大模型或云端服务时，资料集中存储在供应商服务器上，账号一旦被封，资料可能无法继续使用。本地体系则不受云端账号状态影响。</p>
+<p>即使大模型服务异常、账号被封或原模型停用，只需更换账号或模型即可继续运行，因为做事顺序、人工确认方式、例外与退回条件，以及产品事实、品类经验、验收标准等资料都存储在本地。</p>
+<p>例如，身体乳主图设计规范有一万多字，主图文案规范也可能有一万多字。这些文案规范从产品事实中提炼而来，并保存在员工电脑上。再次制作同类图片时，系统先读取本地文件，再按照既定要求进行设计。</p>
+<p>只要本地资料不丢失，即使更换账号或大模型，工作方式也不会改变。例如将模型从 GPT-5.5 更换为 DeepSeek，工作仍然可以完成；开源模型与闭源模型在能力上确实存在一定差异，前者可能执行速度较慢、交互体验略逊，但能够完成基本任务。</p>
+<h4 id="515-自动执行与持续盘点共同支撑岗位升级">5.1.5 自动执行与持续盘点共同支撑岗位升级</h4>
+<p>自动计算提升执行效率，岗位建设还需持续评估投入价值。</p>
+<p>小 E 可直接读取本地九张业务表，按既定规则计算，财务报表无需每次整批重新上传数据。</p>
+<ul>
+<li>过去需人工合并四个平台、九个店铺的推广数据，计入成本、退款等因素，计算扣除退款后的毛利和运营结果。</li>
+<li>整个过程需一，下午才能看到结果；现在由 AI Agent 自动执行，仅需约一点五秒，并可设置为半夜运行。</li>
+<li>单页版方案可原地完成计算，结果放在指定的运行文件夹中即可查看，不依赖云端排队。</li>
+</ul>
+<p>这套体系不使用大模型自带的知识库，只使用其推理能力。大模型通常不知道身体乳主图应该怎样设计，也未必了解具体产品如何提升点击率，但它可以通过读取企业沉淀的方法论掌握这些要求。</p>
+<p>身体乳方法论包括消费者心理分析、人群场景分析方法，以及消费者追问和购买动机的判断。例如，消费者会关注美白后是否显灰、熬夜后是否显黄、皮肤干燥问题、想提量但担心刺激，以及购买顾虑与理性决策等。</p>
+<p>企业AI岗位建设通常分为五个阶段。首先要评估这套体系是否值得建设，重点考虑人员更替、请假交接和新员工上手等场景：新人需要掌握多少种软件，才能完成第一项任务；相关设备由哪台机器负责运算，哪台机器只需打开页面即可工作；</p>
+<p>资产转为服务后，原有方法、样本和记录能否一并迁移；资源能否在新的体系中完成重复绘制、计算和外部服务接入。</p>
+<p>企业AI负责人应据此盘点现有流程，判断是否需要持续建设这套系统。</p>
+<p>以身体乳的手持图为例，主图设计需要读取身体乳的方法论。其中包括身体乳的用户场景分析、人群场景分析方法、消费者追问判断、购买动机分析、美白后显灰、熬夜后显黄、皮肤干燥，以及提量与刺激顾虑等内容，并针对身体乳这一具体品类分析消费者心理。</p>
+<h2 id="6-企业知识资产与大模型协作规范">6. 企业知识资产与大模型协作规范</h2>
+<p>企业需要先建立自身的设计规范，明确核心购买理由突出方式、营销资源的优先使用原则，以及主图、后图视觉元素的变化规则。</p>
+<p>规范还应覆盖功效性表达、多利益点并列方式、画面占位大小和色彩等内容。相关标准应针对具体产品及其产品线分别制定，避免仅提供适用于整个类目的通用规则。</p>
+<h3 id="61-知识资产与大模型协作规范">6.1 知识资产与大模型协作规范</h3>
+<figure class="figbox" id="fig-5" data-figure-number="5" data-visual-id="lf-05" data-visual-type="对照｜左右卡片对置版式" data-visual-title="核心资产与外部能力分工" data-visual-relation="企业应以内部资料和规范沉淀核心资产，并按需替换外部模型与制图工具。" data-visual-source="第三方工具可以自由替换，企业自己的资料和规范才是核心资产。" data-visual-design="左右卡片对置版式" data-visual-variant="mirror"><div class="fig-v-mirror"><div class="fig-two"><div><h4>内部知识资产的长期价值</h4><div class="it">先选择企业品牌部门和经营部门试点，由外部完成这两个部门的建设，再安排企业人员跟学。</div><div class="it">试点完成后，由内部人员推进其余工作，避免外部服务长期覆盖全部18个部门。</div></div><div><h4>第三方模型的成本与替代性</h4><div class="it">企业通常不具备自建大模型的条件。</div><div class="it">即使原模型服务中断或账号受限，也可以更换模型与账号继续工作。</div></div></div></div><div class="fig-insight">外部模型和工具可以替换，企业自己的资料和规范才是核心资产。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>围绕企业内部知识资产的长期价值、规范建立与验证，以及大模型、Agent、制图工具和内部服务器的选型部署与协作流程，构建可持续的智能化应用体系。</p>
+<h4 id="611-规范的建立与验证">6.1.1 规范的建立与验证</h4>
+<p><strong>通用产品通常只是接入大模型并外部套壳</strong>，缺少针对具体岗位和企业业务定制的规范，也未与企业访谈或一对一探讨业务开展方式。</p>
+<p>若仅花费299元或599元购买一年服务，效果可能与直接使用通用大模型工具没有明显区别。因此，应尽量避免停留或重复投入这一阶段。</p>
+<p>这套规范来自达伦的成功实践，通过反复训练、提炼和验证形成。AI 协助制图时，需要先读取这些规范，掌握相关设计方法后再执行任务。</p>
+<p>缺少规范时，大模型往往只能生成外观好看但没有点击保障的图片，或者每次生成结果都不一致。把任务完全交给模型自由发挥，即使执行一百次，也难以形成稳定结果。</p>
+<p>明确要求模型严格按照既定规范执行，只承担推理任务，才能提高输出的一致性和可用性。</p>
+<h4 id="612-内部知识资产的长期价值">6.1.2 内部知识资产的长期价值</h4>
+<p>北京这家公司应先在两个熟悉的领域试点，再逐步完成涉及18个部门及财务部门的全部建设。</p>
+<ul>
+<li>先选择企业品牌部门和经营部门试点，由外部完成这两个部门的建设，再安排企业人员跟学。</li>
+<li>试点完成后，由内部人员推进其余工作，避免外部服务长期覆盖全部18个部门。</li>
+</ul>
+<h4 id="613-第三方模型的成本与替代性">6.1.3 第三方模型的成本与替代性</h4>
+<p>企业通常不具备自建大模型的条件。部署第三方模型、购买服务器、进行模型微调和配置训练机都需要较高成本，因此模型能力主要来自 GPT、Claude、DeepSeek、豆包等第三方服务。</p>
+<p>资料掌握在企业内部，推理能力使用外部模型。即使原模型服务中断或账号受限，也可以更换模型与账号继续工作。</p>
+<h4 id="614-第三方工具的按需选用">6.1.4 第三方工具的按需选用</h4>
+<p>生图、视频、图片处理和视频处理同样可以按需选用第三方工具。可选工具包括即梦、可灵、Nano Banana、Image 2.6、Image 2.7、Midjourney 等，也可以使用开源工具。</p>
+<p>不同工具可分别用于不同任务，哪个工具效果更好就使用哪个，企业不必自行开发每一项工具。</p>
+<h4 id="615-大模型与制图工具的协作流程">6.1.5 大模型与制图工具的协作流程</h4>
+<p>实际执行时，先由大模型读取设计图片规范，形成相应的制图方案，再将完整规范和实拍图提交给制图工具。</p>
+<p>制图工具本身只有生成能力，没有企业知识库。因此，需要先准备提示词、实拍材料和设计规范。</p>
+<p>实际使用中可分别测试 ChatGPT、GPT-5.5、GPT-5.0 Pro、Image 2.7 等方案，再确定长期使用的工具。</p>
+<p>第三方工具可以自由替换，企业自己的资料和规范才是核心资产。</p>
+<h4 id="616-本地运行的效率优势">6.1.6 本地运行的效率优势</h4>
+<p><strong>本地运行能够进一步提升处理效率。</strong> 外部平台处理大型映射表和七十五万条数据时，通常需要上传并在云端运行。</p>
+<p>将 Excel 和相关 AI 标准存放在本机后，通过 Python 读取本地文件，可以在数秒内完成几十万行数据的处理。</p>
+<h4 id="617-AI-Agent-自动化核算">6.1.7 AI Agent 自动化核算</h4>
+<p>例如，小 E 可以直接读取本地九张业务表，按照既定规则进行计算。在财务报表反复核查时，无需每次整批重新上传数据。</p>
+<p>过去，人工需要合并四个平台、九个店铺的推广数据，并计入成本、退款等因素，计算扣除退款后的毛利和运营结果。整个过程需要一上午，下午才能看到结果。</p>
+<p>现在由 AI Agent 自动执行，仅需约一点五秒，并可设置为半夜运行。</p>
+<p>单页版方案可以原地完成计算，相关结果放在指定的运行文件夹中即可查看，不依赖云端排队。</p>
+<h4 id="618-内部服务器的部署价值">6.1.8 内部服务器的部署价值</h4>
+<p>同一份材料因此可以反复使用，无需每次上传和重新说明。</p>
+<p>若发现结果问题，可以在对应位置留下标记，直接调用相关数据进行核查。</p>
+<p>不同办公平台和不同会员等级通常都会受到云端任务排队与相关资源限制。将服务器部署在公司内部，可以减少这些外部限制。</p>
+<h2 id="7-企业AI岗位建设的五个阶段">7. 企业AI岗位建设的五个阶段</h2>
+<h3 id="71-企业AI岗位建设须评估价值并逐级推进">7.1 企业AI岗位建设须评估价值并逐级推进</h3>
+<figure class="figbox" id="fig-6" data-figure-number="6" data-visual-id="lf-06" data-visual-type="关系机制｜节点连线关系图" data-visual-title="企业AI岗位逐级推进" data-visual-relation="通用工具使用、通用智能体采购、岗位私有化、工作界面转化与授权系统接入构成递进路径。" data-visual-source="企业AI岗位建设通常分为五个阶段。" data-visual-design="节点连线关系图" data-visual-variant="custom"><div class="fig-v-custom"><svg class="figsvg" viewBox="0 0 900 190" role="img" aria-label="关系机制" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ldpArrow2-lf-06" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ldp-accent)"/></marker></defs><path d="M170.0 96.0 L220.0 96.0" stroke="var(--ldp-accent)" stroke-width="2" marker-end="url(#ldpArrow2-lf-06)"/><text x="195.0" y="138.0" text-anchor="middle" font-size="12" fill="var(--ldp-muted)">逐步推进</text><path d="M340.0 96.0 L390.0 96.0" stroke="var(--ldp-accent)" stroke-width="2" marker-end="url(#ldpArrow2-lf-06)"/><text x="365.0" y="138.0" text-anchor="middle" font-size="12" fill="var(--ldp-muted)">岗位私有化建设为核心</text><path d="M510.0 96.0 L560.0 96.0" stroke="var(--ldp-accent)" stroke-width="2" marker-end="url(#ldpArrow2-lf-06)"/><text x="535.0" y="138.0" text-anchor="middle" font-size="12" fill="var(--ldp-muted)">后续转化</text><path d="M680.0 96.0 L730.0 96.0" stroke="var(--ldp-accent)" stroke-width="2" marker-end="url(#ldpArrow2-lf-06)"/><text x="705.0" y="138.0" text-anchor="middle" font-size="12" fill="var(--ldp-muted)">接入授权系统</text><rect x="51.0" y="70.0" width="118" height="52" rx="10" fill="var(--ldp-tint-a)" stroke="var(--ldp-node-line)" stroke-width="1.5"/><text x="110.0" y="94.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">使用业务工具</text><rect x="221.0" y="70.0" width="118" height="52" rx="10" fill="var(--ldp-tint-a)" stroke="var(--ldp-node-line)" stroke-width="1.5"/><text x="280.0" y="94.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">采购通用智能体</text><rect x="391.0" y="70.0" width="118" height="52" rx="10" fill="var(--ldp-tint-a)" stroke="var(--ldp-node-line)" stroke-width="1.5"/><text x="450.0" y="94.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">建设企业私有AI</text><text x="450.0" y="113.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">岗位</text><rect x="561.0" y="70.0" width="118" height="52" rx="10" fill="var(--ldp-tint-a)" stroke="var(--ldp-node-line)" stroke-width="1.5"/><text x="620.0" y="94.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">将岗位转化为工作</text><text x="620.0" y="113.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">界面</text><rect x="731.0" y="70.0" width="118" height="52" rx="10" fill="var(--ldp-tint-a)" stroke="var(--ldp-node-line)" stroke-width="1.5"/><text x="790.0" y="94.0" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ldp-accent-strong)">接入授权系统</text></svg></div><div class="fig-insight">企业AI岗位建设应以私有化为核心，通过岗位访谈、样本校准和工作界面封装形成稳定能力，再接入授权系统并按业务复杂度采用人机协作。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>梳理企业AI岗位从工具使用、私有建设到体系落地的推进路径，强调价值评估与风险识别。</p>
+<h4 id="711-通用工具难以沉淀企业岗位价值">7.1.1 通用工具难以沉淀企业岗位价值</h4>
+<p>建设前需评估业务价值与迁移成本，并警惕通用智能体因缺乏岗位定制而无法形成实际成果。</p>
+<p>企业AI岗位建设通常分为五个阶段。值不值得建，先拿五项日常工作衡量：换人、上手、设备、资产、资源。</p>
+<p>首先要评估体系的建设价值，重点考察人员更替、请假交接和新员工上手等场景，明确完成第一项任务需要掌握多少种软件，以及相关设备由哪台机器负责运算、哪台机器只需打开页面即可工作。</p>
+<p>资产转为服务后，还需要确认原有方法、样本和记录能否一并迁移，以及资源能否在新的体系中完成重复绘制、计算和外部服务接入。企业AI负责人应据此盘点现有流程，判断是否需要持续建设这套系统。</p>
+<p>完成现状盘点后，还需确定从当前状态通往目标状态的最优路径，并识别实施过程中的风险。企业在推进时一般会经历以下阶段：</p>
+<ol>
+<li><strong>使用业务工具</strong>  </li>
+</ol>
+<p>   员工分散、离散地使用豆包、扣子等工具，或者使用办公软件与智能助手。各岗位独立使用工具，完成工具使用后再分别研究具体方法。</p>
+<ol>
+<li><strong>采购通用智能体</strong>  </li>
+</ol>
+<p>   通用智能体可能具备制图、响应式设计等能力。部分企业购买后虽然能够跑通流程，但上线后没有点击率和转化率，也没有形成实际业务成果。</p>
+<p>这些通用产品通常只是接入大模型并在外部套壳，缺少针对具体岗位和企业业务定制的规范，也没有与企业进行访谈，更没有一对一探讨业务如何开展。</p>
+<p>如果只花费299元或599元购买一年服务，其效果可能与直接使用通用大模型工具没有明显区别，因此应尽量避免停留或重复投入在这一阶段。</p>
+<h4 id="712-岗位私有化是人机协同落地核心">7.1.2 岗位私有化是人机协同落地核心</h4>
+<p>企业应以岗位私有化建设为核心，逐步推进工作界面与授权系统接入，并按业务复杂度选择人机协作。</p>
+<ol>
+<li><strong>建设企业私有AI岗位</strong>  </li>
+</ol>
+<p>   这是整个体系的核心，也是单一版本的基础。企业需要先把各岗位转化为AI岗位，完成这一步后，才能进入后续阶段。</p>
+<p>企业有多少岗位变成AI岗位，就意味着有多少项工作具备AI化条件。实际建设中不必一次覆盖所有岗位，可以逐步推进。</p>
+<p>北京有一家公司希望一次性完成全部建设，涉及18个部门，还包括财务部门。更可行的做法是先选择两个熟悉的领域试点，例如企业品牌部门和经营部门，由外部先完成这两个部门的建设，再安排企业人员跟学。</p>
+<p>试点完成后，由内部人员继续推进其余工作，避免外部服务长期覆盖全部18个部门。</p>
+<p>财务部门通常流程严谨、沟通成本较高，一些资深人员较为保守；部分95后财务从业者则相对容易沟通。涉及数据口径、金额或高标准结果时，还可能出现员工与建设人员意见不一致的情况，需要通过专业判断和大量样本进行校准。</p>
+<ol>
+<li><strong>将岗位转化为工作界面</strong>  </li>
+</ol>
+<p>   第三阶段完成后，下一步是把每个岗位转化为工作界面。岗位对应的方法、样本和判断标准被封装后，AI才能稳定完成相应任务。</p>
+<ol>
+<li><strong>接入授权系统</strong>  </li>
+</ol>
+<p>   在工作界面之上，再将岗位接入授权系统，由系统按照既定权限和流程完成操作。第三阶段完成后，后续转化相对直接，通过相应的智能体或流程即可推进，核心工作主要由AI自动处理。</p>
+<p>第三阶段是最关键、难度最高且最耗费人力的环节，需要企业AI负责人逐个岗位开展访谈，把岗位人员的经验封装进系统。人员访谈通常需要投入大量时间，尤其要处理运营人员对替代方案、指标口径和业务目标的分歧，并依据实际样本校准结果。</p>
+<p>此外，还有一条可选路径，即人机协作。该路径并非必选，适用于单个岗位已经完成建设、但业务流程较长的场景。</p>
+<h2 id="8-主控智能体驱动多岗位流程自动化">8. 主控智能体驱动多岗位流程自动化</h2>
+<p>多岗位协作涉及搜索、批处理及多个执行环节的依次流转。企业需要搭建多条不同的 SOP 运行图，并由主控 Agent 调度整张流程图。</p>
+<p>主控 Agent 负责控制全部节点，先调起第一步对应的 Agent。第一步完成后，再将第一步的产出作为输入，调用第二个 Agent 继续执行，从而自动跑完整条流程。</p>
+<p>如果流程中没有人审核，遇到需要人工判断的节点时，可以弹出人工确认环节，由人决定同意、不同意、选择 A、B、C，或者选择不做。这种方式相对死板。</p>
+<p>企业可以先完成左侧流程线；右侧流程线则可在单个 Agent 全部做好后再进行串联，但后者的难度更高。</p>
+<p>整套流程分为五个阶段：</p>
+<p>第一种是按产品分配：每人负责一款产品，完成作图、数据跟踪、推广等工作，持续关注流量、转化率及点击率。</p>
+<ul>
+<li>运营、美工和设计师可以独立负责完整结果。</li>
+<li>不同岗位的审美与 KPI 目标可能产生冲突。</li>
+<li>部分运营此前不亲自作图，是因为会使用 Photoshop，并非不知道什么样的图更有效。</li>
+</ul>
+<p>第一阶段由 AI 协助工作人员完成交接，但不能只是将需要人工判断的问题抛给某一个人处理。当问题最终只能问到一个人时，先记录其自我判断过程，这种方式非常麻烦，交接可能持续半天，甚至一个月。</p>
+<h3 id="81-通用智能体与岗位标准建设">8.1 通用智能体与岗位标准建设</h3>
+<p>从通用 Agent 阶段切入，探讨岗位能力划分方式，并逐步建立支撑多岗位流程自动化的岗位标准体系。</p>
+<h4 id="811-第二阶段通用-Agent">8.1.1 第二阶段：通用 Agent</h4>
+<p>第二阶段是通用 Agent。拿一款陌生商品试三件事，看现有工具还缺什么：</p>
+<ul>
+<li>看事实：只给三视图，会把三个角度误当成三瓶装吗？</li>
+<li>试例外：瓶身和说明里的香型不一致，能停下核对吗？</li>
+<li>查复用：换一款商品，能把上一款的价格和赠品放下吗？</li>
+</ul>
+<p>通用能力符合业务要求的部分可以继续用，缺少的判断由企业自己补齐。</p>
+<h4 id="812-第三阶段岗位标准建设">8.1.2 第三阶段：岗位标准建设</h4>
+<p>第三阶段才是真正需要建设的起点。无论此前处于哪个阶段，都应立即从这一阶段开始，这也是整套流程的起点。后两步同样具有难度，只是可以直接依靠既有流程运行。</p>
+<p>这一阶段仍以人工为主，需要完成大量访谈记录，将经验固化为知识。把人的经验转化为可执行的 Agent，需要进行大量逆向工程，这也是建设 Agent 时首先开始的单元。</p>
+<p>岗位 Agent 是企业 AI 化建设的最小核心单元。一个岗位是否建成，看三件事：</p>
+<ul>
+<li>看任务：同事能说出要交的那一套图吗？</li>
+<li>看标准：换个设计师，还会退回同样的错图吗？</li>
+<li>看复用：换一款商品，还能按同样标准交付吗？</li>
+</ul>
+<p>一个岗位可以有多项 Skill，多位同事可以按权限共用同一项能力。</p>
+<p><strong>多岗位衔接的工作必须使用SOP。</strong></p>
+<p>例如，一款商品完成选题并通过通告后，需先由负责人审核，再交付给平台。商品制作涉及两个人：一人负责做图，另一人负责上架；商品上架后，由另外一人负责管理该产品的收入数据。</p>
+<p>制作和上架两个环节可以并行，二者都完成后才能进入上架阶段。上架完成后，才能制定推广计划并进入数据管理环节。岗位可以按顺序采集信息，并明确交付内容：</p>
+<table><thead><tr><th>工作内容</th><th>交付要求</th></tr></thead><tbody><tr><td>搜索资料</td><td>使用生意参谋后台资料，按类目和交期整理交易计划、刊日期、页码及跨页排名</td></tr><tr><td>主图制作</td><td>制作同款实拍支持的主图与评分，交付该商品的主图及评分</td></tr><tr><td>详情页制作</td><td>提供一套选定版本的分屏图</td></tr><tr><td>经营分析</td><td>提供经核对的日报及证明信息</td></tr></tbody></table>
+<h4 id="813-标准稳定运行后释放人力转向自动化">8.1.3 标准稳定运行后释放人力转向自动化</h4>
+<p>经营场景优先实现标准化交付，在验收机制稳定后逐步转向自动化。</p>
+<p>内容生态业务通常涉及主题、文案、图片等四类内容，很容易通过AI完成。经营业务中可标准化的场景更多，尤其是经营数据盘点。</p>
+<p>同类公司交付数据能力后，运营团队每天可处理大量任务，不再需要运营助理承担基础工作，只保留运营人员。以前为一家店铺做一次分析，需运营人员开一天的会；现在结论几秒钟即可生成，运营人员只需据此决定下一步行动。</p>
+<p>经营建议和复盘报告也可快速生成，将过去数天乃至数天的工作压缩到几分钟完成。AI节省出的时间主要来自减少人与数据之间的沟通、核对和等待，真正运行数据时只需约一秒。接手人员需要按照标准验收：</p>
+<ul>
+<li>主图验收时，对照包装核对画面细节。</li>
+<li>详情页验收时，检查缺页及页面衔接情况。</li>
+<li>经营分析验收时，回到原表核查数据。</li>
+</ul>
+<p>建设初期，接手人员不可或缺；当人员运行一百次、一千次，且成功率达到较高水平后，流程即可转为自动化。</p>
+<h4 id="814-岗位能力划分方式">8.1.4 岗位能力划分方式</h4>
+<p>岗位内部的能力划分有两种方式。</p>
+<p>第一种是按产品分配：每个人负责一款产品，由其完成作图、数据跟踪、推广等工作，并持续关注流量、转化率及点击率。</p>
+<p>这种方式能够让运营、美工和设计师独立负责完整结果，但也会因审美与 KPI 目标不同而产生冲突。部分运营此前不亲自作图，是因为会使用 Photoshop，并非不知道什么样的图更有效。</p>
+<p>第二种是按技能分组，即传统的组图设计师模式。该岗位专门负责全公司所有产品的组图，因此可以持续制作连续主图。</p>
+<p>连续主图之所以拆分为三个独立技能，是因为连续主图的方法论与其他主图不同，不能共用一套规范。新鲜主图及组图均有各自独立的方法论、知识库资料和数据处理方式，与其他产品体系并不通用。</p>
+<h4 id="815-能力调用须以业务正向和灵活授权为前提">8.1.5 能力调用须以业务正向和灵活授权为前提</h4>
+<p>能力与账号可多对多组合，在业务跑通的基础上灵活调配资源。</p>
+<p>岗位与能力之间的关系应当是：</p>
+<p><strong>企业应用AI必须建立在业务正向的基础上</strong>，前提是业务已经跑通、方法正确并能够盈利，AI才能让执行又快又好。</p>
+<p>如果企业原本亏损、业务尚未跑正、点击率不佳，AI只会放大原有问题。AI如同加速器和放大器：业务正向时会更优秀，业务负向时也会放大问题。因此，岗位和业务都必须先具备正向基础。</p>
+<ul>
+<li>一个岗位可以具备多项能力。</li>
+<li>多位员工可以按照权限共同使用这些能力。</li>
+<li>同一个岗位的多个账号都可以具备对应能力。</li>
+<li>执行任务时可以隔离，不同人员分别负责不同任务，也可以共同调用能力。</li>
+</ul>
+<p>以上关系支持岗位、能力与账号多对多组合，既能隔离执行任务，也能灵活调配资源。</p>
+<p>例如，某岗位由两个人负责，两人都能执行三个任务，因此两个账号都具备这三项能力。连续主图与详情页工作可以分别由不同人员负责，也可以由任务量较轻的人员兼顾，从而实现岗位与能力的灵活组织。</p>
+<h2 id="9-SOP落地流程与业务资产准备">9. SOP落地流程与业务资产准备</h2>
+<p>SOP并非在所有工作开始前都需要引入。应根据前后环节的依赖关系，决定从哪里启动。</p>
+<h3 id="91-SOP实施与业务资产准备">9.1 SOP实施与业务资产准备</h3>
+<figure class="figbox" id="fig-7" data-figure-number="7" data-visual-id="lf-07" data-visual-type="并置对比｜并列指标卡对照" data-visual-title="SOP与业务资产协同推进" data-visual-relation="SOP实施与业务资产准备需同步推进，前者规范协作，后者提供可执行依据。" data-visual-source="工作流程和岗位知识都属于企业业务资产。" data-visual-design="并列指标卡对照" data-visual-variant="parallel"><div class="fig-v-parallel"><div class="fig-para"><div class="fig-para-card bad"><div class="pa">按工作依赖关系启动SOP</div><div class="pb">单岗位可以独立交付时，无需引入完整的SOP流程。</div><div class="pn">如果工作需要多个岗位衔接，就必须使用SOP。</div></div><div class="fig-para-vs">VS</div><div class="fig-para-card bad"><div class="pa">选择最值得优先标准化的岗位任务</div><div class="pb">通常优先选择耗时最长、最容易出错、频率最高的工作。</div><div class="pn">完成真实测试和复测后，才能进入正式生产。</div></div><div class="fig-para-vs">VS</div><div class="fig-para-card bad"><div class="pa">用岗位说明检验SOP是否可执行</div><div class="pb">应为选中的岗位写一份岗位说明</div><div class="pn">确保换一位具备相应能力的人听完就能开始工作。</div></div><div class="fig-para-vs">VS</div><div class="fig-para-card bad"><div class="pa">准备岗位工作流与知识资产</div><div class="pb">企业必须完整提炼岗位工作流程和岗位知识</div><div class="pn">这些内容需要由企业自己提供。</div></div></div></div><div class="fig-insight">仅有流程而缺少企业沉淀的工作方法与知识，SOP难以真正落地。有效实施需要岗位工作流、企业资料与岗位知识共同支撑。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>依据工作依赖关系启动SOP实施，优先选择适合标准化的岗位任务，并通过三阶段路径推进。同步准备岗位工作流与知识资产，利用岗位说明检验SOP的可执行性。</p>
+<h4 id="911-按工作依赖关系启动SOP">9.1.1 按工作依赖关系启动SOP</h4>
+<p>单岗位能独立交图时，不必先上 SOP。例如，设计师给一款新品做主图，可以独立完成选中方案、核对商品、取走成图这几步。</p>
+<p>看前一项工作的结果会不会决定下一项工作从哪里开始。会，就需要进入可选的 3.5 阶段，用 SOP 约定交接、等待和退回。例如，选题通过后才能写稿；负责人审定母本后，再交给各平台；同一个人用好几个岗位时，也可以分别完成各自的任务。</p>
+<p>商品制作涉及两个人，其中一人负责做图，另一人负责上架。商品上架后，由另外一人负责管理该产品的收入数据。</p>
+<p>制作和上架两个环节可以并行，二者都完成后才能进入上架阶段。上架完成后，才能制定推广计划并进入数据管理环节。</p>
+<h4 id="912-选择最值得优先标准化的岗位任务">9.1.2 选择最值得优先标准化的岗位任务</h4>
+<p>第二步是把已有材料转化为岗位 Agent：先建立能跑通且结果满意的 Agent，再在本地创建专门管理该岗位的文件夹。</p>
+<ul>
+<li>以“口袋”项目为例，新建项目并指向对应文件夹。</li>
+<li>将相关资料迁入项目，搭建流程 Skill 及流程中的调用代码。</li>
+</ul>
+<p>进入生产测试后，使用企业过往积累的数据、案例和产品进行实测。第一轮发现问题时，应明确指出问题所在，修复后继续迭代岗位规范，直到结果令人满意。</p>
+<p>迭代过程中可能还会出现速度慢、操作繁琐或结果错误等情况，均需指出并修改，再反复测试，直至成功率达到较高水平。</p>
+<ol>
+<li><strong>任务频率</strong>：查看最近的任务记录。业务人员一周可能要做几次，频率越高，越适合优先标准化。</li>
+<li><strong>耗时程度</strong>：评估这项工作通常需要多长时间。</li>
+<li><strong>资料准备难度</strong>：判断资料是否容易筹备，换一位同事能否拿到同样的输入，以及是否已有排版、原始设计稿等标准参考。</li>
+<li><strong>交付与验收责任</strong>：明确交接时由谁亲自验收，以及后续由谁继续维护。</li>
+</ol>
+<p>通常优先选择耗时最长、最容易出错、频率最高的工作。</p>
+<p>完成真实测试和复测后，才能进入正式生产。生产完成后，还要通过短视频发布等方式测试真实点击率，包括点击、引流、购物车等各项数据。</p>
+<p>发现问题时需反向调整；即使达到满意标准，也要观察市场是否真正买单。</p>
+<p>只有相关测试全部跑通，才能把 Agent 做成独立工作界面，并接入综合工作台。</p>
+<h4 id="913-经营任务标准化释放人力并提速决策">9.1.3 经营任务标准化释放人力并提速决策</h4>
+<p>经营分析与复盘适合优先标准化，显著压缩重复工作并提升决策效率。</p>
+<p>内容生态业务通常涉及主题、文案、图片等四类内容，很容易通过AI完成。</p>
+<p>经营业务中可标准化的场景更多，尤其是经营数据盘点。采用 AI 工具处理盘点任务，速度远高于人工：过去人工需要一小时、一天甚至一个月才能完成的数据处理，AI可在毫秒至一秒内完成。</p>
+<p>已开发多个经营盘点模块，完整运行通常只需一两分钟。AI节省出的时间主要来自减少人与数据之间的沟通、核对和等待，真正运行数据时只需约一秒。</p>
+<p>例如，为一家同类公司交付数据能力后，运营团队每天可以处理大量任务，不再需要运营助理承担基础工作，只保留运营人员。</p>
+<p>以前为一家店铺做一次分析，需要运营人员开一天的会；现在结论几秒钟即可生成，运营人员只需根据结论决定下一步行动。</p>
+<p>经营建议和复盘报告也可以快速生成，将过去数天乃至数天的工作压缩到几分钟完成。</p>
+<h4 id="914-用岗位说明检验SOP是否可执行">9.1.4 用岗位说明检验SOP是否可执行</h4>
+<p>应为选中的岗位写一份岗位说明，并以主图岗位为例，确保换一位具备相应能力的人听完就能开始工作。</p>
+<p>以主图为例的岗位说明：</p>
+<ul>
+<li>运营提交这款商品的实拍和介绍，主图岗位交出两套候选；</li>
+<li>设计师逐张核对商品和文字，包装不一致的图退回；</li>
+<li>换成你的企业：谁拿什么资料，做哪件事，交给谁，什么情况必须退。</li>
+</ul>
+<h4 id="915-三阶段实施路径">9.1.5 三阶段实施路径</h4>
+<p>完整路径可划分为三个大阶段：</p>
+<ol>
+<li>准备业务资产；</li>
+<li>选定岗位任务；</li>
+<li>梳理工作流、整理企业资料并提炼岗位知识。</li>
+</ol>
+<p>其中，梳理工作流和提炼岗位知识是两个最重要的成果。企业过去如何完成这些业务，是AI赋能的重要前提。若企业刚刚起步，尚未形成成功的工作经验和方法，就难以直接建立有效的AI应用。</p>
+<p>以主图岗位为例，其电脑端呈现为一个文件夹，其中通过 <code>BGC</code> 的 <code>MD</code> 文件规定 Agent 的职责。</p>
+<p>该 Agent 专门制作主图，可生成女装主图、身体乳图片及防晒服图片。</p>
+<p>由于是现场临时搭建，目录中混杂了多个品类素材；</p>
+<p>实际独立搭建时，应按明确业务范围配置，不会同时承担身体乳等不同品类的制作任务。</p>
+<h4 id="916-准备岗位工作流与知识资产">9.1.6 准备岗位工作流与知识资产</h4>
+<p>第一步是准备业务资产，具体包括选定岗位任务、梳理工作流、整理企业资料、提炼岗位知识。企业必须完整提炼岗位工作流程和岗位知识，这些内容需要由企业自己提供，外部人员可以协助整理，但必须由企业先说明原有做法。</p>
+<p>以主图岗位为例，完整工作流程为：</p>
+<ol>
+<li>查看产品介绍和商品实拍图；</li>
+<li>阅读相关资料；</li>
+<li>分析图片的实拍角度；</li>
+<li>做好制作准备；</li>
+<li>分析目标人群；</li>
+<li>体验并优化主图文案；</li>
+<li>设计主图；</li>
+<li>使用工具生成图片。</li>
+</ol>
+<p>每一步还需要明确执行方法、组织规范和交付标准。例如，设计产品包装时，要明确产品表、烟嘴、身体乳或羽绒服马甲等不同对象的组织方式；分析目标人群时，需要形成相应的方法论。</p>
+<p>工作流程和岗位知识都属于企业业务资产。AI应用必须建立在企业已经验证有效的业务方法之上，而不能替代企业对自身流程、资料和成功经验的提炼。</p>
+<h2 id="10-岗位-Agent-搭建与生产测试流程">10. 岗位 Agent 搭建与生产测试流程</h2>
+<p>第二步是将已有材料转化为岗位 Agent。先建立一个能够跑通且结果满意的 Agent，再在本地创建专门管理该岗位的文件夹。</p>
+<p>以“口袋”项目为例，新建项目并指向对应文件夹。随后，将相关资料迁入项目，搭建流程 Skill 及流程中的调用代码。</p>
+<h3 id="101-岗位Agent搭建与生产迭代">10.1 岗位Agent搭建与生产迭代</h3>
+<figure class="figbox" id="fig-8" data-figure-number="8" data-visual-id="lf-08" data-visual-type="多栏裁定｜左右裁定对照版式" data-visual-title="岗位Agent真实验收标准" data-visual-relation="岗位Agent须经生产测试与市场验证，达标后再接入整体系统。" data-visual-source="只有相关测试全部跑通，才能把 Agent 做成独立工作界面，并接入综合工作台。" data-visual-design="左右裁定对照版式" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-ms"><div class="fig-ms-col"><div class="fig-ms-tag">生产测试与迭代</div><ul><li>数据计算类任务不能出错，成功率应达到 100%。</li><li>主图任务测试 100 次，成功 99 次即可完全达标；单张失败则重新生成。</li><li>详情页任务生成约 100 套，其中 95 套达到满意标准即可。</li><li>短视频任务短期通常要求成功率达到 80%。</li><li>数据分析类任务同样不能出错。</li></ul><div class="fig-ms-verdict bad">完成真实测试和复测后，才能进入正式生产。</div></div><div class="fig-ms-arrow">→</div><div class="fig-ms-col"><div class="fig-ms-tag">市场买单与流程跑通才代表真正验收</div><ul><li>生产成果还需接受真实流量检验，根据点击引流与市场反馈反向调整，全部流程跑通后再独立交付。</li><li>生产完成后，还要通过短视频发布等方式测试真实点击率，包括点击、引流、购物车等各项数据。</li><li>发现问题时需反向调整；即使达到满意标准，也要观察市场是否真正买单。</li><li>只有相关测试全部跑通，才能把 Agent 做成独立工作界面，并接入综合工作台。</li></ul><div class="fig-ms-verdict good">全部流程跑通后再独立交付。</div></div></div></div><div class="fig-insight">不同任务按各自成功率阈值验收，真实测试、复测和市场买单共同构成交付条件。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>围绕岗位能力采集，完成 Agent 的创建与部署，并通过生产测试持续迭代优化。</p>
+<h4 id="1011-生产测试与迭代">10.1.1 生产测试与迭代</h4>
+<p>进入生产测试后，使用企业过往积累的数据、案例和产品进行实测。第一轮发现问题时，应明确问题所在，修复后继续迭代岗位规范，直至结果达到满意水平。</p>
+<p>迭代过程中若出现速度慢、操作繁琐或结果错误等情况，均需指出并修改，再反复测试，直至成功率达到较高水平。</p>
+<p>不同任务的成功率标准有所不同：</p>
+<ul>
+<li>数据计算类任务不能出错，成功率应达到 100%。</li>
+<li>主图任务测试 100 次，成功 99 次即可完全达标；单张失败则重新生成。</li>
+<li>详情页任务生成约 100 套，其中 95 套达到满意标准即可。</li>
+<li>短视频任务短期通常要求成功率达到 80%。由于短时间内难以生成 100 次均满意的结果，部分失败可视为合理，但应持续测试，直至结果达到满意水平。</li>
+<li>数据分析类任务同样不能出错。</li>
+</ul>
+<p>完成真实测试和复测后，才能进入正式生产。</p>
+<h4 id="1012-市场买单与流程跑通才代表真正验收">10.1.2 市场买单与流程跑通才代表真正验收</h4>
+<p>生产成果还需接受真实流量检验，根据点击引流与市场反馈反向调整，全部流程跑通后再独立交付。</p>
+<p>生产完成后，还要通过短视频发布等方式测试真实点击率，包括点击、引流、购物车等各项数据。</p>
+<p>发现问题时需反向调整；即使达到满意标准，也要观察市场是否真正买单。</p>
+<p>只有相关测试全部跑通，才能把 Agent 做成独立工作界面，并接入综合工作台。</p>
+<p>上述标准根据任务类型区分：数据计算和数据分析类任务要求零错误，主图、详情页及短视频类任务则按各自的成功率阈值进行验收，并通过持续测试提升输出质量。</p>
+<h4 id="1013-岗位能力采集">10.1.3 岗位能力采集</h4>
+<p>前四项功能主要用于岗位侧的资料采集。需要找到岗位负责人，要求其提供更多资料并进行访谈，说明原有岗位的工作方式、工作流、真实资料、可用知识，以及过去高点击率图片和低点击率图片，并讲明其对高点击率的认知。</p>
+<p>具体做法包括：</p>
+<ol>
+<li>详细找到过去专业度较高、专业满意度较好的既有事实、数据和经验。</li>
+<li>收集过去的爆款商品，包括企业内部已有素材和从网上找到的参考素材。</li>
+<li>在抖音等平台查找所属品类的爆款商品，并逐个整理出来。</li>
+</ol>
+<p>这些都是用于 AI 学习和训练的素材。第一步应先完成这些数据资料的准备。</p>
+<p>岗位能力采集的核心，是沉淀真实工作流、专业经验、历史事实数据和爆款素材，为后续 AI 学习与训练建立可靠的数据基础。</p>
+<h4 id="1014-Agent-创建与部署">10.1.4 Agent 创建与部署</h4>
+<p>后续步骤主要包括：</p>
+<ul>
+<li>第五步：创建文件夹。</li>
+<li>第七步：创建岗位技能，并编写 <code>skill</code> 与 <code>knowledge</code>。</li>
+<li>持续进行测试，验证 Agent 的输出效果。</li>
+<li>将其转化为独立工作界面，接入整体系统。</li>
+<li>为人员分配岗位、菜单及操作权限，并做好后续维护。</li>
+</ul>
+<p>每个岗位在主机或服务器上都对应一个文件夹，本地部署时也是如此。现场已经完成多个岗位，例如主图、详情页、小红书、短视频、Excel、数据处理分析、浏览器专注数据、多个开发类岗位及单纯服务类岗位。</p>
+<p>以主图岗位为例，其电脑端呈现为一个文件夹，其中通过 <code>BGC</code> 的 <code>MD</code> 文件规定 Agent 的职责。</p>
+<p>该 Agent 专门制作主图，可生成女装主图、身体乳图片及防晒服图片。</p>
+<p>由于是现场临时搭建，目录中混杂了多个品类素材；实际独立搭建时，应按明确业务范围配置，不会同时承担身体乳等不同品类的制作任务。</p>
+<p>岗位 Agent 的部署流程以文件目录为基础，通过 <code>skill</code>、<code>knowledge</code> 和测试验证形成完整能力，再接入整体系统并完成人员权限配置。</p>
+<h2 id="11-企业私有知识库与工作流搭建">11. 企业私有知识库与工作流搭建</h2>
+<p>企业私有知识库与工作流搭建涵盖身体乳、烟嘴等不同商品的组织能力。每项组织能力均包含明确的工作流程，支持单次执行或批量运行，并配套相应方法论。</p>
+<h3 id="111-企业私有知识库与工作流搭建方法">11.1 企业私有知识库与工作流搭建方法</h3>
+<figure class="figbox" id="fig-9" data-figure-number="9" data-visual-id="lf-09" data-visual-type="情境卡｜标签胶囊情境组" data-visual-title="私有知识驱动智能体工作流" data-visual-relation="企业资料经人员访谈与流程梳理后沉淀为规范文件，并成为智能体持续执行的工作依据。" data-visual-source="只有人能解释清楚工作逻辑，工作流才算真正被装配完成。" data-visual-design="标签胶囊情境组" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-ctx"><div class="fig-ctx-chip"><span class="cl">本地知识</span>智能体运行时依赖本地文件夹中的全部资料</div><div class="fig-ctx-chip"><span class="cl">规范共建</span>工作方法数字化</div><div class="fig-ctx-chip"><span class="cl">流程自动化</span>将单次手工流程升级为批量自动化流程</div><div class="fig-ctx-chip"><span class="cl">执行环境</span>文件夹即可作为智能体的执行环境</div></div></div><div class="fig-insight">智能体依靠本地资料延续规范与方法。人负责解释业务逻辑，AI承接执行与批量运行，最终形成可复用的工作工具。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>围绕企业私有知识库与智能体工作目录的建设，梳理需求过滤、主图设计、文案提炼、产品规范共建及单次流程自动化的完整方法。</p>
+<h4 id="1111-过滤类需求分析方法">11.1.1 过滤类需求分析方法</h4>
+<p>过滤类需求可按以下步骤分析：</p>
+<ol>
+<li>核对货品。</li>
+<li>寻找人的顾虑。</li>
+<li>将场景从具体描述转化为画面化表达。</li>
+<li>对比分析相关方案。</li>
+</ol>
+<p>这类方法并非适用于所有商品。判断过滤类内容时，可重点关注六类人群：</p>
+<ul>
+<li>希望亲眼看见过滤变化的人。</li>
+<li>能够看清除尘效果的人。</li>
+<li>对多重过滤结构有需求的人。</li>
+<li>喜欢研究过滤材料的人。</li>
+<li>喜欢查看过滤数据并求证的人。</li>
+<li>嫌产品说明麻烦、重视使用体验的人。</li>
+</ul>
+<p>这六类人群均与过滤烟嘴及过滤研究有关。更换品牌后，相关物料仍可继续使用，这些物料属于企业自身的私有知识。</p>
+<h4 id="1112-主图设计规范">11.1.2 主图设计规范</h4>
+<p>主图设计需要根据商品特点高点进行综合分析，主要规范包括：</p>
+<ul>
+<li>使用超大标题。</li>
+<li>突出数字和高对比度。</li>
+<li>规划三个主要视觉区域。</li>
+<li>明确品牌位置。</li>
+<li>安排产品图片的排列与陈列。</li>
+<li>参考辅助人物素材。</li>
+<li>将底部设为核心视觉区域。</li>
+<li>明确每个区域的内容配置。</li>
+<li>规定商品在画面中的落脚位置。</li>
+<li>统一构图规范。</li>
+</ul>
+<p>这些规范共同构成完整的主图设计方法，可由项目组提炼形成适用于具体产品的规范文件。由于不同品类和商品结构存在差异，该规范不能直接套用于其他商品。</p>
+<p>把“再醒目些”变成能执行的要求，先把图缩到顾客浏览时的大小，再问三个问题：</p>
+<ul>
+<li>第一眼能说出卖点吗：数字和它修饰的词放在一起，让同事说说图里的“3”究竟指哪三样东西。</li>
+<li>第二眼凭什么相信：使用人数和周期放在一起，顾客自评与客观测量分别说明。</li>
+<li>第三眼买到什么：正装和赠品分别列清，看完应能说出每件多大、买几件、送几件。</li>
+</ul>
+<h4 id="1113-文案提炼方法">11.1.3 文案提炼方法</h4>
+<p>文案提炼需要解决两个问题：</p>
+<ol>
+<li>如何根据产品介绍提炼文案。</li>
+<li>如何判断不同文案应放置在哪张图片上。</li>
+</ol>
+<p>可用于文案的信息包括：</p>
+<ul>
+<li>产品功能。</li>
+<li>使用体验。</li>
+<li>竞品原理。</li>
+<li>视频内容。</li>
+<li>新的判断依据。</li>
+</ul>
+<p>这五类信息构成文案提炼的素材基础，对应的文案提炼方法论超过六千字。</p>
+<p>把人货场写成顾客会问的一句话。同款身体乳可以从不同顾虑切入，下面以五个场景区分不同人群的关注点：</p>
+<ul>
+<li>通勤人群：早晨出门前，关注身体皮肤光泽。</li>
+<li>露肤穿搭人群：夏日短袖，关注手臂与脸部肤色差异。</li>
+<li>成分关注者：选购身体乳时比较配方。</li>
+<li>日常护理人群：沐浴后做全身护理。</li>
+<li>旅行人群：度假前关注腿部肤色。</li>
+</ul>
+<p>业务负责人选定成分组合后，整套文案都应回答同一个购买问题。</p>
+<h4 id="1114-本地知识与智能体运行">11.1.4 本地知识与智能体运行</h4>
+<p>智能体运行时依赖本地文件夹中的全部资料，而不是只依赖临时上传的内容。资料可以包含多个项目来源，如 GPT-5.5、GPT-5.0 Pro、豆包等。智能体启动工作后，会先读取这些本地资料。</p>
+<p>当 GPT 等模型无法继续完成工作时，可以更换模型，但原有知识不会因此丢失。模型会沿用已经形成的规范和方法，并保留前期研究中积累的信息。</p>
+<p>真正在本地运行时，可以在电脑上切换不同工作对象。只要文件资料达到相应规模，就可以继续使用这些私有知识。空白本地文件夹需要经过一系列步骤，才能转变为具备工作界面和规范内容的创作文件夹。</p>
+<h4 id="1115-从空白文件夹到智能体工作目录">11.1.5 从空白文件夹到智能体工作目录</h4>
+<p>搭建过程包括：</p>
+<ol>
+<li>选择两位相关人员。</li>
+<li>梳理工作流程。</li>
+<li>整理企业资料。</li>
+<li>建立空白文件夹。</li>
+<li>将各个“口袋”相互连接。</li>
+<li>设置智能体策略，使其指向对应文件夹。</li>
+</ol>
+<p>完成连接后，文件夹即可作为智能体的执行环境。关键步骤是把工作方法数字化，并访谈员工，将工作理由、实际操作步骤和具体方法讲清楚。员工能够据此生成 Markdown 等工作文件。</p>
+<p>九千多字的规范文件不可能完全依靠人工逐字敲写，而可以由 AI 生成，但必须向其提供原始素材，通过讨论明确逻辑，再检查其生成结果。</p>
+<h4 id="1116-单次流程自动化">11.1.6 单次流程自动化</h4>
+<p>将单次手工流程升级为批量自动化流程，需要向 AI 说明完整业务逻辑，由其提供方案并协助落地。改造后的流程既可单次执行，也可批量运行。</p>
+<p>人与 AI 的分工在于：人负责讲清楚流程及判断依据，AI 负责承接执行任务。只有人能解释清楚工作逻辑，工作流才算真正被装配完成。</p>
+<h4 id="1117-产品规范共建">11.1.7 产品规范共建</h4>
+<p>以身体乳规范为例，可以采用双方共建方式：</p>
+<ol>
+<li>与 AI 讨论适用人群。</li>
+<li>双方分别提出判断，一轮一段地确认。</li>
+<li>AI 根据产品介绍列出可能适合的人群。</li>
+<li>人工完成选择并排除不合适内容。</li>
+<li>AI 生成完整的人群分析方法。</li>
+<li>人与 AI 持续讨论，对齐认知和最终目标。</li>
+</ol>
+<p>工作界面可以先以主图或 Demo 呈现，再由独立开发人员完成开发，员工无需自行开发。具体流程是：</p>
+<ol>
+<li>先提交界面方案。</li>
+<li>方案确认后制作静态原型。</li>
+<li>体验原型并确认没有问题后，再进入正式开发。</li>
+<li>开发完成后，将功能接入已有平台，最终形成能够实际操作、解决工作的工具。</li>
+</ol>
+<p>这种方式能够将人的经验与 AI 的能力结合，并使规范从对话结果沉淀为可复用的本地文件。</p>
+<h2 id="12-知识库落地与真实复测优化">12. 知识库落地与真实复测优化</h2>
+<p>所有认知对齐后，必须将其保存到电脑上的本地文件，不能只存在于对话记忆中。新开电话时，模型会读取本地文件，从而继续使用已经对齐的认知。</p>
+<p>业务负责人必须掌握真实资料、可用知识及具体范围，并提前明确相关方向和人员。每个业务面都需配备 AI 负责人，或由 AI FDE 等角色承担相应职责。</p>
+<p><strong>准备工作应明确责任分工：有人确定范围，有人建设，有人验证。</strong>同时，需准备产品实拍、产品说明和历史经营数据表等原始资料，并记录来源与版本。</p>
+<p>不同角色须掌握相应能力。业务骨干负责讲清经验、拆解工作流程、说明判断逻辑与制作逻辑，并整理案例。</p>
+<p>AI 负责人负责将方法转化为岗位能力，创建知识库、搭建工作区、组织技能并接入实用工具。</p>
+<p>工作台建设者负责设计交互界面并接入相应权限。</p>
+<p>界面设计完成后，负责人仍须判断方案是否符合实际需求，包括页面形态、交互方式及具体操作细节。可先要求建设者提供方案，再交付静态标准确认。</p>
+<p>在工作区搭建完成后，进一步提供大量高相关度的参考图，让模型按照指定分析框架进行拆解：</p>
+<ol>
+<li>针对 20 个点建立分析框架。</li>
+<li>分析 5 次。</li>
+<li>对一组图片累计进行 100 次解读。</li>
+<li>解读完成后，再讨论分析结果是否正确。</li>
+</ol>
+<p>第一，这件事确实会影响部分岗位设置。有些人可能会担心：“我做完之后，就不用再招新人了，也不会想到用别人了。”</p>
+<p>不要以为没有招聘新人，就不知道别人会怎么说。原本一年需要定向招聘二十人，明年可能面对一两千名应届毕业生，因为他们没有工作了。</p>
+<p>感觉自己没有责任，就不要说开了，这是企业社会责任。</p>
+<p>这一过程还发现了此前未知的规律，尤其是文案与图形元素之间的对应关系。例如，哪些文案适合花瓣元素，哪些文案对应不同的光照元素，模型也能识别这些关系。</p>
+<p>模型会先输出自己的结论，再根据指出的问题重新生成结论。使用者不能完全照单全收，而应审查其正确与错误之处，由人保持主导，再对模型进行指导。</p>
+<h3 id="121-知识库规范与真实复测">12.1 知识库规范与真实复测</h3>
+<figure class="figbox" id="fig-10" data-figure-number="10" data-visual-id="lf-10" data-visual-type="卡片矩阵｜网格卡片矩阵版式" data-visual-title="复测推动知识库与模型更新" data-visual-relation="真实试做暴露出资料缺失与方法论偏差，共同推动模型更新并改善生成结果。" data-visual-source="依据双方共同讨论形成的结论更新知识库，再补充新素材并重新生成图片。新一轮结果明显优于首轮。" data-visual-design="网格卡片矩阵版式" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-cards"><div class="fig-card ok"><div class="fig-card-title">输入资料缺失</div><div class="fig-card-note">产品素材缺少部分关键条件，包括：</div></div><div class="fig-card ok"><div class="fig-card-title">图片和价格因素</div><div class="fig-card-note">图片和价格因素。</div></div><div class="fig-card ok"><div class="fig-card-title">赠品信息</div><div class="fig-card-note">赠品信息。</div></div><div class="fig-card ok"><div class="fig-card-title">模特要求</div><div class="fig-card-note">模特要求。</div></div><div class="fig-card ok"><div class="fig-card-title">模型方法论需要修正</div><div class="fig-card-note">模型既要识别输入资料缺失，也要修正自身的方法论问题。</div></div><div class="fig-card ok"><div class="fig-card-title">模型更新至 1.2 版本</div><div class="fig-card-note">人与模型分别调整输入与方法后，将模型更新至 1.2 版本。</div></div></div></div><div class="fig-insight">补齐关键素材并修正模型方法后，新一轮图片明显优于首轮；独立模特图库仍是后续建设重点。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>围绕知识库落地建立规范，并通过真实试做检验效果。复测重点关注资料缺失与模型方法论偏差，据此持续修正。</p>
+<h4 id="1211-规范建立">12.1.1 规范建立</h4>
+<p>方案确定后，模型据此建立两套规范：</p>
+<ul>
+<li>《主图设计规范》：9700 多字。</li>
+<li>《主图文案提炼方案》：6000 多字。</li>
+</ul>
+<p>两套规范均以所提供品类的高相关度图片为事实依据。规范完成后，工作区的一至六步全部结束。</p>
+<p>执行其中一步时，不到半小时便完成第六步，随后进入项目建议与测试环节。</p>
+<h4 id="1212-真实试做与复测">12.1.2 真实试做与复测</h4>
+<p>搭建完成后，通过新对话开始真实试做。首次任务要求制作人群图，模型需要产品介绍和实拍图作为输入：</p>
+<ol>
+<li>提供产品介绍和一张实拍图。</li>
+<li>模型生成五个人群方案，并询问针对哪个人群制作主图。</li>
+<li>选择第四个人群“成分档”。</li>
+<li>模型给出三套适合主图的文案。</li>
+<li>选择 A、C 两套文案。</li>
+<li>模型依据 A、C 两套文案分别生成两套提示词和两套图片。</li>
+</ol>
+<p>首次生成的图片与现场案例目标效果存在明显差距，这是首次试做中的正常现象。第一次成功率已经较高，但仍需进行复测。</p>
+<p>同一份商品资料和方案 A 分别交给两种模型出图，先观察画面，再看评分：只看三秒，哪张图里的“3”更容易和下面的成分对应起来。</p>
+<p>发现差距后先改业务要求再重新出图，业务负责人补齐模拟条件，小M 调整文案方法和设计要求，再把同一套新要求分别交给两个模型。价格、排名、销量、赠品和人物模拟内容，两张新图均未评分，不可投放。</p>
+<p>复测重点检查模型生成的图片，分析其中的错误和差距。问题分析后可识别出两个方面：</p>
+<h4 id="1213-输入资料缺失">12.1.3 输入资料缺失</h4>
+<p>产品素材缺少部分关键条件，包括：</p>
+<ul>
+<li>图片和价格因素。</li>
+<li>赠品信息。</li>
+<li>模特要求。</li>
+</ul>
+<p>由于尚未建立独立的模特图库，首轮素材使用了部分明星代言图和 LM 模特图。明星代言素材获取难度较高，因此先统一采用 LM 模特，后续再确定具体使用哪位模特的脸。</p>
+<h4 id="1214-模型方法论需要修正">12.1.4 模型方法论需要修正</h4>
+<p>模型既要识别输入资料缺失，也要修正自身的方法论问题。人与模型分别调整输入与方法后，将模型更新至 1.2 版本。</p>
+<p>依据双方共同讨论形成的结论更新知识库，再补充新素材并重新生成图片。新一轮结果明显优于首轮。</p>
+<p>当前结果仍受独立模特图库尚未建立的影响，具体使用哪位模特的脸尚未确定。</p>
+<h2 id="13-知识库迭代与工作台落地路径">13. 知识库迭代与工作台落地路径</h2>
+<p>知识库出现问题时，需要现场修正并重新验证。以单据处理为例，原方案未提供更多选项，因此先随意绘制两张单据，并在知识库中完成修正，使系统现场迭代一次并成功生成单据。</p>
+<p>随后进行复测，以批量模式连续运行，最终得到稳定结果。</p>
+<ul>
+<li>知识库迭代不能只做一次。</li>
+<li>岗位能力建设完成后，需要持续按照“建设—测试—发现问题—反向迭代—再测试”的循环推进。</li>
+<li>持续获得满意结果后，任务才算完成。</li>
+<li>成果开放给员工使用，将原本的操作过程转化为独立的工作界面。</li>
+</ul>
+<h3 id="131-工作台落地路径与组织推进">13.1 工作台落地路径与组织推进</h3>
+<p>梳理工作台由原型开发走向正式接入的实施路径，并明确组织基础、责任分工及经营负责人在系统建设中的推动作用。</p>
+<h4 id="1311-工作台从原型到接入">13.1.1 工作台从原型到接入</h4>
+<p>第三步需准备产品资料参考图，并核对销售条件、商品实物状态和商品介绍。</p>
+<ul>
+<li>审核时，应先判断图片中的商品数量与拍摄角度。同一件产品可能拍摄三个角度，并非三件不同产品。</li>
+<li>必须建立明确的图片与产品对应关系，避免后续使用混淆，并防止生成结果同时呈现三个角度。</li>
+</ul>
+<p>工作界面可先以主图或 Demo 呈现，再交由独立开发人员完成开发，员工无需自行开发。</p>
+<p>实施流程如下：</p>
+<ol>
+<li>提交界面方案。</li>
+<li>方案确认后制作静态原型。</li>
+<li>体验原型并确认无误后进入正式开发。</li>
+<li>开发完成后，将功能接入已有平台，形成能够实际操作并解决工作问题的工具。</li>
+</ol>
+<p>平台接入后，还原完整流程：填写名称，上传产品介绍，系统自动检查文件是否符合要求，完成上传并生成界面，再将相关内容回接至工作界面。企业还需为员工开通后台账号，使员工能够独立使用该系统。</p>
+<p>从现有人工流程升级为自动化工作流，第一步是准备人工流程中的各项材料。这些内容无法完全依赖外部人员代为完成，企业必须自行梳理。</p>
+<p>从第五步开始，大多数环节均可借助系统实现，但内部 FDE 等相关人员仍需将系统名称规范设置为企业自己的名称。</p>
+<p>员工交流环节可持续进行，后续还包括 FDE 自主创作环节；到第十二步时，再将成果交还给员工。员工因此能够显著降低工作复杂度，在降低重复劳动强度的同时，也能持续取得工作成果。</p>
+<h4 id="1312-组织基础与责任分工">13.1.2 组织基础与责任分工</h4>
+<p>业务负责人必须清楚掌握真实资料、可用知识及其具体范围，并提前明确相关方向和人员。</p>
+<p>内部的 AI 负责人应提前选定。每个业务面都需配备 AI 负责人，或由 AI FDE 等角色承担相应职责。</p>
+<p>这与早期企业设置 IT 部门类似，属于系统建设必须具备的组织基础。</p>
+<h4 id="1313-资料准备与能力建设须同步落地">13.1.3 资料准备与能力建设须同步落地</h4>
+<p>明确分工、保障条件并建设岗位能力，才能形成可验证的实际方案。</p>
+<p>准备工作应明确责任分工：有人确定范围，有人建设，有人验证。同时，需要准备原始资料，包括产品实拍、产品说明和历史经营数据表等，并记录其来源与版本。</p>
+<p>此外，还应准备一份辅助稿和一份退稿，用于处理意外情况，并确认现有的电脑、网络、软件及场地等运营条件。</p>
+<p>不同角色需要掌握相应能力。业务骨干负责讲清经验、拆解工作流程、说明判断逻辑与制作逻辑，并整理各种案例。</p>
+<p>AI 负责人负责把方法转化为岗位能力，创建知识库、搭建工作区、组织技能并接入实用工具。工作台建设者负责设计交互界面并接入相应权限。</p>
+<p>界面设计完成后，负责人仍需判断方案是否符合实际需求，包括页面形态、交互方式及具体操作细节。可先要求建设者提供方案，再交付静态标准进行确认。</p>
+<h4 id="1314-经营负责人推动系统建设">13.1.4 经营负责人推动系统建设</h4>
+<p>经营负责人需要规划系统建设路径。作为企业一把手，老板是项目的第一推动力；该项工作属于一把手工程，最终需要企业决策层下决心全面推进。</p>
+<h2 id="14-企业落地与电商工作流方法">14. 企业落地与电商工作流方法</h2>
+<p>企业实践通常面临两类问题：一是承担经营与社会责任，二是及时纠正偏差并重建有效流程。</p>
+<p>第一件事会影响部分岗位设置。部分人可能担心，完成这件事后，就不用再招聘新人，也不会想到用别人。</p>
+<p>不能因为没有招聘新人，就忽视他人的评价。原本一年需要定向招聘二十人，明年可能面对一两千名应届毕业生，因为他们没有工作了。</p>
+<p>不能因自己没有责任，就拒绝明确表态。这是企业社会责任。</p>
+<p>就业问题是第一要务。对于能够管理的事情，我们首先要做好。要把企业的未来做好，南京政策意识需要企业经营者落实，因为企业才是真正能够执行各种各样政策的主体。</p>
+<p>第二，每家公司无论做什么事情，都要有推倒重来的勇气。千万不要在国家留下一句遗憾，也不要在历史上留下遗憾。如果已经站在一座屎山之上，就不要想着美化它。</p>
+<p>做事时，如果发现方向偏了，就回到起点重新做，不在原地求补救，因为那会让我走很多弯路。坏掉的事情不会留在那里等待打补丁。为了一个事情不断修改补丁，绕来绕去，会产生很多摄人性的地方。与其为了解决一个小问题不断打补丁，不如从根源上解决。</p>
+<p>这两个建议送给做企业的人：一定要有推倒重来的勇气。</p>
+<p>路线已经有了。从蓝天小说开始学，即当前讲的路线规划：先准备资料，跑通岗位，再接入中国的博物馆，12 度都能找到严实收入。随后跟着电商进入，看看这些变成鞋子等案例。</p>
+<p>现场翻车、现场转、现场调。Excel 没有翻车，一遍做完，原来一天半天的工作变成 1.5 秒。变化源于将 Az 的定时任务接入后台，下载手机内容，再将其变成报表。</p>
+<p>接下来用案例创建准备的方法论，把 PPT 结合的案例一起说明。第三篇寻找方法，面向 ANIT：先把真人平时怎么做、为什么这么做，整理成可使用的判断。</p>
+<h3 id="141-电商工作流落地准备">14.1 电商工作流落地准备</h3>
+<figure class="figbox" id="fig-11" data-figure-number="11" data-visual-id="lf-11" data-visual-type="叙事块｜重点摘录卡排布" data-visual-title="原话摘录" data-visual-relation="这段表述点出了本节要处理的核心问题与判断依据" data-visual-source="例如，接到具体任务后，先判断任务提交的资料是否符合要求。资料方向明显偏离要求时，需要全面复盘，定位输入与支付环节的问题。" data-visual-design="重点摘录卡排布" data-visual-variant="emphasis"><div class="fig-v-emphasis"><div class="fig-narrative"><div class="qt">例如，接到具体任务后，先判断任务提交的资料是否符合要求。资料方向明显偏离要求时，需要全面复盘，定位输入与支付环节的问题。</div></div></div><div class="fig-insight">这段表述点出了本节要处理的核心问题与判断依据</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>梳理企业电商工作流的关键准备事项，涵盖业务资产准备、文案确定与关键节点验收规则设置。</p>
+<h4 id="1411-准备业务资产">14.1.1 准备业务资产</h4>
+<p>提供已有能力，并事先谈妥利益点，否则对方不会传授。</p>
+<p>选择短片任务处理工作流，整理相关资料，提前发挥知识，从正式工作中识别关键选择环节。</p>
+<p>例如，接到具体任务后，先判断任务提交的资料是否符合要求。资料方向明显偏离要求时，需要全面复盘，定位输入与支付环节的问题。</p>
+<p>随后，将流程拆分为具体岗位。每个岗位确定后，先梳理内部流程，明确完成该岗位任务需要经过的步骤。</p>
+<p>以两个组组为例，岗位人员需要依次接收产品介绍、实拍图、赠品等资料。</p>
+<p>收到资料后，先核对产品介绍与实拍图是否对应同一款产品。核对无误后，系统提供五个人群方向，由岗位人员选择图片的目标营销或推广人群。首次选择为“成分党”。</p>
+<h4 id="1412-确定文案">14.1.2 确定文案</h4>
+<p>根据产品介绍和目标人群生成三套文案供选择。由于输入包含产品介绍，工具会结合介绍与目标人群生成文案，不会脱离已有信息随意生成。</p>
+<p>文案选定后生成实际设计稿，再进行人工验收。首次验收发现成稿不符合要求，因此明确两个级别并开展第二轮营销。</p>
+<h4 id="1413-设置关键节点验收规则">14.1.3 设置关键节点验收规则</h4>
+<p>关键节点必须设置查审、退回与驳回规则。例如，产品介绍与市场部组图需要判断能否继续推进。</p>
+<p>当产品介绍与产品实际展示不一致时，相关流程必须暂停，并交由相关主管处理。</p>
+<p>只有审核通过，流程才会继续；未通过则会被卡住。通过后仍可重新提交。两套方案同时推进时，流程回到未通过的方案，重做并通过后再继续。</p>
+<p>工具生成的包装未保持产品原貌时，无法通过关键节点。出现此类问题，需要识别原因究竟来自实际提供的公共信息，还是提示词对产品本身的描述。</p>
+<p>提示词无法完整描述产品外观，具体形态应通过实拍图呈现。</p>
+<p>具体案例中，团队要求提供产品识别图和产品介绍，并限定“20 秒、15 个镜头”。生成并提交分镜方案，经认可后开始制作。</p>
+<p>第一版仍有问题，因此继续调整。第二版完成后导入相应素材，现场修改约一半内容，解决瓶身文字崩坏问题。最终通过云端推理结合本机渲染完成花字处理。</p>
+<p>产品外观应以实拍图和参考图为准。实拍图已经展示的信息，不应在提示词中强行重复描述，否则无法保证匹配。图片与提示词不一致时，以图片为准。</p>
+<h4 id="1414-固定技能须建立在岗位治理之上">14.1.4 固定技能须建立在岗位治理之上</h4>
+<p>将流程封装为技能前，应明确岗位边界、任务入口、资料权限与成品留存规则。</p>
+<p><strong>将整条流程封装为固定技能。</strong>上传表格并提出“计算推广后的毛利”需求，系统约用两秒即可得到结果。</p>
+<ul>
+<li>另一项测试记录显示总耗时为 5.26 秒，其中 5.16 秒用于生成单元格。</li>
+<li>底层数据计算本身达到毫秒级，人工完成同类分析则需要半天。</li>
+</ul>
+<p>首次治理要让岗位知道职责和边界：</p>
+<ul>
+<li>身份：接到一款商品，它知道自己负责主图还是详情页吗？</li>
+<li>范围：哪些资料允许用，哪些操作要先等人确认？</li>
+<li>入口：收到制作要求后，该按哪一套业务流程走？</li>
+<li>留存：员工到哪里找成品，哪里找被退回的旧稿？</li>
+</ul>
+<p>新开一条对话，不重讲上一轮约定，看它能否认清岗位和边界。</p>
+<p>**工作文件刚建立时通常为空白状态，启用具体工作前，需要先完成岗位治理。</p>
+<p>系统运行需要建立完整的工作逻辑：由大模型理解需求，本机智能代理组织任务执行。</p>
+<ul>
+<li>工作台发布的任务直接连接本机智能代理。</li>
+<li>本机智能代理连接本地文件夹。</li>
+<li>智能代理进入本地工作区查找资料。</li>
+<li>到达具体步骤后，读取相应知识与操作方法。</li>
+<li>调用对应工具完成任务。</li>
+<li>界定可使用的资料、可执行的操作、生产权限及任务入口。</li>
+<li>明确收到任务后的处理方式，以及需留存的成品及其存放位置。</li>
+</ul>
+<h2 id="15-商品图分析与融合式表达框架">15. 商品图分析与融合式表达框架</h2>
+<h3 id="151-商品图融合依赖资料对应与规则约束">15.1 商品图融合依赖资料对应与规则约束</h3>
+<figure class="figbox" id="fig-12" data-figure-number="12" data-visual-id="lf-12" data-visual-type="分支卡｜判定分支双卡版式" data-visual-title="给出的两条判定分支" data-visual-relation="两条分支条件来自同一句表述，对应不同的判断方向" data-visual-source="不加控制会导致 AI 不断增加内容，使资料无序、混乱，甚至无法确定文件位置。因此，应建立规范、标准、流程、体系与结构，确保执行结果稳定。" data-visual-design="判定分支双卡版式" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-br"><div class="fig-br-card"><div class="fig-br-h">不加控制会导致 AI 不断增加内容</div></div><div class="fig-br-card"><div class="fig-br-h">使资料无序</div></div></div></div><div class="fig-insight">两条分支条件来自同一句表述，对应不同的判断方向</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>本节概述商品图分析、资料准备与流程控制，明确对应关系及回退规则对融合表达的重要性。</p>
+<h4 id="1511-本地代理依赖规范流程保障执行稳定">15.1.1 本地代理依赖规范流程保障执行稳定</h4>
+<p>智能任务依赖本地代理与本机记录，图片分析须先确认对应关系并按品类建立规范框架。</p>
+<p>工作台只是操作界面，任务与对话记录实际保存在本机。关闭本机智能代理后，工作台无法独立执行相关任务，其中既包含刚提交的毛利计算任务，也包含与智能代理的历史对话记录。</p>
+<p>前一晚关于“金融小实战场景”的讨论中，智能代理向用户讲解了金融领域知识，相关完整记录均由用户提供商发起并显示。产品保证度主要来自提示词中的产品细节描述、本次购买条件及相关条款，因此每次部署都应明确设置回退规则。</p>
+<p>第三步是准备产品资料参考图，并核对销售条件、商品实物状态和商品介绍。审核时需要先判断图片中的商品数量与拍摄角度。一张图可能展示同一件产品的三个角度，而非三件不同产品。</p>
+<p>必须为图片建立明确的产品对应关系，否则后续使用容易混淆，生成结果也可能把三个角度同时呈现。</p>
+<p>第四步是从样本中提炼可反复使用的知识。先收集一批样本，让 AI 逐张观察、排布对照，再按照既定区域分析框架详细分析每张图。不同品类的分析框架并不相同。</p>
+<ul>
+<li><strong>服装类</strong>：分析构图、光影、环境、色彩，以及模特的服装、风格、姿态和镜头呈现；服装展示还包括展示角度、颜色数量和细节。</li>
+</ul>
+<p>单次制作流程为寻找第一步资料、检查教研图文匹配，再进行人工化分析。点击提交按钮后，系统会组织指令并发送到本地模型服务。模型服务须读取写死的指令规范，严格按既定流程执行，不能仅依赖模型自由发挥。</p>
+<p>不加控制会导致 AI 不断增加内容，使资料无序、混乱，甚至无法确定文件位置。因此，应建立规范、标准、流程、体系与结构，确保执行结果稳定。</p>
+<h4 id="1512-人机协作校正才能沉淀可复用知识">15.1.2 人机协作校正才能沉淀可复用知识</h4>
+<p>代理规范负责稳定执行，分析框架由人工共同校正后持续补充并沉淀为知识。</p>
+<p>底层 <code>AGENCY.md</code> 规定用户提出需求时调用哪套技能、进入技能后按哪些严格步骤执行，以及每一步采用什么评分规范。模型只需按规范发挥，无须自由处理所有事项。</p>
+<ul>
+<li>设计主图需参考 <code>knowledge</code> 目录下的主图提炼方法和提示信息。</li>
+<li>生成图片直接调用 GPT-5.5，打分调用主图评分能力。</li>
+<li><strong>场景或氛围类</strong>：分析文案与构图、人群及图像元素的搭配关系。例如，“水润”文案通常需要搭配花、水等视觉元素。</li>
+</ul>
+<p>这些分析框架可以持续补充。发现优质文案角度后，应将其加入框架，以后再次出现同类文案时即可调用对应图像元素。</p>
+<p>AI 提出的框架需要与人工共同讨论、取舍和校正。双方认可彼此的判断并形成一致认知后，才能进入知识落盘和后续工作。</p>
+<p>融合式表达需要先充分了解产品。让 AI 根据产品介绍说明产品外观，并尽可能多地描述用户可能关注的问题，再将用户关注点与产品特征结合，提炼出能够直接打动顾客的一句话。</p>
+<p>融合式表达的核心是说明产品适合什么对象、在什么场景下使用、具有什么实际功能以及解决什么问题，而非完整罗列产品参数。</p>
+<p>产品介绍、详情页和组图，尤其是详情页，应当采用类似产品说明书或解决方案的表达方式，重点告诉顾客使用产品后能获得什么结果。</p>
+<h4 id="1513-融合表达应聚焦顾客利益而非参数">15.1.3 融合表达应聚焦顾客利益而非参数</h4>
+<p>商品表达应围绕适用对象、使用场景与实际收益，删减不影响购买决策的专业细节。</p>
+<p>例如销售电饭煲时，不必先强调所有组件、配件、电池、电阻或电种，也不必围绕德国工艺、几千度高温等制造细节展开，只需告诉顾客产品能把饭做得香香的、操作简单，且一个蛋就能把饭做熟。</p>
+<p>制造方式是否健康、是否容易清洗，才是顾客更关心的问题。工艺信息如果不会直接影响购买决策，就不必反复强调；如果顾客只关注是否添加某种材料，只需明确回答添加或不添加。</p>
+<p>因此，详情页及类似表达形式本质上应提供解决方案，而非编写全面的产品说明书。制造方法只需说明与使用健康、清洁便利等直接相关的结果。</p>
+<p>某产品的全页修改后，重点从“1.1%”调整为“80%”，并删除“中科院认证”“抗菌持久”等表达，改为强调抗菌且不沾染。人性化表达直接影响顾客理解产品利益点，应减少专业术语的堆砌。</p>
+<p>完成人工校正后，再把优质图片放在一起供 AI 识别。这些图片既包括自有图片，也包括从网上找到的通用图片，可作为后续训练素材。这些方法均已收录在工作区文档中，相关内容包含一万多字、八千多字和六千多字的材料。</p>
+<p>工具效果需要通过实际测试判断，不能仅凭主观印象认定某个工具始终更好。以处理一张图片为例，使用两个不同工具测试同一水平、同一类任务时，处理结果并不相同。</p>
+<ul>
+<li>一类工具偏向处理某类模型图，另一类偏向处理人类图。</li>
+<li>应根据任务类型选择工具，而非固定使用单一方案。</li>
+<li>若尚未运行完整流程、尚未形成整体认识，直接进入具体技巧和工具调用环节，容易失去对任务本身的理解。</li>
+</ul>
+<h4 id="1514-工具选择必须依据任务实际测试">15.1.4 工具选择必须依据任务实际测试</h4>
+<p>主图的核心是找到爆款图片进行仿制，因为自有图片往往难以获得理想的点击表现。完成主图后，再让 AI 按体验方法论进行检查。</p>
+<p>主图首先要让人第一眼就能看到。可将每张原始图片缩略至手机正常展示的大小，再让 AI 判断图片是否具备第一眼吸引人的感觉，这存在一定难度。</p>
+<p>第二点是吸引用户关注并进一步查看，使用户在决定是否点击进入前，能够看到充分的利益点和信任依据，包括：</p>
+<ul>
+<li>品牌背书</li>
+<li>代言人或明星代言人</li>
+<li>证书</li>
+<li>赠品或包邮</li>
+<li>9.9 元等利益点</li>
+<li>使用场景</li>
+<li>产品故事</li>
+</ul>
+<p>这些信息不能缺少。</p>
+<p>主图岗位需要从运营端获取相应资料，包括主图方法论、品牌背书、利益点、使用场景、搜索关键词和故事表达等，再将资料提炼出来，根据爆款图进行知识迁移。拿到一份报告时，不仅要能够使用，还要知道如何解读，并逐步分辨其价值。</p>
+<p><strong>“小M”已跑通相关流程</strong>，可直接在“口袋”和本机生成图片，效果稳定成熟，批量运行也已打通。</p>
+<p>操作时打开“小开”，告知“小M”的位置，让“小开”调用对应的 Agent 完成任务。该 Agent 具备通用能力，可将任何已完成的 Agent 转化为可操作界面。</p>
+<p>主图需要把握两个层次。第一层是先让用户看见，第二层是让用户点击进入。进入后还要体现差异化，例如周围商家的主图都使用绿色时，可以选择蓝色或红色；在搜索结果中，如果多数商家普遍使用红色，就改用绿色，以此形成视觉差异。</p>
+<h4 id="1515-主图与视频要先验证路线再迭代">15.1.5 主图与视频要先验证路线再迭代</h4>
+<p>主图通常需要具备品牌、背书、场景和利益点。搜索什么词，标题就应包含相关表达。例如搜索“匈牙利牛”相关词时直接使用该词，搜索“柳州正宗螺蛳粉”时可以突出“柳州正宗”四个字。</p>
+<p>在搭建相关体系时，需要进行经验输出，把上述方法沉淀进体系，才能真正做出来。实操中要观察配入样本，包括数字旁边的标注、环绕部分、设定方法、方形适配等。某项目平均使用“三二个五三克”，还要判断销售条件如何。</p>
+<p>具体流程可以迁移到另一个品类，流程可以复用，但知识不能直接复用。例如，同属“做头部”的项目，流程可能都是相同的几步，但每个步骤涉及的知识与方法论规范可能完全不同。</p>
+<p>系统中还可以现场制作相关图片。某些对象虽然没有现成产品图，也可以按照同样的方式制作，并参考已有对象的图片配置方式。短视频也采用类似方法：</p>
+<ol>
+<li>先完成数字化处理。</li>
+<li>搭建并浓缩短视频工作流程。该流程较长，属于完整的短视频生产流程。</li>
+<li>在抖音上寻找多个对标爆款视频。</li>
+<li>让 AI 对这些视频进行解读分析并完善。</li>
+<li>根据抖音爆款视频的呈现风格，形成一条短视频风格路线。</li>
+<li>后续提供产品教学素材或产品介绍图后，按既定风格路线生成视频。</li>
+<li>如果需要新的风格路线，再寻找一批资料进行训练。</li>
+</ol>
+<p>训练完成后即可开始生产。首次制作出现翻车很正常：没有启动相应工作流时，生成效果较差。发现问题后先修正，再进行测试，然后重新制作。</p>
+<p>具体案例中，团队要求提供产品识别图和产品介绍，并限定“20 秒、15 个镜头”。</p>
+<p>随后生成并提交分镜方案，经认可后开始制作。第一版仍有问题，因此继续调整，第二版完成后可导入相应素材。</p>
+<p>现场又修改了约一半内容，解决瓶身文字崩坏的问题。最终通过云端推理结合本机渲染完成花字处理。</p>
+<h2 id="16-技能封装与智能工作流运行机制">16. 技能封装与智能工作流运行机制</h2>
+<h3 id="161-技能封装让智能分析稳定复用">16.1 技能封装让智能分析稳定复用</h3>
+<figure class="figbox" id="fig-13" data-figure-number="13" data-visual-id="lf-13" data-visual-type="叙事块｜引述要点卡版式之2" data-visual-title="原话摘录" data-visual-relation="这段表述点出了本节要处理的核心问题与判断依据" data-visual-source="另一项测试记录显示总耗时为5.26秒，其中5.16秒用于生成单元格，而底层数据计算本身达到毫秒级，人工完成同类分析则需要半天。" data-visual-design="引述要点卡版式之2" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-narrative"><div class="qt">另一项测试记录显示总耗时为5.26秒，其中5.16秒用于生成单元格，而底层数据计算本身达到毫秒级，人工完成同类分析则需要半天。</div></div></div><div class="fig-insight">这段表述点出了本节要处理的核心问题与判断依据</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>将分析流程封装为可复用技能，并通过岗位治理与智能代理建立完整的任务执行机制。</p>
+<h4 id="1611-技能封装显著提升任务执行效率">16.1.1 技能封装显著提升任务执行效率</h4>
+<p>原始任务经技能封装后，可从长时迭代转为快速调用，并接入日常工作入口。</p>
+<p>将原始表格交给智能代理，并明确任务要求与分析方式。完成首轮计算后，继续校验结果、确认数据并输出分析报表。这一过程反复迭代，累计运行近一小时才得到正确结果。</p>
+<p>随后将整条流程封装为固定技能。实际使用时，只需上传表格并提出“计算推广后的毛利”这一需求，系统约用两秒即可得到结果。</p>
+<p>另一项测试记录显示总耗时为5.26秒，其中5.16秒用于生成单元格，而底层数据计算本身达到毫秒级，人工完成同类分析则需要半天。</p>
+<p>封装后的技能还能接入工作入口，通过上传文件直接使用。运营人员也能对刚生成的结果继续开展下一步分析，并保留原任务所对应的数据。</p>
+<p>工作文件刚建立时通常为空白状态，在启用具体工作前，需要先完成岗位治理。首次治理的核心是明确岗位的身份、职责与业务边界。</p>
+<p>例如，接到一款商品后，岗位需要明确自己属于主图岗位还是行业岗位，并界定可使用的资料、可执行的操作、生产权限及任务入口。</p>
+<p>同时，还要明确收到任务后应如何处理，以及需要留存哪些成品、成品应存放在哪里。</p>
+<h4 id="1612-岗位治理是启用工作前的必要前提">16.1.2 岗位治理是启用工作前的必要前提</h4>
+<p>明确岗位身份、职责、权限、任务入口与成果留存，才能建立清晰的业务边界。</p>
+<p>系统运行需要建立完整的工作逻辑。大模型负责理解需求，由本机智能代理组织任务执行。</p>
+<p>工作台上发布的任何任务，都会直接连接本机智能代理；工作台与本机智能代理相连，本机智能代理再与本地文件夹相连。</p>
+<p>任务执行时，智能代理会进入本地工作区查找资料，到达具体步骤后读取相应的知识与操作方法，并调用对应工具完成任务。</p>
+<p>以制作主图为例，任务下发后，本机智能代理先读取主图相关资料，确认第一步需要上传前段实拍图。</p>
+<p>上传完成后，系统会进行对比；若无问题，就进入“提供五个人群建议”环节，并读取知识库中的人群或方法论文件。</p>
+<p>经过推理后，系统给出五个人群供选择。</p>
+<p>选定人群后，系统进入“提炼主图文案”环节，读取商品介绍以及知识库中的文案提炼方法论。该方法论文档超过六千字，系统理解后按照商品介绍进行文案提炼，并提供文案选择。选择完成时只能保留一套文案，之后再进入主图设计方案环节。</p>
+<h4 id="1613-智能代理依托本机知识与工具完成闭环">16.1.3 智能代理依托本机知识与工具完成闭环</h4>
+<p>工作台负责下发任务，本机智能代理组织执行，并串联资料读取、推理、工具调用与结果留存。</p>
+<p>此时，系统已经掌握商品介绍、所选人群和一套确认文案，并读取主图设计规范文档。系统会为确认文案设计对应的图像生成提示词，将文案与相关示例一并交给专业的图像生成工具，由工具生成主图设计方案。</p>
+<p>在工作台上提交任务后，对应任务会出现在本机中。例如，工作台发起“推广后的毛利计算”后，本机智能代理立即收到并执行任务，能够读取指定文件并完成计算。该次任务总耗时为13秒，本质上是工作台将一条对话直接发送到本机智能代理中。</p>
+<p>工作台只是操作界面，任务与对话记录实际保存在本机。关闭本机智能代理后，工作台无法独立执行相关任务；其中既包含刚提交的毛利计算任务，也包含与智能代理的历史对话记录。</p>
+<p>例如，前一晚关于“金融小实战场景”的讨论中，智能代理向用户讲解了金融领域知识，相关完整记录均由用户提供商发起并显示。</p>
+<h2 id="17-工作台调度机制">17. 工作台调度机制</h2>
+<p>我曾在工作台界面、手机和电话中与智能助手对话，以测试其能力边界。</p>
+<p>智能助手会围绕财务、国际对账等内容出题、评分，并根据我的情况制定学习计划。</p>
+<p>所有交互记录均提交至国家级平台，无法在本地服务器继续处理，因此后续学习内容需要从国家级平台调取。</p>
+<p><strong>工作台的开发应遵循既定标准。</strong> 工作台与模型之间的调用方式、协议和接口规范均已固定，本机只需具备可用的模型接口、调用权限和额度且未欠费即可运行。</p>
+<p>如果模型服务宕机，本地任务也无法继续执行。</p>
+<p><strong>大模型理解需求后，会组织本地文件夹并调用相应规范文件。</strong> 例如，在提出“制作身体乳电脑主图”后，模型会找到身体乳对应的 <code>scale.md</code>，其中说明单次制作与批量制作的步骤。</p>
+<h3 id="171-制作流程与调度方式">17.1 制作流程与调度方式</h3>
+<figure class="figbox" id="fig-14" data-figure-number="14" data-visual-id="lf-14" data-visual-type="叙事块｜引述要点卡版式之3" data-visual-title="原话摘录" data-visual-relation="这段表述点出了本节要处理的核心问题与判断依据" data-visual-source="在工作台点击提交按钮后，系统会组织指令并发送到本地模型服务。模型服务读取写死的指令规范后，必须严格按既定流程执行，不能仅依赖模型自由发挥。" data-visual-design="引述要点卡版式之3" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-narrative"><div class="qt">在工作台点击提交按钮后，系统会组织指令并发送到本地模型服务。模型服务读取写死的指令规范后，必须严格按既定流程执行，不能仅依赖模型自由发挥。</div></div></div><div class="fig-insight">这段表述点出了本节要处理的核心问题与判断依据</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>介绍工作台在单次任务与批量任务中的制作流程及调度机制。</p>
+<h4 id="1711-单次制作流程">17.1.1 单次制作流程</h4>
+<p>单次制作先寻找第一步所需资料，再检查教研图文是否匹配，随后进行人工化分析。</p>
+<p>人工化分析需要读取 <code>knowledge</code> 中的相关材料；设计主图时，还需参考 <code>knowledge</code> 目录下的主图提炼方法和提示信息。</p>
+<p>生成图片时直接调用 GPT-5.5，打分时调用主图评分能力。</p>
+<h4 id="1712-用固定流程约束模型才能稳定复用">17.1.2 用固定流程约束模型才能稳定复用</h4>
+<p>将技能调用、执行步骤和评分标准写入规范，可以避免模型自由发挥，并沉淀可复用经验。<strong>提交后的指令调度</strong></p>
+<p>在工作台点击提交按钮后，系统会组织指令并发送到本地模型服务。模型服务读取写死的指令规范后，必须严格按既定流程执行，不能仅依赖模型自由发挥。</p>
+<p><strong>固定流程保障执行质量</strong></p>
+<p>模型虽然具备知识，但逻辑思维能力有限。如果不提前限定步骤和调用方式，仅让它执行类似“端骨头”的任务，就无法保证结果质量。</p>
+<p>如果不加控制，AI 会不断增加内容，最终导致资料无序、混乱，甚至无法确定文件位置。只有建立规范、标准、流程、体系与结构，才能让执行结果保持稳定。</p>
+<p>底层 <code>AGENCY.md</code> 会明确规定需求与技能的调用关系、技能内的执行步骤，以及每一步采用的评分规范。模型只需按照规范发挥，不需要自由处理所有事项。</p>
+<p><strong>规范支持稳定复用与经验积累</strong></p>
+<p>这套体系由成功经验沉淀而来。调教完成后，即使重复执行成千上万次，效果也会保持稳定；如果放任模型自行执行，同一任务可能产生数千种不同结果。这也是智能体能够快速复用有效方法、持续积累经验的基础。</p>
+<h4 id="1713-批量制作流程">17.1.3 批量制作流程</h4>
+<p>首先需要把业务流程写死，并确认执行方式。</p>
+<p><strong>单次制作</strong></p>
+<p>先提供主图、实物图和介绍信息，系统会继续询问目标人群与文案，完成选择后开始计算。</p>
+<p><strong>批量制作</strong></p>
+<p>批量制作前需要先明确：</p>
+<ul>
+<li>商品数量；</li>
+<li>每个商品分配的人数；</li>
+<li>每个人负责的文案套数；</li>
+<li>每份文案处理的图片数量。</li>
+</ul>
+<p>以十个商品为例，每个商品分配三个人，每个人负责两套文案，每套文案生成两张图片，总任务量为 <code>10 × 3 × 2 × 2</code>。</p>
+<h2 id="18-工具验证与工作台开发路径">18. 工具验证与工作台开发路径</h2>
+<p>处理一百八十张图片前，需先跑通单次手工流程并把成功率保持在百分之九十；未跑通完整流程便进入技巧与工具调用，容易失去对任务本身的理解。</p>
+<p>这些方法收录在工作区文档中，含多份万字级材料；选方法的关键是明确要解决的问题：</p>
+<ul>
+<li>人选用人工智能分析方法；</li>
+<li>购买用购买决策方法；</li>
+<li>方案用卖点铁链方法；</li>
+<li>规范管理用规范管理方法；</li>
+<li>验收用评分方法与验收条件。</li>
+</ul>
+<p>工具效果需实际测试：同类任务用不同工具结果不同，需比较判断；一类工具偏向模型图，另一类偏向人类图，应按任务类型选择。</p>
+<p>整条路线可以从目标倒推，共十二步。先按列向下读：准备业务资产、建设岗位能力、交给员工使用，每一段都有可检查的结果。</p>
+<ul>
+<li>前四步：请业务骨干留下一套真材料，包括岗位任务、业务工作流、真实资料、可用知识。</li>
+<li>第 5 步：首次治理，让岗位知道职责和边界。</li>
+<li>第 6 步：把业务流程写进一项 Skill，并让每份知识都用在需要它的地方。</li>
+<li>第 7 步：同一份要求，交给两种模型试做。</li>
+<li>第 8 步：让开发 Agent 小开读懂原来的业务。</li>
+<li>第 9 步：接入综合工作台。</li>
+<li>第 10 步：给每个岗位找到实际使用的人。</li>
+<li>第 11 步：能进入一个岗位，还要能做哪些事。</li>
+<li>第 12 步：把成果交还给员工。</li>
+</ul>
+<p>第 7 步通过后，单岗位可以直接做工作台，多岗位交接可按需先编排 SOP。工作台把已验证的方法和流程转化为可直接使用的操作入口，完整流程分五个阶段：</p>
+<ol>
+<li>使用现成工具，避开已验证的流程坑。</li>
+<li>建立企业私有岗位，前三个阶段完成后每个项目形成独立工作区。</li>
+<li>将工作区整理为“口袋”，一个口袋对应一个项目，常用入口可置顶。</li>
+<li>将已完成能力做成可操作界面。</li>
+<li>接入综合接口并完成授权。</li>
+</ol>
+<p>第四阶段由独立 Agent 负责，它需理解全部技术细节、结构协议与通讯标准：判断用 HTTP 还是 WebSocket 连接，组织页面渲染，构造执行链。</p>
+<p>以抖音楼盘、生意参谋为例，流程包括登录平台、找到数据入口、关闭评论等无关模块并封装为完整 Skill，封装后可在新对话中让“小C”取数。构建 SOP 前需先画流程图，明确每一步的执行岗位或 Agent。</p>
+<p>定时触发后，主控 Agent 核查日期与数据权限，调用取数 Agent 取数，由整理 Agent 整理表格，由核对与计算 Agent 核算金额与毛利，最后生成内部日报并更新看板。</p>
+<ul>
+<li><strong>已沉淀到具体岗位的能力</strong>：</li>
+<li>“小M”已跑通相关流程，可在“口袋”和本机生成图片，批量运行也已打通。</li>
+<li>打开“小开”并告知“小M”位置，即由“小开”调用独立 Agent 开发。</li>
+<li>独立 Agent 先盘点现状再给方案：保留“小M”业务能力，开发电商读图智能工作台。</li>
+<li>该工作台含身体读图、过滤颜色读图、多种分析、生成图片、读图评分与交付多种成果，现场详情页即界面化成果。</li>
+<li>方案含单次手工与批量自动两种模式；两个图片技能必须分列顶层菜单，不能合并入口。</li>
+<li>调整方案后可先生成可交互的静态原型，它不含实际业务能力，可交目标岗位试用。</li>
+</ul>
+<h2 id="19-静态原型验证与权限配置">19. 静态原型验证与权限配置</h2>
+<p>静态原型仅保存在本地文件中，用于模拟界面交互，无法实际执行业务功能。它能模拟选择视觉素材、多选文案、确认文稿、批量载入素材、增删商品等操作，供实际使用者体验。</p>
+<p>批量生成可预先设置商品数量、人群数量、套图数量、每套图片数量、图片比例、实拍参数与介绍文案；以三个工厂、每个人群三套图、每套三张图片为例，一个产品可生成二十几张图片。</p>
+<p>静态原型的验证流程为：</p>
+<ol>
+<li>由实际使用者说明方案需求。</li>
+<li>根据需求完成静态原型。</li>
+<li>在正式开发前，让实际使用者体验并提出意见。</li>
+<li>根据反馈修改颜色、排版和功能位置等细节。</li>
+<li>再次生成原型，直至使用者确认满意。</li>
+<li>原型定版后进入功能开发，将原型中的功能直接实现为可正常使用的系统。</li>
+</ol>
+<p>该流程先验证、再定版、后开发，确保正式系统与已确认原型一致。不同岗位的工作台可采用不同界面和交互方式，最终统一接入同一系统，通过账号密码登录并接收任务。</p>
+<p>完成各岗位原型后，找到实际使用者并把岗位工作台接入综合端。综合端内部原型没有真实数据，也不具备完整业务生命周期，但可以交互，供体验者了解使用方式。</p>
+<p>进入某个岗位，不代表该岗位拥有全部权限。每个菜单都可分别配置查看、编辑、删除、生成等权限，并支持完全自定义。以内容生产工作为例：</p>
+<table><thead><tr><th>工作环节</th><th>内容负责人</th><th>文案同事</th><th>平台运营</th></tr></thead><tbody><tr><td>查看选题、策划与模板</td><td>可查看</td><td>可查看</td><td>可查看</td></tr><tr><td>编辑选题</td><td>可编辑</td><td>不可编辑</td><td>不可编辑</td></tr><tr><td>编写文案</td><td>可编写</td><td>可编写指定模板</td><td>不可编写</td></tr><tr><td>审核文案</td><td>可审核</td><td>不可审核</td><td>不可审核</td></tr><tr><td>制作平台内容</td><td>可制作</td><td>不可制作</td><td>可制作</td></tr><tr><td>修改最终内容</td><td>可修改</td><td>不可修改</td><td>不可修改</td></tr></tbody></table>
+<p>该权限配置体现不同岗位在查看、编辑、编写、审核、制作和修改等环节的职责边界，实际配置可按岗位协作规则调整。</p>
+<p>内容生产中台积累了接近一百万字内容，能了解企业全貌，包括对外口径、内部规范、产品事实与底层技术；可按权限进行任务分配，各岗位按职责使用相应能力。</p>
+<ul>
+<li>每类内容生产工作对应一个作品库，数据需明确采用隔离模式还是共享模式。</li>
+<li>更换执行人员时，需要确认其能否正确区分应处理的事项。</li>
+</ul>
+<h2 id="20-工作台交付与综合入口接入">20. 工作台交付与综合入口接入</h2>
+<p>员工独立生成的内容可以交付给其他员工使用，并通过授权决定后续人员能否查看。</p>
+<p>该机制类似企业内的钉钉组织架构：每个账号或工作台都是组织中的一个节点，最终统一交付至员工端。</p>
+<p>建议项目将公开内容加入服务知识库，把知识搓成岗位 Agent，再为其开发界面，将岗位 Agent 转化为岗位工作台。各独立工作台通过统一入口接入企业综合工作台，随后再交给员工使用。</p>
+<h3 id="201-工作台交付与能力接入">20.1 工作台交付与能力接入</h3>
+<p>整合文件纳管、权限隔离、数据取数与技能封装能力，并配置任务调度及定时执行机制。</p>
+<h4 id="2011-文件导入与工作台纳管">20.1.1 文件导入与工作台纳管</h4>
+<p>数据获取可从一个文件夹开始。将文件夹加入工作台后，交由“小开”生成界面并接入统一入口。</p>
+<p>综合入口包含两个后台，其中员工后台供企业管理者使用。管理者持有管理账号，可以新增工作台。工作台开启后会生成文件，管理者将文件拉入并打开后，该工作台即可进入管理体系，从独立工作台接入综合端。</p>
+<p>以某个子工作台为例，可以先搜索并导入。打开导入文件后，该工作台仍未进入综合端，需进一步完成菜单和功能权限配置，例如勾选计算功能，使对应人员能够查看和使用。</p>
+<p>主图工作台独立运行时保留九张图。接入综合端后，当前成员看到自己的记录；第 5 阶段统一管理入口和权限，本机私人项目不会自动共享。</p>
+<h4 id="2012-权限配置与资料隔离">20.1.2 权限配置与资料隔离</h4>
+<p>菜单权限可以为指定人员配置计算、工作审议、推广号毛利等权限。未配置任何权限时，对方只能看到菜单入口，进入后无法查看具体内容。</p>
+<p>工作台交付给员工后，即使多人使用同一系统，也可分别控制每个人能够访问的功能和资料范围。资料可设置为仅限单人共享、仅共享个人生产内容，也可相互隔离、彼此不可见，还可决定作品进入公共库或仅供个人查看。</p>
+<ul>
+<li>权限配置按人员、资料范围和功能范围进行隔离。</li>
+<li>不同使用者只能访问已授权的内容。</li>
+</ul>
+<p>给每个岗位找到实际使用的人：管理员先核对姓名和部门，再从日常分工判断该开哪些岗位。</p>
+<ul>
+<li>看入口：打开后台时，列表里还没有岗位，登记并启用后再分配。</li>
+<li>找成员：用部门定位账号，再核对实际职责。</li>
+<li>定范围：这位同事负责平台内容，先给他开放相应的内容工作台。</li>
+</ul>
+<p>能进入一个岗位，还要知道他能做哪些事：把审核、起草、制作和领取分开，按业务职责配置不同菜单。一个人能生产平台内容，不代表他有权改变全团队的知识库。</p>
+<h4 id="2013-AI-取数与技能封装">20.1.3 AI 取数与技能封装</h4>
+<p>AI 取数与技能封装的操作流程，是让 AI 获取实际数据并完成计算。用户先完成登录验证并确认权限范围；系统先引导用户操作一次，成功后再将操作过程封装成 Skill，使其可以重复执行。</p>
+<p>以全自动经营日报为例：企业预先确认账号范围、数据条件和统计规则，正常运行全程无需真人干预。行业词表单独形成市场观察，订单、推广和成本表交给小 E 计算。</p>
+<h4 id="2014-Computer-Use-与-CDP-调度">20.1.4 Computer Use 与 CDP 调度</h4>
+<p>Computer Use 会独占整个屏幕，导致其他任务全部停止，并要求电脑不能锁屏。因此，Computer Use 不适合多任务运行，也不适合服务器持续运行。</p>
+<p>使用浏览器时，应采用 CDP，即 Google Chrome 的开发者工具协议，通过 CDP 调度网页。CDP 可以在浏览器不显示或不完全显示的情况下执行页面任务。</p>
+<p>系统通过“小 C”调度已授权的网页。运营人员可以先演示原有后台的取词流程，让系统记录并学习。人工流程能够完成的任务，也可交由系统重复执行。例如，人工每天取词五次，可以将账号权限提供给系统，使其每天执行五次。</p>
+<p>系统主要节省人工操作，更多内容仍由人寻找、查看、下载或发布。技能测试可以采用对话方式，将执行结果与人工操作结果进行对照，测试通过后再交付给相应任务。</p>
+<ul>
+<li>Computer Use 适合需要占用整个屏幕的交互任务。</li>
+<li>需要后台运行、多任务并行或网页自动调度时，应优先采用 CDP。</li>
+</ul>
+<h4 id="2015-定时任务配置">20.1.5 定时任务配置</h4>
+<p>单次任务可以临时指定内容和范围，定时任务则必须预先明确执行内容、时间范围及数据周期。例如，规定每天半夜两点提取三个指定主题的七天数据并发送。</p>
+<p>定时任务启动后不能依赖人工再次说明，因此必须在启动前预先规定时间范围。手动提取时，可以每次先询问所需内容、主题和周期；定时提取则需要提前固定这些参数。</p>
+<ul>
+<li>定时任务需提前固定内容、主题、周期、时间范围和发送规则。</li>
+<li>提前固定上述参数，可避免任务启动后依赖人工补充说明。</li>
+</ul>
+<h2 id="21-自动取数与代理协同的-SOP-落地">21. 自动取数与代理协同的 SOP 落地</h2>
+<p>9 个平台的毛利表原本依靠人工操作。若将流程自动化，可直接调用专业工作台完成取数与测算。以抖音楼盘、生意参谋等平台为例，完整流程包括：登录对应平台、找到数据入口、关闭评论等无关模块，再将操作封装为完整的 Skill。</p>
+<ul>
+<li>完成封装后，需要在新的对话中测试，例如让“小C”获取抖音楼盘数据。</li>
+<li>生意参谋则通过指定网址登录、抓取数据，并将相同流程封装为正式任务。</li>
+</ul>
+<p>原始数据由此沉淀下来，供每日运营使用。自动取数 Agent 可以与后续分析 Agent 串联：系统在前一天自动产出报表，再进入分析环节。取数是第一个 Agent，分析是第二个 Agent，由多个岗位和 Agent 接力完成。</p>
+<p>构建这类 SOP，需要先绘制 SOP 流程图，明确第一步、第二步、第三步分别由哪个岗位或 Agent 执行。这种模式被称为 <strong>SOP as a Skill</strong>，也可简称 SAS，与原来的 Software as a Service 不同。</p>
+<p><strong>主控 Agent 统筹执行流程。</strong> 主控 Agent 负责启动 SOP、决定各步骤调用哪个 Agent，并监控整个流程的执行情况。定时触发后，主控 Agent 按以下顺序执行：</p>
+<ol>
+<li>核查日期和数据权限。</li>
+<li>调用取数 Agent 获取数据。</li>
+<li>调用整理 Agent 整理表格。</li>
+<li>调用核对与计算 Agent 核对金额、计算毛利。</li>
+<li>汇总并生成内部日报，更新看板。</li>
+</ol>
+<p>员工上班时，前一天的全部数据已经汇总、分析完毕，并转化为日报。<strong>代理员工可承担原有助理工作。</strong> 温州团队有十几个人，工作量并未比以往少；杭州团队则从四十人减少到四人，一天即可完成全部工作，而且流程持续运行。</p>
+<p>人的工作方式也因此改变。过去每天需要长时间在线，既要持续调试，也会等待节点空闲。现在只需在需要时推进下一步、查看结果或选择相关选项，等待期间可以处理其他工作。</p>
+<p>这反映出 AI 时代的一个变化：人们看起来在等待和休息，实际上是在减少重复开发与工作消耗。因此，应持续更新自己的能力，并合理安排 AI 的工作节奏。AI 执行任务时，人可以转向分析技术、审核节点等工作。</p>
+<p>过去一周的平均在线时间为 7 个半小时左右，一周合计超过 50 小时。工作流程完成后，老板上班前已经有 Agent 在工作；轮到人介入时，直接打开工作台即可。</p>
+<h2 id="22-内容生产审批与内网部署路径">22. 内容生产审批与内网部署路径</h2>
+<p>内容生产需要建立标准作业流程（SOP），并按岗位明确职责，以保障选题策划、内容创作、审核发布和系统落地有序衔接。</p>
+<h3 id="221-内容生产审批与系统落地">22.1 内容生产审批与系统落地</h3>
+<figure class="figbox" id="fig-15" data-figure-number="15" data-visual-id="lf-15" data-visual-type="叙事块｜引述要点卡版式之4" data-visual-title="原话摘录" data-visual-relation="这段表述点出了本节要处理的核心问题与判断依据" data-visual-source="网络部署采用“本地试用—局域网访问—公网扩展”的路径，在保障主要技术本地运行的同时，通过云服务器提供公网 IP，满足远程办公与出差需求。" data-visual-design="引述要点卡版式之4" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-narrative"><div class="qt">网络部署采用“本地试用—局域网访问—公网扩展”的路径，在保障主要技术本地运行的同时，通过云服务器提供公网 IP，满足远程办公与出差需求。</div></div></div><div class="fig-insight">这段表述点出了本节要处理的核心问题与判断依据</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>梳理从选题母本审批、多平台分发到网络部署与远程访问的完整链路，并明确企业现场修正、出图成本及岗位责任划分。</p>
+<h4 id="2211-选题与母本审批">22.1.1 选题与母本审批</h4>
+<p>内容生产从选题策划开始。相关人员需根据阶段性需求策划选题，明确内容为用户带来的利益，并确定合适的切口与切入点。选题必须经过人工审核，公司发布的每条素材均由负责人亲自把关。</p>
+<p>母本应先完成撰写和审核。各类平台内容均以客观、公正的事实及审核通过的母本为基础，再派发至不同渠道进行创作。</p>
+<p>选题与母本审批的核心，是先确认用户价值与内容方向，再通过人工审核保证母本质量，为后续多平台创作提供统一依据。</p>
+<h4 id="2212-多平台内容分发">22.1.2 多平台内容分发</h4>
+<p>主控读取并审批母本后，将母本派发到各平台，由平台人员据此生产内容：</p>
+<ul>
+<li>公众号</li>
+<li>小红书</li>
+<li>视频号</li>
+<li>朋友圈</li>
+<li>微博等平台</li>
+</ul>
+<p>不同平台可在同一轮流程中并行生产。完成的内容统一推送到电脑上，再转交给负责发布的人员处理。</p>
+<p>尚未发布的母本会先保存在电脑中，确认无误后，再按安排分批发布。发布测试已多次进行，并持续调整。</p>
+<p>多平台分发的关键是以审核通过的母本为统一内容源，支持各平台并行创作，并由专人完成集中交付、发布确认与持续测试。</p>
+<h4 id="2213-企业现场问题修正">22.1.3 企业现场问题修正</h4>
+<p>企业现场演示中出现过多个具体问题，包括选题方向、公众号内容不适配以及多平台转派与并行生产等。出现问题后，由相关人员点名安排修改，并根据本次执行结果完成修正，属于现场即时处理的问题。</p>
+<p>现场问题修正采用明确责任人与即时修改相结合的方式，能够根据实际执行结果及时调整选题、内容适配和多平台协作方式。</p>
+<h4 id="2214-网络部署与远程访问">22.1.4 网络部署与远程访问</h4>
+<p>第一套系统可先利用现有电脑试用，再核算费用并确定使用人数。企业内需准备相应终端，包括员工端电脑、手机，并通过局域网内的网址访问系统，地址形式为 <code>192.168.x.x</code>。</p>
+<p>内网版本无法满足远程办公和出差场景。开放下一层级后，需要配置云服务器以获得可从公网访问的 IP 地址。云服务器的主要用途是提供 IP，无需与本地电脑配置相同，性能也不必过高，因为主要技术仍运行在本地电脑上。</p>
+<ul>
+<li>当前云服务器一年费用约为 370 元</li>
+<li>运营 IP 地址的费用约为每年 500 元</li>
+<li>本地电脑可配置 64GB 内存</li>
+<li>云服务器无需具备同等内存和存储配置</li>
+</ul>
+<p>企业因此可以实现远程办公，同时将主要技术能力保留在本地电脑中。</p>
+<p>网络部署采用“本地试用—局域网访问—公网扩展”的路径，在保障主要技术本地运行的同时，通过云服务器提供公网 IP，满足远程办公与出差需求。</p>
+<h4 id="2215-出图成本">22.1.5 出图成本</h4>
+<p>品牌电脑可用于相关业务。出图成本按生成方式区分：</p>
+<ul>
+<li>文生图：每张约 0.3 元</li>
+<li>两张图生图：每张约 0.25 元</li>
+<li>三张图生图：每张约 0.25 元</li>
+</ul>
+<p>出图成本主要受生成方式影响，其中文生图单张成本最高，两张图生图和两张图生图的单张成本均约为 0.25 元。</p>
+<h4 id="2216-岗位责任划分">22.1.6 岗位责任划分</h4>
+<p>公司内需要明确由谁对岗位工作负责，并确定目标、资源分配、自动执行范围与交付标准。</p>
+<ul>
+<li><strong>老板或业务负责人</strong>：确定目标，配置资源，推动自动执行。</li>
+<li><strong>企业 AI 负责人</strong>：重点培训岗位人员，维护岗位与流程，接入工具，组织策划、复测，并提供样本与经验。</li>
+<li><strong>岗位人员</strong>：按照要求使用系统，无需额外提供材料；待输出稳定、批量任务质量达标且成本效率符合要求后，再扩大使用范围。</li>
+</ul>
+<p>岗位责任划分形成从目标决策、流程维护到实际使用的责任闭环，并以输出稳定性、批量任务质量和成本效率作为扩大使用范围的依据。</p>
+<h4 id="2217-系统落地路径">22.1.7 系统落地路径</h4>
+<p>系统落地应从最初的三个问题出发，明确当前位置、目标状态和行动路线。</p>
+<ol>
+<li><strong>先跑通一个岗位</strong>  </li>
+</ol>
+<p>   找一两个岗位和人员，优先准备完整资料，不要一开始便覆盖全公司的全部岗位。先让选定岗位直接运行至第五阶段，再逐步推广至其他岗位。</p>
+<ol>
+<li><strong>从岗位进入工作台</strong>  </li>
+</ol>
+<p>   先明确岗位，再建立对应工作台，并接入综合链路。</p>
+<ol>
+<li><strong>掌握工作方法</strong>  </li>
+</ol>
+<p>   找齐全部资料，建立一个空白框架，将个人经验与各类 knowledge 放入其中，先在框架内练习。</p>
+<ol>
+<li><strong>进入真实生产测试</strong>  </li>
+</ol>
+<p>   通过真实生产发现问题，持续执行测试、迭代、更新，直至完整流程跑通。</p>
+<ol>
+<li><strong>形成工作界面</strong>  </li>
+</ol>
+<p>   将跑通的流程转化为工作界面，再接入综合系统。</p>
+<p>系统建设的核心不是一次性覆盖所有岗位，而是先把一两个岗位跑通，再逐级扩展并复制到全公司的其他岗位。</p>
+<p>系统落地应按照“单岗位跑通—建立工作台—掌握方法—生产测试—形成工作界面”的顺序推进，以真实运行结果驱动迭代，再逐级复制到其他岗位。</p>
+<h2 id="23-总结与行动建议">23. 总结与行动建议</h2>
+<h3 id="231-总结回顾与行动决策">23.1 总结回顾与行动决策</h3>
+<figure class="figbox" id="fig-16" data-figure-number="16" data-visual-id="lf-16" data-visual-type="叙事块｜引述要点卡版式" data-visual-title="AI岗位建设遵循实施闭环" data-visual-relation="企业AI落地应沿定位、方法、指标、执行与复盘路径逐级推进。" data-visual-source="整体顺序是：定位环节 → 选定方法 → 设置指标 → 执行 → 复盘。" data-visual-design="引述要点卡版式" data-visual-variant="custom"><div class="fig-v-custom"><div class="fig-narrative"><div class="qt">整体顺序是：定位环节 → 选定方法 → 设置指标 → 执行 → 复盘。</div></div></div><div class="fig-insight">先明确具体业务环节与量化标准，再执行并复盘，能降低岗位Agent建设中的投入偏差。</div><figcaption class="fig-note" hidden></figcaption></figure>
+<p>回顾全文核心要点，整理可执行行动清单，并通过决策流程明确后续行动路径。</p>
+<h4 id="2311-全文要点回顾">23.1.1 全文要点回顾</h4>
+<ul>
+<li><strong>企业AI落地需明确终局与路径</strong>：企业须同步建设AI工具、落地路径与岗位协作机制。</li>
+<li><strong>AI工作台按岗位组织与权限管理</strong>：按岗位封装AI Agent并分配权限，员工可在工作台推进任务。</li>
+<li><strong>岗位智能体授权与工作台架构</strong>：将岗位改造成独立智能体，统一接入工作台并分级授权。</li>
+<li><strong>多端协作与本地部署体系</strong>：本地部署与权限控制打通岗位，自动流转并记录任务。</li>
+<li><strong>企业AI岗位分工与落地路径</strong>：企业应培养懂业务的内部AI FDE，以成熟Skill封装岗位经验，并由人审核关键节点。</li>
+<li><strong>本地知识库降低岗位依赖</strong>：本地沉淀方法论，读取企业资料，驱动大模型稳定完成制图。</li>
+<li><strong>企业知识资产与大模型协作规范</strong>：企业将设计规范与内部资料交给模型推理，制图工具按需替换。</li>
+<li><strong>企业AI岗位建设的五个阶段</strong>：逐个岗位访谈，将方法、样本与判断标准封装为AI工作界面。</li>
+<li><strong>主控智能体驱动多岗位流程自动化</strong>：主控Agent按SOP节点串联多岗位Agent，并将上步产出作为下一步输入。</li>
+<li><strong>SOP落地流程与业务资产准备</strong>：按岗位依赖关系启动SOP，优先标准化高频高耗时任务。</li>
+<li><strong>岗位 Agent 搭建与生产测试流程</strong>：建立岗位文件夹并迁移资料，配置流程 Skill 与调用代码后，反复实测迭代。</li>
+<li><strong>企业私有知识库与工作流搭建</strong>：通过连接本地文件夹、配置智能体策略并沉淀规范，实现私有知识复用与批量工作流运行。</li>
+<li><strong>知识库落地与真实复测优化</strong>：将认知对齐结果保存到本地文件，供新对话持续读取。</li>
+<li><strong>知识库迭代与工作台落地路径</strong>：按建设—测试—修正—再测试循环迭代知识库并接入工作台。</li>
+<li><strong>企业落地与电商工作流方法</strong>：以岗位流程、目标人群和验收规则重构文案生成流程。</li>
+<li><strong>商品图分析与融合式表达框架</strong>：每次部署应设置回退规则，并建立产品与参考图的明确对应关系。</li>
+<li><strong>主图与短视频的爆款仿制方法</strong>：仿制爆款主图，并按“吸引—点击—差异化”逐层检查。</li>
+<li><strong>技能封装与智能工作流运行机制</strong>：通过本地智能代理串联资料读取、推理、工具调用与结果校验。</li>
+<li><strong>工作台调度机制</strong>：通过AGENCY.md固化技能调用、步骤和评分规范，引导模型稳定执行。</li>
+<li><strong>工具验证与工作台开发路径</strong>：先跑通完整流程并按任务类型选工具，再分阶段建设可操作工作台。</li>
+<li><strong>静态原型验证与权限配置</strong>：通过静态原型验证后定版开发，并按岗位配置系统权限。</li>
+<li><strong>工作台交付与综合入口接入</strong>：通过工作台纳管、权限隔离与CDP调度交付员工Agent。</li>
+<li><strong>自动取数与代理协同的 SOP 落地</strong>：以SOP流程图编排取数、整理、核算等Agent，自动生成毛利日报。</li>
+<li><strong>内容生产审批与内网部署路径</strong>：建立SOP并先跑通一两个岗位，再迭代复制全公司。</li>
+</ul>
+<h4 id="2312-可执行行动清单">23.1.2 可执行行动清单</h4>
+<table><thead><tr><th>阶段</th><th>关键动作</th><th>量化指标</th></tr></thead><tbody><tr><td>1. 企业AI落地需明确终局与路径</td><td>明确终局并规划分级路径，配套岗位权限</td><td>员工登录工作台即可按岗位完成业务闭环</td></tr><tr><td>1. AI工作台按岗位组织与权限管理</td><td>接入岗位能力，配置定时采集与团队授权</td><td>任务自动运行，进度及异常可追踪</td></tr><tr><td>岗位智能体授权与工作台架构</td><td>完成岗位配置、人员绑定及权限分发</td><td>员工仅可使用已授权且完整传递的岗位能力</td></tr><tr><td>多端协作与本地部署体系</td><td>按岗位配置权限并接入自动流转任务</td><td>记录完成量、算力、次数及任务中断状态</td></tr><tr><td>企业AI岗位分工与落地路径</td><td>梳理岗位流程，沉淀规则并搭建AI工作台</td><td>关键节点及发布上架前均完成人工审核</td></tr><tr><td>1. 本地知识库降低岗位依赖</td><td>将产品事实、流程、标准和经验持续存入本地</td><td>更换账号或模型后，同类任务结果与流程保持一致</td></tr><tr><td>1. 企业知识资产与大模型协作规范</td><td>建立并验证产品线设计规范，供AI严格执行</td><td>九表核算约1.5秒，几十万行数据数秒完成</td></tr><tr><td>1. 企业AI岗位建设的五个阶段</td><td>先选品牌和经营部门试点，再逐步扩岗</td><td>至少两个部门完成试点并由内部人员接续推进</td></tr><tr><td>1. 主控智能体驱动多岗位流程自动化</td><td>从岗位标准建设起步，访谈并固化经验后逐步自动化</td><td>运行100至1000次且成功率达到较高水平后转自动化</td></tr><tr><td>SOP落地流程与业务资产准备</td><td>记录近期任务，按频率、耗时、难度筛选</td><td>同岗替换后听说明即可开工</td></tr><tr><td>1. 岗位 Agent 搭建与生产测</td><td>创建岗位Agent目录，编写skill、knowledge并接入工作台</td><td>计算分析零错误；主图：99%；详情页：95%；短视频：80%</td></tr><tr><td>1. 企业私有知识库与工作流搭建</td><td>访谈员工梳理流程，将方法数字化并写入本地文件</td><td>流程可单次或批量运行，且模型切换后知识不丢失</td></tr></tbody></table>
+<h4 id="2313-可执行行动清单续">23.1.3 可执行行动清单（续）</h4>
+<table><thead><tr><th>阶段</th><th>关键动作</th><th>量化指标</th></tr></thead><tbody><tr><td>知识库落地与真实复测优化</td><td>把认知对齐结论写入本地文件</td><td>新电话可读取并延续已对齐认知</td></tr><tr><td>1. 知识库迭代与工作台落地路径</td><td>梳理流程与资料，分工建设、验证和迭代</td><td>批量连续运行稳定且生成结果满意</td></tr><tr><td>1. 企业落地与电商工作流方法</td><td>按岗位整理输入资料并设置驳回节点</td><td>输入与实拍一致，验收通过后继续</td></tr><tr><td>商品图分析与融合式表达框架</td><td>核对购买条件、产品状态及图片对应关系</td><td>一张图仅对应一件产品，无角度混淆</td></tr><tr><td>1. 主图与短视频的爆款仿制方法</td><td>收集背书与利益点，缩略后让AI检查并迭代</td><td>首眼吸引且含品牌、背书、场景、利益点</td></tr><tr><td>3. 技能封装与智能工作流运行机制</td><td>上传表格并提出明确分析需求</td><td>约两秒出结果，测试总耗时5.26秒</td></tr><tr><td>1. 工作台调度机制</td><td>先写死业务流程，再按规范调用模型与资料</td><td>十商品总任务量为120份文案图片</td></tr><tr><td>工具验证与工作台开发路径</td><td>盘点现状、验证流程，并让独立Agent开发工作台</td><td>单张处理成功率≥90%，180张允许失败≤2张</td></tr><tr><td>静态原型验证与权限配置</td><td>组织使用者试用、反馈并确认原型</td><td>使用者确认满意后进入功能开发</td></tr><tr><td>1. 工作台交付与综合入口接入</td><td>导入工作台并配置人员、资料和功能权限</td><td>指定人员仅可访问已授权内容</td></tr><tr><td>1. 自动取数与代理协同的 SOP</td><td>封装平台取数Skill并绘制SOP流程图</td><td>杭州团队由40人减至4人，一天完成工作</td></tr><tr><td>内容生产审批与内网部署路径</td><td>选定一两个岗位，准备完整资料跑通全流程</td><td>输出稳定、批量质量达标且成本效率合格</td></tr></tbody></table>
+<h4 id="2314-决策流程图">23.1.4 决策流程图</h4>
+<ol>
+<li>因为本篇内容按「1. 企业AI落地需明确终局与路径」推进，所以先定位问题所在环节，再对应选择方法。</li>
+<li>因为每章给出了可执行动作与判定标准，所以动作必须落到具体环节，而非笼统执行。</li>
+<li>因为量化指标决定是否继续投入，所以每一步都要先设指标再动手。</li>
+<li>整体顺序是：定位环节 → 选定方法 → 设置指标 → 执行 → 复盘。</li>
+</ol>
+<h2 id="24-图表索引">24. 图表索引</h2>
+<ul>
+<li><a class="fig-ref" href="#fig-1">图1</a>　终局、路径与执行缺一不可</li>
+<li><a class="fig-ref" href="#fig-2">图2</a>　按先后顺序串联的环节</li>
+<li><a class="fig-ref" href="#fig-3">图3</a>　岗位认证打通协作并沉淀经验</li>
+<li><a class="fig-ref" href="#fig-4">图4</a>　原话摘录</li>
+<li><a class="fig-ref" href="#fig-5">图5</a>　核心资产与外部能力分工</li>
+<li><a class="fig-ref" href="#fig-6">图6</a>　企业AI岗位逐级推进</li>
+<li><a class="fig-ref" href="#fig-7">图7</a>　SOP与业务资产协同推进</li>
+<li><a class="fig-ref" href="#fig-8">图8</a>　岗位Agent真实验收标准</li>
+<li><a class="fig-ref" href="#fig-9">图9</a>　私有知识驱动智能体工作流</li>
+<li><a class="fig-ref" href="#fig-10">图10</a>　复测推动知识库与模型更新</li>
+<li><a class="fig-ref" href="#fig-11">图11</a>　原话摘录</li>
+<li><a class="fig-ref" href="#fig-12">图12</a>　给出的两条判定分支</li>
+<li><a class="fig-ref" href="#fig-13">图13</a>　原话摘录</li>
+<li><a class="fig-ref" href="#fig-14">图14</a>　原话摘录</li>
+<li><a class="fig-ref" href="#fig-15">图15</a>　原话摘录</li>
+<li><a class="fig-ref" href="#fig-16">图16</a>　AI岗位建设遵循实施闭环</li>
+</ul></body></html>

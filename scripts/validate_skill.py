@@ -7,9 +7,10 @@ Usage:
 校验项（对应 qa-gates.md 第 10.4 节）：
 1. frontmatter 可解析
 2. name 与目录名一致（小写、连字符）
-3. description 以 'Load when' 开头
-4. 根 SKILL.md 长度 < 5000 tokens（粗略估算：bytes/3.2）
-5. 所有 references/ 中的 markdown 内部链接在文件树中存在
+3. description 以 'Use when' / 'Load when' 开头（skill-forge 路由触发器前缀）
+4. 根 SKILL.md 正文加载层 ≤ MAX_SKILL_BODY_TOKENS（v5.19.0 skill-forge 标准：
+   CJK 约 1 token/字、其余 3.5 字符/token，加载层预算 5000，与 skill-forge 同口径）
+5. 所有 references/ 中的 markdown 内部链接在文件树中存在（代码围栏与行内代码里的示例链接豁免）
 6. evals/*.json 可解析
 7. scripts/*.py 可编译
 8. 报告 Codex 与 Claude 部署副本是否一致（若两者均存在）
@@ -21,6 +22,23 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+MAX_SKILL_BODY_TOKENS = 5000
+
+
+def estimate_body_tokens(text: str) -> int:
+    """与 skill-forge 一致的粗估：CJK ≈ 1 token/字，其余 ≈ 3.5 字符/token。"""
+    cjk = sum(1 for c in text if "\u2e80" <= c <= "\u9fff" or "\uff00" <= c <= "\uffef")
+    other = len(text) - cjk
+    return round(cjk + other / 3.5)
+
+
+def strip_code_for_links(text: str) -> str:
+    """去掉围栏代码块与行内代码，避免把示例 `[text](url)` 当死链（v5.16）。"""
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    text = re.sub(r"~~~.*?~~~", "", text, flags=re.S)
+    text = re.sub(r"`[^`\n]*`", "", text)
+    return text
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -67,20 +85,22 @@ def check_skill(root: Path) -> list[str]:
         issues.append(f"name '{name}' not lowercase-hyphen")
 
     # 3
-    if not desc.lower().startswith("load when"):
-        issues.append("description does not start with 'Load when'")
+    if not desc.lower().startswith(("load when", "use when")):
+        issues.append("description does not start with 'Use when' or 'Load when'")
 
     # 4
     body = text.split("---", 2)[-1] if text.count("---") >= 2 else text
-    approx_tokens = round(len(body) / 3.2)
-    if approx_tokens > 5000:
-        issues.append(f"SKILL.md body ~{approx_tokens} tokens exceeds 5000")
+    approx_tokens = estimate_body_tokens(body)
+    if approx_tokens > MAX_SKILL_BODY_TOKENS:
+        issues.append(
+            f"SKILL.md body ~{approx_tokens} tokens exceeds {MAX_SKILL_BODY_TOKENS}"
+        )
 
     # 5
     refs_dir = root / "references"
     md_files = list(refs_dir.rglob("*.md"))
     for md in md_files:
-        body = md.read_text(encoding="utf-8", errors="ignore")
+        body = strip_code_for_links(md.read_text(encoding="utf-8", errors="ignore"))
         for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", body):
             if link.startswith(("http://", "https://", "#", "data:")):
                 continue
@@ -132,12 +152,12 @@ def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print("Usage: python validate_skill.py <skill_root> [--compare <other_root>]", file=sys.stderr)
         return 2
-    root = Path(argv[1])
+    root = Path(argv[1]).resolve()
     issues = check_skill(root)
     if "--compare" in argv:
         idx = argv.index("--compare")
         if idx + 1 < len(argv):
-            other = Path(argv[idx + 1])
+            other = Path(argv[idx + 1]).resolve()
             issues.extend(check_deployment_consistency(root, other))
     if issues:
         for i in issues:

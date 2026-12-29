@@ -150,6 +150,40 @@
 > 单跑：`python scripts/check_quality_gates.py <md> [--todo tmp/asr_todo_listen.md] [--lexical-report tmp/lexical_report.md] [--unit-report tmp/unit_report.md] [--json out.json]`。
 > 完整口径见 `references/refine-stage.md` §4 词法冻结与头部顺序硬约束、`references/规约清单.md` 第 80–82 条。
 
+### 改句影响面三问（v5.16 · P0-3）
+
+任何正文 `old→new` 写盘前必须过三问（配合 `scripts/apply_patch.py` + `scripts/quick_gate.py`）：
+
+1. **recap 引用** —— 该句是否被 recap 引用？跑 `python scripts/recap_quote_guard.py --terms tmp/lexicon_lock.json`；改了被 recap 逐字引用的句子 ⇒ 重生成 recap 并复核 R12/R13。
+2. **图元依据** —— 该句是否被 figure spec 的 label / 节点 / 步骤标签引用？V8 会判红（`quick_gate.py --spec` 直接查 spec 标签；`check_visual_diversity.py --source` 查渲染产物）；改原文前先决定「同步改 spec label」还是「保留原句」。
+3. **禁词** —— 新句子是否带进 `讲师 / 学员 / 课堂 / 课程 / 授课…` 或 V19 过程话术（`口径 / 正文 / 原文 / 本图…`）？唯一词表 `references/forbidden-lexicon.yaml`（`role_persona` / `course_lexicon` / `v19` 三组）；`apply_patch.py` 在 dry-run 阶段就拒绝命中项，`quick_gate.py --patch` 同样预扫。
+
+> 本轮（2026-12-28 AI工作台）四起事故逐条对位：课堂推演 → 第 3 问（NO_COURSE_LEXICON）；L1437 讲师 → 第 3 问（NO_ROLE_PERSONA_EXTENDED）；L1450 学员 → 第 3 问；figure#4 标签「私有岗位认证负责承担专业工作」→ 第 2 问（V8 图元依据）。
+> 四连快速门禁：`python scripts/quick_gate.py --md <md> --spec <spec.json> --html <final.html> --raw-md <raw.md>`（G20–G24 / >120 字散文段 / verify_all / V8 标签依据 / 可选 check_visual_diversity / v5.18 起 recap_sync 硬门禁：recap 比正文旧 ⇒ FAIL；任一非 0 即整体非 0）。
+
+### H3 预算已满（20）时新内容怎么落（v5.16 · P0-5）
+
+`verify_all.py` 的 `H3_TOTAL_MAX = 20` 已满时，**不许新增 H3**。新内容只有两条路：
+
+1. **挂到既有 `####` 叶子节**：找主题最贴近的现有 H4，在它下面续写（不新建标题）；
+2. **无 H3 的 H2 下新增 `####`**：只有该 H2 下完全没有 H3 时才允许（例：本轮第 18 章「工具验证与工作台开发路径」无 H3，整章即一个叶子节，细节只能加 `-` 列表项或分点，不能加 H3）。
+
+落笔前先算**叶子节配额**（G21 当前常量见 `scripts/check_quality_gates.py`：`G21_MAX_PROSE_PARAS = 8`、`G21_MAX_SECTION_CHARS = 1200`）：
+
+- 散文段 ≤ 8 段（按空行分块；块首非 `- ` / `1. ` / `|` / `>` / `#` / `<figure` 即算散文段）；列表 / 表格 / 引用 / 代码块**不占**散文段；
+- 该叶子节正文去空白字符 ≤ 1,200 字（**含**列表项 / 表格 / 标题行，不是只算散文段）。
+
+> **反例（本轮首版 `AI工作台_refined2.patch1.md` 实测）**：H2 第 18 章被塞成
+> `散文段 10>8、正文 1238>1200 字` ⇒ G21 判红
+> （`H2 '18. 工具验证与工作台开发路径': 散文段 10>8、正文 1238>1200 字`）。
+>
+> **正例（同轮压回后 `AI工作台_refined2.md` 实测，G21 PASS）**：
+> - 10 段 → **8 段**：把「第 7 步通过后…」与「工作台把已验证的方法…五个阶段：」两段合并成 1 段（合并短段）；把「以下能力已沉淀到具体岗位：」并入列表（列表行不算散文段；散述改 `-` 列表项）；
+> - 1238 字 → **≤1200 字**：删重复句（「失败两张且损耗可接受属正常」等旁枝）、压缩修饰（「这些方法收录在工作区文档中，含一万多字、八千多字、六千多字材料」→「含多份万字级材料」）、删「任务执行方式 / 每次执行临时生成合同」这类重复限定；
+> - 细节**不加 H3**、不拆新节：同一 H2 内用 `-` 列表承接（该章无 H3，整章即一个叶子节）。
+>
+> **压缩手法三招**：① 合并短段（两段各 ≤2 句且同主题 ⇒ 并成 1 段）；② 列表替代散述（≥3 项并列或步骤 ⇒ `-` / `1.` 列表，不占散文段）；③ 删重复句 / 修饰性旁枝（同一意思出现两次只留信息量大的一句）。改完立刻 `python scripts/quick_gate.py --md <md>` 或 `python scripts/check_quality_gates.py <md>` 复验。
+
 ## Phase 3 · 10 项（HTML 输出）
 
 17. HTML 文件可解析（无语法错误）；
@@ -277,7 +311,7 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
 - 图元门禁自身（`scripts/check_visual_diversity.py`）仍按 V1–V20 判红退出码 1 —— 两套门禁各自独立。
 
 
-## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径 · v5.4 P1-4 补 R13 · v5.10 补 R14/R15）· 15 项
+## Phase 4 · recap 产物（v4.30 P2 新增 · v4.31 P3 补 R8 · v4.33 P2 补 R9 · v4.34 D3 补 R10/R11 · v4.35 F2 补 R12 · v5.1 P9 R3 改逐段口径 · v5.4 P1-4 补 R13 · v5.10 补 R14/R15 · v5.18 P2-1 补 R16）· 16 项
 
 > recap 是**独立产物**，走**独立门禁**；**不得**套用长文的六重守恒门禁（v4.26）——
 > 守恒要求「零丢失」，recap 要求「提炼」，二者语义冲突。规约见 `references/规约清单.md` 57–60、68、70–71。
@@ -327,6 +361,10 @@ python scripts/check_visual_diversity.py cleaned_fig.md --source cleaned.md --re
   典型形态是「图下结论把引述逐字复读一遍」或「洞察复述本 module 正文」。
   标定：改前最高 seq = 0.98 / jac = 0.90（判红）、改后最高 seq = 0.33 / jac = 0.09（通过）。
   阈值常量 `DUP_SEQ_THRESHOLD` / `DUP_JACCARD_THRESHOLD`。
+- **R16 · 同步门禁**（v5.18 · P2-1 新增）—— 正文 md（`check_recap.py --main-md <md>`）的 mtime 晚于
+  recap.html ⇒ 判红（`R16: stale recap`）：改过正文未重生成 recap 视为陈旧产物，不靠人记。
+  未传 `--main-md` ⇒ SKIPPED（向后兼容）；`quick_gate.py` 同口径（命中同目录唯一 `*_recap.html`
+  或显式 `--recap`，recap 比正文旧 ⇒ `recap_sync` FAIL，整体非 0）。
 
 ```bash
 python scripts/render_figures.py recap.md recap_fig.md --replace --report tmp/recap_fig_report.md

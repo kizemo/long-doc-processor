@@ -27,6 +27,10 @@
         --candidates-out tmp/asr_candidates.json --note tmp/ai_note/frame_text.txt \
         --terms-file tmp/terms.txt --project-corrections tmp/asr_corrections.yaml \
         --limit 20 --workers 4
+
+    # v5.16 · P1-2 只读单源候选模式（不调 LLM、不写 dst、不改正文）：
+    python scripts/asr_context_audit.py --src in.md --candidates \
+        --report tmp/asr_single_source.md --lexicon-lock tmp/lexicon_lock.json
 """
 from __future__ import annotations
 
@@ -1010,13 +1014,112 @@ def audit_document(md_text: str, *, rules: list[dict] | None = None,
     return result
 
 
+def single_source_suspects(text: str, *, rules: list[dict] | None = None,
+                           terms: list[str] | None = None, note_text: str = "",
+                           lock: dict | None = None,
+                           max_candidates: int = 200) -> list[dict]:
+    """P1-2 只读单源候选（suspected）表。
+
+    不改变「≥2 源一致才自动替换」的保守逻辑；只把证据源 <2 的候选列出来供人工过目。
+    证据源：known_rule / lexicon（lock 命中）/ pinyin_near（近邻候选同音）/ note（AI 笔记逐字）。
+    置信度为确定性启发式：known_rule → high；near_term/cooccur_anomaly → medium；其它 → low。
+    """
+    rules = rules if rules is not None else load_corrections([])
+    terms = terms if terms is not None else load_terms([])
+    cands = mine_candidates(text, rules, terms, note_text, max_candidates)
+    lock = lock or {}
+    wrong = lock.get("wrong_terms") or {}
+    protected = lock.get("protected_terms") or {}
+    para = {str(p) for p in (lock.get("paraphrase_ok") or [])}
+
+    def _covered(w: str) -> str:
+        if not lock:
+            return "未提供 lexicon_lock"
+        if w in wrong:
+            return "是（wrong_terms）"
+        if w in protected:
+            return "是（protected_terms）"
+        if w in para:
+            return "是（paraphrase_ok）"
+        return "否"
+
+    rows: list[dict] = []
+    for c in cands:
+        w = c["from"]
+        triggers = c.get("triggers", [])
+        suggestions = c.get("suggestions", [])
+        sources: list[str] = []
+        if "known_rule" in triggers:
+            sources.append("known_rule")
+        if w in wrong or w in protected or w in para:
+            sources.append("lexicon")
+        if any(pinyin_match(w, s) for s in suggestions):
+            sources.append("pinyin_near")
+        if note_text and w in note_text:
+            sources.append("note")
+        if len(sources) >= 2:
+            continue
+        if "known_rule" in triggers:
+            conf = "high"
+        elif "near_term" in triggers or "cooccur_anomaly" in triggers:
+            conf = "medium"
+        else:
+            conf = "low"
+        rows.append({
+            "word": w,
+            "lines": c.get("lines", [])[:8],
+            "count": c.get("count", 0),
+            "suggestions": suggestions[:6],
+            "triggers": triggers,
+            "confidence": conf,
+            "sources": sources,
+            "lexicon_covered": _covered(w),
+            "rule_to": c.get("rule_to", ""),
+            "contexts": c.get("contexts", [])[:2],
+        })
+    order = {"high": 0, "medium": 1, "low": 2}
+    rows.sort(key=lambda r: (order[r["confidence"]], -r["count"], r["word"]))
+    return rows
+
+
+def render_single_source_report(rows: list[dict], src_name: str, date_str: str) -> str:
+    rep = [
+        "# ASR 单源疑似（suspected）候选表",
+        "",
+        f"- 生成时间：{date_str}",
+        f"- 输入：`{src_name}`",
+        f"- 单源候选：**{len(rows)}** 条（证据源 <2；只读输出，不自动替换）",
+        "- 说明：不改变「≥2 源一致才自动替换」的保守逻辑；以下是确定性候选与启发式置信度，供人工一次性过目。",
+        "",
+        "| # | 词 | 所在行 | 次数 | 近邻候选 | 触发 | 置信度 | 是否被 lexicon 覆盖 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    if not rows:
+        rep.append("| - | 无 | - | - | - | - | - | - |")
+    for i, r in enumerate(rows, 1):
+        sug = "、".join(str(s) for s in r["suggestions"]) or "-"
+        trig = "、".join(str(t) for t in r["triggers"]) or "-"
+        lines = ",".join(str(x) for x in r["lines"]) or "-"
+        rep.append(
+            f"| {i} | {_md_escape(r['word'])} | {lines} | {r['count']} | "
+            f"{_md_escape(sug)} | {_md_escape(trig)} | {r['confidence']} | "
+            f"{_md_escape(r['lexicon_covered'])} |"
+        )
+    rep.append("")
+    return "\n".join(rep)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="S1 语境级 ASR 误听审查")
     ap.add_argument("--src", required=True, type=Path)
-    ap.add_argument("--dst", required=True, type=Path)
+    ap.add_argument("--dst", type=Path, default=None)
     ap.add_argument("--report", type=Path, default=None)
     ap.add_argument("--todo", type=Path, default=None)
     ap.add_argument("--candidates-out", type=Path, default=None)
+    ap.add_argument("--candidates", action="store_true",
+                    help="P1-2 只读单源候选模式（不调 LLM、不写 dst）")
+    ap.add_argument("--lexicon-lock", type=Path, default=None,
+                    help="--candidates 模式：lexicon_lock.json（标注是否被 lexicon 覆盖）")
     ap.add_argument("--note", type=Path, default=None)
     ap.add_argument("--terms-file", action="append", default=[])
     ap.add_argument("--corrections", action="append", default=[])
@@ -1034,6 +1137,35 @@ def main(argv: list[str] | None = None) -> int:
     note_text = args.note.read_text(encoding="utf-8") if args.note and args.note.exists() else ""
     rules = load_corrections(args.corrections)
     terms = load_terms(args.terms_file)
+
+    if args.candidates:
+        lock: dict = {}
+        if args.lexicon_lock and args.lexicon_lock.exists():
+            try:
+                lock = json.loads(args.lexicon_lock.read_text(encoding="utf-8"))
+            except Exception as exc:  # noqa: BLE001
+                print(f"ERROR: lexicon_lock 解析失败: {exc}", file=sys.stderr)
+                return 2
+        rows = single_source_suspects(
+            md_text, rules=rules, terms=terms, note_text=note_text, lock=lock,
+            max_candidates=args.max_candidates,
+        )
+        date_str = time.strftime("%Y-%m-%d %H:%M:%S")
+        report_md = render_single_source_report(rows, args.src.name, date_str)
+        print(report_md)
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(report_md, encoding="utf-8", newline="\n")
+        if args.candidates_out:
+            args.candidates_out.parent.mkdir(parents=True, exist_ok=True)
+            args.candidates_out.write_text(
+                json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[asr-audit] 单源候选 {len(rows)} 条（只读）", flush=True)
+        return 0
+
+    if args.dst is None:
+        print("ERROR: 非 --candidates 模式必须提供 --dst", file=sys.stderr)
+        return 2
     t0 = time.time()
     print(f"[asr-audit] 源 {len(md_text)} 字符 / 规则 {len(rules)} / 术语 {len(terms)}",
           flush=True)
