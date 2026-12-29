@@ -70,7 +70,8 @@ when_to_use: 长文档转图文 HTML+recap 全流程。
 - skill-forge 最终审计：`root_cause=other index=96tok load=2704tok`，`det=True accept=True`，`materialize: wrote best.md`
 - 全量回归：`1219 passed, 9 warnings, 10 subtests passed in 101.45s`，rc=0（`tmp/p3_full_pytest.txt`）
 - 部署同步回读：5 部署点逐文件 sha256 `mismatch=[]`；备份 125 文件
-- git：白名单逐文件 add → commit → `git -c http.proxy= -c https.proxy= push origin main`（推送记录见 git log / 远端 main）
+- git：白名单逐文件 add → commit `7763e14`（168 files changed, 63274 insertions）→ 推送 `355a1d7..7763e14 main -> main`，成功
+- 推送踩坑：本次 `-c http.proxy= -c https.proxy=` 直连在 300s 后 `Connection timed out`；系统代理（`127.0.0.1:7897`，Clash Verge）下默认 schannel 报 `SSL/TLS handshake failed`；改用 **`git -c http.sslbackend=openssl push origin main`**（走系统代理 7897）推送成功。下次推送遇到同类报错直接换这条命令。
 
 ## 4. 已验证 / 推断 / 未验证
 
