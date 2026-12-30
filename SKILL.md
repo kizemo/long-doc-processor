@@ -1,7 +1,7 @@
 ---
 name: long-doc-processor
 description: Use when 整多份长文档或音视频为图文页面；非单段视频/小改稿。
-version: 5.19.0
+version: 5.20.0
 triggers:
   - 整合文档
   - 长文档净化
@@ -12,7 +12,7 @@ brain_first: exempt
 when_to_use: 长文档转图文 HTML+recap 全流程。
 ---
 
-# long-doc-processor v5.19.0
+# long-doc-processor v5.20.0
 
 把多份素材（音视频、`.doc/.docx`、XMind、Markdown）加工成一份**净化、结构化、图文 HTML + 简短 recap** 的交付物。
 
@@ -104,5 +104,6 @@ Phase 3 渲染 HTML：figspec_long + figspec_overview（合并，概览附 figur
 
 ## 变更
 
+- v5.20.0 降错 P3（收尾遗留）：`validate_skill.py --compare` 只比技能载荷并归一换行（修历史假 FAIL）；编译检查把 SyntaxWarning 判失败；`extract_terms.py` 非法转义清掉。
 - v5.19.0 skill-forge 优化：frontmatter 改为路由触发器（Use when + triggers），正文瘦身至加载预算内，完整手册/变更史/实现状态移入 `references/`。
 - v5.16–v5.18：降错优化 P0/P1/P2 三批（四连快速门禁 / 补丁原子化 / 禁词单一数据源 / 稀缺词·同义词·格式审计 / recap 同步硬门禁 / 外部对照抓取手册）。

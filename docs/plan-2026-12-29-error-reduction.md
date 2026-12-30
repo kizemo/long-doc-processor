@@ -197,3 +197,19 @@ python scripts/quick_gate.py --md <file> --spec <spec.json> --html <file.html> -
 
 - **已验证**：25 项误字与 15 处缺漏（见纠错清单）；门禁报错原文（G21 10>8 / 1238>1200、长段 135/123/156、NO_ROLE_PERSONA 1437/1450、NO_COURSE_LEXICON L808、V8 figure#4、补丁计数 2 拒绝）；`scripts/` 现有清单与行数；`_driver_ai.py` 引用计数；SKILL.md 段位（Gotchas 660–694、v5.3/v5.4 1169–1190、v5.8 1192–1199）。
 - **推断（未量化）**：hapax 与真实 ASR 错词的相关度（仅基于本轮 25 项观察）；格式自检在其它文档上的误报率（未测）；P1 各项对「非 AI 工作台」领域文档的收益（待第二轮样本验证）。
+
+## 10. P3 明细（2026-12-30 收尾遗留，v5.20）
+
+P0–P2 收口后遗留的三处工具链小问题（不影响降错主链路，属「修误报 / 防回归」）：
+
+| 编号 | 内容 | 改哪里 | 状态 |
+|---|---|---|---|
+| P3-1 | `validate_skill.py --compare` 只比技能载荷（`SKILL.md`/`README.md`/`task.md` + `references/` + `scripts/` + `tests/`），换行 CRLF/LF 归一；修掉历史假 FAIL（原全量 `rglob` 把 `docs/` `history/` `handoff-*` 等仓库级文件也当部署文件比对） | `scripts/validate_skill.py` | 已完成 |
+| P3-2 | `validate_skill.py` 第 7 项编译检查把 SyntaxWarning 判失败（非法转义序列；Python 3.14 起直接 SyntaxError） | `scripts/validate_skill.py` | 已完成 |
+| P3-3 | `scripts/extract_terms.py:41` 非法转义 `\(` → docstring 改 raw string（`r"""`） | `scripts/extract_terms.py` | 已完成 |
+
+验收（详见 `docs/handoff-2026-12-30-p3-leftover.md`）：
+- `validate_skill.py .` → OK；`validate_skill.py . --compare <5 部署点>` → OK（历史 FAIL 清零）
+- `tests/test_validate_skill.py` 5 passed（原 2 + 新增 3：载荷过滤+CRLF、缺失/差异报错、SyntaxWarning 判失败）
+- 全量回归 rc=0（1219 passed + 新增 3 = 1222 passed）
+- 未触碰 G20–G24 阈值、禁词语义与 P0–P2 既有脚本行为

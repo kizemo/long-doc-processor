@@ -35,7 +35,7 @@ DEFAULT_SOURCE = Path(r"F:\soft\00selfmade\media-to-doc\docs\电商术语表.md"
 
 
 def extract_from_text(text: str) -> list[dict]:
-    """从术语表 markdown 抽取 ASR 易错 → 规范词 映射。
+    r"""从术语表 markdown 抽取 ASR 易错 → 规范词 映射。
 
     期望格式：
         - **GMV**\(通用\)

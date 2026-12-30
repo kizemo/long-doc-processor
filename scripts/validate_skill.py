@@ -12,8 +12,10 @@ Usage:
    CJK 约 1 token/字、其余 3.5 字符/token，加载层预算 5000，与 skill-forge 同口径）
 5. 所有 references/ 中的 markdown 内部链接在文件树中存在（代码围栏与行内代码里的示例链接豁免）
 6. evals/*.json 可解析
-7. scripts/*.py 可编译
-8. 报告 Codex 与 Claude 部署副本是否一致（若两者均存在）
+7. scripts/*.py 可编译（SyntaxWarning 也判失败，如非法转义序列）
+8. 报告 Codex 与 Claude 部署副本是否一致（若两者均存在；只比技能载荷：
+   SKILL.md/README.md/task.md + references/ + scripts/ + tests/，
+   排除 docs/ history/ handoff-* 等仓库级文件；换行 CRLF/LF 视为相同）
 """
 from __future__ import annotations
 
@@ -21,9 +23,39 @@ import json
 import re
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 MAX_SKILL_BODY_TOKENS = 5000
+
+# 部署点也带的技能载荷（v5.20：--compare 只比这些，仓库级文件不参与对比）
+SKILL_PAYLOAD_FILES = ("SKILL.md", "README.md", "task.md")
+SKILL_PAYLOAD_DIRS = ("references", "scripts", "tests")
+
+
+def _skill_payload_files(root: Path) -> list[Path]:
+    """返回 root 下技能载荷的相对路径（排除 __pycache__ / .pytest_cache）。"""
+    out: list[Path] = []
+    for name in SKILL_PAYLOAD_FILES:
+        p = root / name
+        if p.is_file():
+            out.append(Path(name))
+    for d in SKILL_PAYLOAD_DIRS:
+        base = root / d
+        if not base.is_dir():
+            continue
+        for p in base.rglob("*"):
+            if not p.is_file():
+                continue
+            if "__pycache__" in p.parts or ".pytest_cache" in p.parts:
+                continue
+            out.append(p.relative_to(root))
+    return sorted(out)
+
+
+def _norm_newlines(data: bytes) -> bytes:
+    """换行归一：部署点可能是 CRLF（Windows 拷贝），内容同源即视为一致。"""
+    return data.replace(b"\r\n", b"\n")
 
 
 def estimate_body_tokens(text: str) -> int:
@@ -116,15 +148,17 @@ def check_skill(root: Path) -> list[str]:
         except Exception as exc:
             issues.append(f"{json_file.relative_to(root)}: invalid JSON: {exc}")
 
-    # 7
+    # 7（v5.20：SyntaxWarning 也判失败，非法转义序列属语法级问题）
     scripts_dir = root / "scripts"
     for py in scripts_dir.glob("*.py"):
         try:
             # 用 utf-8-sig 剥离 BOM，与 Python 运行时行为一致
             src_text = py.read_text(encoding="utf-8-sig")
-            compile(src_text, str(py), "exec")
-        except SyntaxError as exc:
-            issues.append(f"{py.relative_to(root)}: SyntaxError: {exc}")
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", SyntaxWarning)
+                compile(src_text, str(py), "exec")
+        except (SyntaxError, SyntaxWarning) as exc:
+            issues.append(f"{py.relative_to(root)}: {type(exc).__name__}: {exc}")
 
     return issues
 
@@ -135,16 +169,18 @@ def check_deployment_consistency(codex: Path, claude: Path) -> list[str]:
         return [f"Codex deployment missing: {codex}"]
     if not claude.exists():
         return [f"Claude deployment missing: {claude}"]
-    rel_files = [p.relative_to(codex) for p in codex.rglob("*") if p.is_file()]
-    rel_files = [p for p in rel_files if "__pycache__" not in p.parts]
+    # v5.20：只比技能载荷（仓库根含 docs/history/handoff/.git 等仓库级文件，
+    # 全量 rglob 会报几百条 "Claude missing" 的历史假 FAIL）
+    rel_files = _skill_payload_files(codex)
+    claude_files = set(_skill_payload_files(claude))
     for rel in rel_files:
         cp = codex / rel
         lp = claude / rel
-        if not lp.exists():
-            issues.append(f"Claude missing: {rel}")
+        if rel not in claude_files:
+            issues.append(f"Claude missing: {rel.as_posix()}")
             continue
-        if cp.read_bytes() != lp.read_bytes():
-            issues.append(f"content differs: {rel}")
+        if _norm_newlines(cp.read_bytes()) != _norm_newlines(lp.read_bytes()):
+            issues.append(f"content differs: {rel.as_posix()}")
     return issues
 
 
