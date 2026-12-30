@@ -4,7 +4,7 @@
 - 仓库：`F:\soft\00selfmade\long-doc-processor`（分支 `main`）
 - 依据：`docs/plan-2026-12-29-error-reduction.md` §10（新增 P3）；前棒 `docs/handoff-2026-12-30-skillforge-optimization.md` §5「下一步」
 - 前棒：`docs/handoff-2026-12-30-skillforge-optimization.md`、`handoff-2026-12-29-error-reduction-p0/p1/p2.md`
-- 状态：**P3 三项已落地并验证，未 commit / 未 push**（按惯例等用户逐文件点名）；5 部署点已同步；项目备份 `history/v5.20.0-p3-leftover/`（125 文件）
+- 状态：**P3 三项已落地并验证，已 commit `356821b` 并推送 `origin main`**（`f79bf26..356821b`，131 文件）；5 部署点已同步；项目备份 `history/v5.20.0-p3-leftover/`（125 文件）
 
 ## 1. 背景与目标
 
@@ -15,7 +15,7 @@
 
 本轮完成第 3 项，并立 P3 把前几棒反复标注「历史 FAIL 未改」的 `validate_skill.py --compare` 修掉，同时让 `validate_skill.py` 第 7 项编译检查把 SyntaxWarning 判失败（防同类回归）。
 
-## 2. 本轮改动（工作区，未入库）
+## 2. 本轮改动（已入库 commit `356821b`）
 
 - `scripts/extract_terms.py` — **P3-3**：`extract_from_text` docstring 改 raw string（`r"""..."""`）。原 `**GMV**\(通用\)` 的 `\(` 是非法转义；Python 3.12–3.13 发 SyntaxWarning，3.14 在 warnings→error 下直接 SyntaxError。
 - `scripts/validate_skill.py`：
@@ -42,13 +42,13 @@
 - 已验证：上文 §3 各命令输出；`--compare` 修复前后行为对比（修复前 `FAIL: Claude missing: .gitignore / handoff-*.md...`，修复后 5 点全 OK）；`extract_terms.py` 在 `-W error::SyntaxWarning` 下 `py_compile` 通过；全仓库 `scripts/*.py` 编译扫描仅此一处告警。
 - 推断：无。
 - 未验证 / 未动：
-  - 未 commit / 未 push（按惯例等用户逐文件点名）；
+  - 入库：已按用户点名执行 commit `356821b`（131 文件）并推送 `origin main`（`f79bf26..356821b`，推送命令 `git -c http.sslbackend=openssl push origin main`）；工作区仅剩未跟踪草稿 `.tmp_p3/`、`.tmp_probe/`、`_polish.py`、`tmp/` 未入库；
   - 下一步第 2 项（外部驱动 `G:\study\2026-12_智篆\tmp\_driver_ai.py` step 20 接线 `check_recap.py --main-md`）**未动**——仓库外文件，需用户授权；
   - `skill-forge` forward 阶段依赖的 `gbrain` 本机不存在（环境限制，未处理）。
 
 ## 5. 下一步
 
-1. 按用户逐文件点名决定是否 commit / push（白名单见 §2；参考前次推送命令 `git -c http.sslbackend=openssl push origin main`——直连 300s 超时、schannel 握手失败时走系统代理 7897 + openssl 后端可通过）；
+1. ~~按用户逐文件点名决定是否 commit / push~~ —— 已于 2026-12-30 完成：commit `356821b`，推送 `f79bf26..356821b`（推送命令 `git -c http.sslbackend=openssl push origin main`；直连 300s 超时、schannel 握手失败时走系统代理 7897 + openssl 后端可通过）；
 2. 外部驱动接线：`G:\study\2026-12_智篆\tmp\_driver_ai.py` step 20 加 `check_recap.py --main-md`——需用户授权后在外部仓库进行；
 3. 降错计划 P0–P3 已全部收尾、无待办；如需继续，建议以真实文档样本跑一轮 `quick_gate` / `hapax_audit` / `format_sanity_check` 收集误报率（方案 §9「推断（未量化）」）。
 
